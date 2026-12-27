@@ -69,6 +69,87 @@ function page<T>(array: T[], { offset = 0, limit = 12 }: Page) {
   return { total: array.length, offset, items: array.slice(offset, offset + limit) }
 }
 
+// A component declaration applies to a screen. Its variants point to authored
+// examples, and only a rendered observation can establish exact DOM presence.
+export function designSystem({ project, revision, selected }: Summary, query: Focus & Page) {
+  const { matches } = requested(project, query)
+  const keys = new Set(matches.map((m) => m.key))
+  const screens = new Map(matches.map(({ screen }) => [screen.id, screen]))
+  const directionIds = new Set(matches.map(({ screen }) => screen.direction))
+  const directions = project.directions.filter((d) => directionIds.has(d.id))
+  const tokenGuides = new Map(Object.entries(project.library?.tokens ?? {}))
+  const componentGuides = new Map(Object.entries(project.library?.components ?? {}))
+  const gaps: { kind: string; id: string; missing: string[]; direction?: string }[] = []
+  const tokens = directions.flatMap(({ id: direction, tokens }) =>
+    Object.entries(tokens)
+      .filter(([name]) => !query.token || name === query.token)
+      .map(([name, value]) => {
+        const guide = tokenGuides.get(name)
+        if (!guide) gaps.push({ kind: 'token', id: name, direction, missing: ['description'] })
+        const aliasValue = guide?.alias && tokens[guide.alias]
+        return { direction, name, value, ...guide, aliasValue }
+      }),
+  )
+  const usage = new Map<string, number>()
+  for (const screen of screens.values()) {
+    for (const id of new Set(screen.components)) {
+      if (!query.component || id === query.component) usage.set(id, (usage.get(id) ?? 0) + 1)
+    }
+  }
+  const components = [...usage].map(([id, screenCount]) => {
+    const guide = componentGuides.get(id)
+    const variants = guide?.variants?.filter((v) => keys.has(v.key)) ?? []
+    const missing = []
+    if (!guide) missing.push('summary')
+    if (!guide?.usage) missing.push('usage')
+    if (!guide?.accessibility) missing.push('accessibility')
+    if (!variants.length) missing.push('variants')
+    if (missing.length) gaps.push({ kind: 'component', id, missing })
+    return {
+      id,
+      screenCount,
+      summary: guide?.summary,
+      variantCount: variants.length,
+      ...(query.component && guide ? { ...guide, variants } : {}),
+    }
+  })
+  const patterns = (project.library?.patterns ?? [])
+    .map((pattern) => ({ ...pattern, keys: pattern.keys.filter((key) => keys.has(key)) }))
+    .filter((pattern) => pattern.keys.length)
+  const decisions = reasoning(project, keys).decisions.map((d) => ({ ...d, targets: targetList(d, keys) }))
+  const states = page(matches, query)
+  return {
+    id: project.id,
+    revision,
+    selected,
+    rules: page(
+      Object.entries(project.system ?? {}).map(([name, text]) => ({ name, text })),
+      query,
+    ),
+    notes: page(project.decisions ?? [], query),
+    directions: page(
+      directions.map(({ id, name, rationale }) => ({ id, name, rationale })),
+      query,
+    ),
+    tokens: page(tokens, query),
+    components: page(components, query),
+    states: {
+      ...states,
+      items: states.items.map(({ key, screen, state }) => ({
+        key,
+        direction: screen.direction,
+        screen: screen.name,
+        name: state.name,
+        goal: state.goal,
+        declaredComponents: screen.components ?? [],
+      })),
+    },
+    decisions: page(decisions, query),
+    patterns: page(patterns, query),
+    gaps: page(gaps, query),
+  }
+}
+
 const targetList = (item: { targets: string[] }, keys: Set<string>) => item.targets.filter((k) => keys.has(k))
 function facts(project: Project, keys: Set<string>) {
   const linked = reasoning(project, keys)

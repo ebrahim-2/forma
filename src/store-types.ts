@@ -52,6 +52,7 @@ export type Coverage = {
   release?: Evidence
 }
 export type Summary = {
+  layout?: import('./review-pages.ts').ReviewLayout
   revision: string
   latest: string
   project: Project

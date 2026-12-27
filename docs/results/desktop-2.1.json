@@ -1,0 +1,50 @@
+{
+  "elapsedMs": 6683,
+  "result": {
+    "designSystem": {
+      "primaryActionScreens": 9,
+      "sampled": "Sampled 43 visible elements · 390 × 780 · light · EN",
+      "typeStyles": 12
+    },
+    "engine": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko)",
+    "errors": [],
+    "ok": true,
+    "readyMessages": 20,
+    "timings": {
+      "canvas": {
+        "max": 49,
+        "median": 33,
+        "p95": 42,
+        "trials": 30
+      },
+      "filter": {
+        "max": 85,
+        "median": 36,
+        "p95": 79,
+        "trials": 30
+      },
+      "firstBoard": 271,
+      "firstCanvas": 138,
+      "interactive": 250,
+      "overview": {
+        "max": 67,
+        "median": 42,
+        "p95": 64,
+        "trials": 30
+      },
+      "search": {
+        "max": 34,
+        "median": 25,
+        "p95": 33,
+        "trials": 30
+      },
+      "shell": 103
+    }
+  },
+  "roundTrip": "passed",
+  "reviewPage": {
+    "name": "Booking review",
+    "frames": 12
+  },
+  "sampleStates": 300
+}

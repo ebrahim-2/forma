@@ -4,6 +4,8 @@ import { join, resolve } from 'node:path'
 import { mkdirSync, readdirSync, readFileSync, writeFileSync, renameSync, existsSync } from 'node:fs'
 import { z } from 'zod'
 import type { Store } from './store.ts'
+import { canvasPage } from './canvas-pages.ts'
+import { workspacePages } from './review-pages.ts'
 import { regular, slug, sha } from './store-history.ts'
 
 export function libraryRoot(base: string) {
@@ -81,10 +83,19 @@ export async function desktopSync(store: Store, id?: string) {
   return { projects: projects.length, revisions, directions }
 }
 
-export function showProject(store: Store, id: string, revision: string) {
+export function showProject(store: Store, id: string, revision: string, page?: string, key?: string) {
   const summary = store.summary(id)
   if (summary.revision !== revision) throw Error('Stale review request. Resume the latest revision.')
-  const event = { id, revision, nonce: randomUUID(), at: Date.now() }
+  const target = page ?? (key ? 'all' : undefined)
+  if (target) canvasPage(workspacePages(summary.project, summary.layout), target, key)
+  const event = {
+    id,
+    revision,
+    nonce: randomUUID(),
+    at: Date.now(),
+    ...(target && { page: target }),
+    ...(key && { key }),
+  }
   atomicText(join(store.root, 'focus.json'), JSON.stringify(event))
   return event
 }

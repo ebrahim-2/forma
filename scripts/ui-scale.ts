@@ -71,9 +71,11 @@ async function benchmark(temp: string) {
       await page.addInitScript({
         content: `
         if(window===window.top) {
-          window.stats={frames:0,tiles:0}
+          window.stats={frames:0,tiles:0,artboards:0,staticPreviews:0}
           new MutationObserver(()=>{
-            stats.frames=Math.max(stats.frames,document.querySelectorAll('iframe').length)
+            stats.frames=Math.max(stats.frames,document.querySelectorAll('.canvas .design iframe').length)
+            stats.artboards=Math.max(stats.artboards,document.querySelectorAll('.designCanvas [data-frame]').length)
+            stats.staticPreviews=Math.max(stats.staticPreviews,document.querySelectorAll('.canvasImage[data-preview="static"] iframe').length)
             stats.tiles=Math.max(stats.tiles,document.querySelectorAll('.catalog .tile').length)
           }).observe(document,{childList:true,subtree:true})
           window.arm=(event,expected,first)=>{
@@ -82,13 +84,17 @@ async function benchmark(temp: string) {
               const start=performance.now()
               let previous=null
               function sample(){
-                const tiles=document.querySelectorAll('.catalog .tile')
-                const loaded=document.querySelector('[data-count]')?.dataset.count===String(expected)
-                  &&tiles.length>0&&tiles[0].querySelector('strong')?.textContent===first
-                  &&Array.from(tiles).every(tile=>{
-                    const img=tile.querySelector('img')
-                    return img?.complete && img.naturalWidth===390 && img.naturalHeight===640
-                  })
+                const canvas=first===null
+                const tiles=document.querySelectorAll(canvas?'.designCanvas [data-frame]':'.catalog .tile')
+                const matched=canvas
+                  ? document.querySelector('.pageSelect[aria-current="page"] small')?.textContent===String(expected)
+                  : document.querySelector('[data-count]')?.dataset.count===String(expected)
+                    && tiles[0]?.querySelector('strong')?.textContent===first
+                const loaded=matched&&tiles.length>0&&Array.from(tiles).every(tile=>{
+                  const img=tile.querySelector(canvas?'.canvasImage img[data-canvas-ready]':'img')
+                  return img?.complete && (canvas ? img.naturalWidth>0&&img.naturalHeight>0
+                    : img.naturalWidth===390 && img.naturalHeight===640)
+                })
                 if(loaded&&previous===tiles.length){
                   window.measured={elapsed:performance.now()-start,tiles:tiles.length}
                   return
@@ -102,7 +108,14 @@ async function benchmark(temp: string) {
         }
       `,
       })
+      const tab = (name: string) =>
+        page.locator('.top nav').getByRole('button', { name, exact: true }).click()
       await page.goto(site.origin + '/?id=' + comparison.id)
+      await page
+        .locator('.designCanvas [data-frame] .canvasImage[data-preview="static"] [data-ready]')
+        .first()
+        .waitFor()
+      await tab('Directions')
       await page.locator('.device[data-ready]').nth(2).waitFor()
       assert.equal(await page.locator('iframe').count(), 3)
       await page.getByLabel('Directions group').selectOption('3')
@@ -110,22 +123,27 @@ async function benchmark(temp: string) {
         () =>
           document.querySelectorAll('iframe').length === 1 && !!document.querySelector('.device[data-ready]'),
       )
-      const maxLive = await page.evaluate(() => (window as any).stats.frames as number)
+      const { frames: maxLive, staticPreviews } = await page.evaluate(
+        () => (window as any).stats as { frames: number; staticPreviews: number },
+      )
       assert.equal(maxLive, 3)
+      assert(staticPreviews > 0 && staticPreviews <= 4)
       await page.goto(site.origin + '/?id=' + ref.id)
+      await page.locator('.designCanvas [data-frame] .canvasImage img[data-canvas-ready]').first().waitFor()
+      assert.equal(await page.locator('iframe').count(), 0)
+      await tab('Directions')
       await page.locator('.device[data-ready]').first().waitFor()
-      const tab = (name: string) =>
-        page.getByRole('navigation').getByRole('button', { name, exact: true }).click()
       const search = page.getByRole('searchbox', { name: 'Find screen or state' })
       const flows = page.getByLabel('All flows')
       async function measure(
         event: string,
         count: number,
-        firstTeam: number,
+        firstTeam: number | null,
         action: () => Promise<unknown>,
       ) {
         await page.evaluate(
-          ({ event, count, firstTeam }) => (window as any).arm(event, count, 'Team ' + firstTeam),
+          ({ event, count, firstTeam }) =>
+            (window as any).arm(event, count, firstTeam === null ? null : 'Team ' + firstTeam),
           { event, count, firstTeam },
         )
         await action()
@@ -143,12 +161,16 @@ async function benchmark(temp: string) {
       })
       await page.locator('.tileName strong').getByText('Team 100', { exact: true }).first().waitFor()
       assert.equal(await page.locator('.tileName strong').getByText('Team 1', { exact: true }).count(), 0)
-      const overview: number[] = [],
+      const canvas: number[] = [],
+        overview: number[] = [],
         query: number[] = [],
         filter: number[] = []
       for (let i = 0; i < trials; i++) {
         await tab('System')
-        await page.locator('.systemGrid').waitFor()
+        await page.locator('.systemDesk').waitFor()
+        canvas.push(await measure('click', 300, null, () => tab('Canvas')))
+        await tab('System')
+        await page.locator('.systemDesk').waitFor()
         overview.push(await measure('click', 300, 1, () => tab('Flow map')))
         const dept = 1 + ((i * 7) % 10),
           first = 1 + (dept - 1) * 10
@@ -158,7 +180,10 @@ async function benchmark(temp: string) {
           await measure('input', 3, number, () => search.fill('team-' + String(number).padStart(3, '0'))),
         )
       }
-      const stats = await page.evaluate(() => (window as any).stats as { frames: number; tiles: number })
+      const stats = await page.evaluate(
+        () => (window as any).stats as { frames: number; tiles: number; artboards: number },
+      )
+      assert(stats.artboards > 0 && stats.artboards <= 30, 'Canvas did not virtualize the 300 states')
       assert(stats.tiles > 0 && stats.tiles <= 30, 'Flow map did not virtualize the 300 states')
       assert(stats.frames <= 3)
       assert.deepEqual(errors, [])
@@ -175,10 +200,17 @@ async function benchmark(temp: string) {
           viewport,
         },
         states: report.cases.length,
+        maxMountedArtboards: stats.artboards,
+        maxFallbackPreviews: staticPreviews,
         maxMountedTiles: stats.tiles,
         maxLivePreviews: Math.max(maxLive, stats.frames),
-        ms: { overview: summary(overview), filter: summary(filter), search: summary(query) },
-        samples: { overview, filter, query },
+        ms: {
+          canvas: summary(canvas),
+          overview: summary(overview),
+          filter: summary(filter),
+          search: summary(query),
+        },
+        samples: { canvas, overview, filter, query },
       }
       return result
     } finally {
@@ -201,6 +233,7 @@ try {
   const json = JSON.stringify(result, null, 2)
   if (destination) writeFileSync(join(destination, 'ui-scale-report.json'), json)
   console.log(json)
+  assert(result.ms.canvas.max <= 2000, 'Warm canvas took over two seconds')
   assert(result.ms.overview.max <= 2000, 'Warm flow map took over two seconds')
   assert(
     result.ms.search.p95 <= 200 && result.ms.filter.p95 <= 200,

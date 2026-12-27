@@ -225,6 +225,12 @@ impl Library {
         let mut stream = records.query([seq])?;
         while let Some(row) = stream.next()? {
             let name = match row.get::<_, String>(0)?.as_str() {
+                "layout" => {
+                    if data.get("layout").is_none() {
+                        data["layout"] = serde_json::from_str(&row.get::<_, String>(1)?)?;
+                    }
+                    continue;
+                }
                 "comment" => "pending",
                 "reply" => "replies",
                 "evidence" => "observations",

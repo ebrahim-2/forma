@@ -14,6 +14,7 @@ import {
   Sun,
   Moon,
   Languages,
+  PanelsTopLeft,
   LayoutGrid,
   Scan,
   GitFork,
@@ -34,9 +35,11 @@ import {
   LoaderCircle,
 } from 'lucide-react'
 import { api, params, locate, label, Device, Badge, type Snapshot, type Viewer, type Pick } from './shared'
+import { Canvas } from './Canvas'
 import { Catalog } from './Board'
 import { NewBrief } from './NewBrief'
-import { System, Coverage, Checks } from './panels'
+import { Coverage, Checks } from './panels'
+import { System } from './System'
 import type { Anchor, Direction } from '../src/types'
 import { ReviewSheet, type Panel, type ReviewDialog } from './ReviewSheet'
 import { Product, Why } from './Product'
@@ -47,6 +50,7 @@ import './board.css'
 import { Activity } from './Activity'
 
 const tabs = [
+  ['Canvas', PanelsTopLeft],
   ['Directions', LayoutGrid],
   ['Flow map', GitFork],
   ['Product', Compass],
@@ -66,7 +70,7 @@ function Main() {
     [empty, showEmpty] = useState(false)
   // A short-lived request is a local rendezvous with an active Codex session.
   // Keep dialogs and in-progress comments intact, including when the app refocuses.
-  const [visit, setVisit] = useState('')
+  const [visit, setVisit] = useState<{ nonce: string; page?: string; key?: string }>({ nonce: '' })
   const lastVisit = useRef('')
   useEffect(() => {
     let alive = true
@@ -87,7 +91,7 @@ function Main() {
       lastVisit.current = item.nonce
       setPast('')
       select(item.id)
-      setVisit(item.nonce)
+      setVisit(item)
       window.history.replaceState(null, '', params(item.id))
     }
     if (!projectID || lastVisit.current) read()
@@ -174,13 +178,15 @@ function Main() {
     )
   const choose = (id: string) => {
     select(id)
+    setVisit({ nonce: '' })
     setPast('')
     window.history.replaceState(null, '', params(id))
   }
   return (
     <Studio
       s={snap}
-      key={project + visit}
+      key={project + visit.nonce}
+      target={visit}
       {...{ projects, choose, past, setPast, error }}
       refresh={() => refresh.current()}
     />
@@ -188,6 +194,7 @@ function Main() {
 }
 function Studio({
   s,
+  target,
   projects,
   choose,
   past,
@@ -196,6 +203,7 @@ function Studio({
   refresh,
 }: {
   s: Snapshot
+  target: { page?: string; key?: string }
   projects: Ref[]
   choose: (v: string) => void
   past: string
@@ -207,7 +215,9 @@ function Studio({
   const discovery = p.directions.length === 1 && p.directions[0].id === 'discovery'
   const [dialog, setDialog] = useState<ReviewDialog>()
   const show = (kind: Panel) => setDialog({ kind })
-  const [tab, openTab] = useState(discovery ? 'Product' : 'Directions'),
+  const [canvasPin, requestPin] = useState(0)
+  const [canvasTarget, aim] = useState<{ page?: string; key?: string } | undefined>(target)
+  const [tab, openTab] = useState(discovery ? 'Product' : 'Canvas'),
     [pick, focus] = useState<Pick>(),
     [compare, against] = useState<Snapshot>(),
     [comparisonKey, setComparisonKey] = useState('')
@@ -258,6 +268,7 @@ function Studio({
   }
   function changeTab(name: string) {
     track({})
+    if (name !== 'Canvas') aim(undefined)
     openTab(name)
     chooseTask('')
     setOrder([])
@@ -373,8 +384,13 @@ function Studio({
             Forma
           </div>
           <i className="slash" />
-          <button className="project" onClick={() => show('projects')} aria-label={'Project ' + p.name}>
-            {p.name}
+          <button
+            className="project"
+            title={p.name}
+            onClick={() => show('projects')}
+            aria-label={'Project ' + p.name}
+          >
+            <bdi>{p.name}</bdi>
             <ChevronDown />
           </button>
         </div>
@@ -420,7 +436,16 @@ function Studio({
           {error}
         </div>
       )}
-      {tab === 'Directions' ? (
+      {tab === 'Canvas' ? (
+        <Canvas
+          s={s}
+          target={canvasTarget}
+          {...{ present, begin, refresh, approve }}
+          comments={() => show('comments')}
+          canChoose={!discovery && allowed.direction}
+          requestPin={canvasPin}
+        />
+      ) : tab === 'Directions' ? (
         <main className="desk">
           <div className="bar">
             <div className="intro">
@@ -771,7 +796,15 @@ function Studio({
       ) : tab === 'Flow map' ? (
         <Catalog s={s} present={present} />
       ) : tab === 'System' ? (
-        <System s={s} present={present} />
+        <System
+          key={s.revision}
+          s={s}
+          present={present}
+          focus={(key) => {
+            changeTab('Canvas')
+            aim({ page: 'all', key })
+          }}
+        />
       ) : tab === 'Coverage' ? (
         <Coverage s={s} present={present} />
       ) : (
@@ -833,11 +866,16 @@ function Studio({
           {...{ s, projects, choose, hide, present, retrieve, refresh, say }}
           pane={dialog}
           startPin={() => {
-            changeTab('Directions')
-            pin(true)
+            if (tab === 'Canvas') {
+              hide()
+              requestPin((n) => n + 1)
+            } else {
+              changeTab('Directions')
+              pin(true)
+            }
           }}
           loadRevision={(rev) => {
-            changeTab('Directions')
+            changeTab(tab === 'Canvas' ? 'Canvas' : 'Directions')
             setPast(rev === s.latest ? '' : rev)
           }}
         />

@@ -37,7 +37,20 @@ async function main() {
     }
     const val = args.shift()
     if (val === undefined) throw Error('Missing ' + arg + ' value')
-    if (['rows', 'files', 'targets', 'edits', 'spec', 'document', 'scene', 'report', 'sources'].includes(k))
+    if (
+      [
+        'rows',
+        'files',
+        'targets',
+        'edits',
+        'spec',
+        'document',
+        'scene',
+        'report',
+        'sources',
+        'pages',
+      ].includes(k)
+    )
       input[k] = JSON.parse(val[0] === '@' ? readFileSync(val.slice(1), 'utf8') : val)
     else if (
       ['offset', 'limit', 'index', 'port', 'steps', 'width', 'height', 'fontScale', 'seconds'].includes(k)

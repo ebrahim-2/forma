@@ -1,11 +1,13 @@
 ---
 name: forma
-description: Design, redesign or improve apps, start a saved local brief in the Forma inbox, explore interactive UI and UX directions, respond to pinned feedback or check implemented screen coverage in the Forma desktop studio. Use for app design and design reviews. Skip unrelated development and tasks that specify another design tool.
+description: Design, redesign or improve apps in Forma. Work from a saved brief, organize canvas pages and artboards, compare interactive directions, respond to pinned feedback or check implemented screen coverage. Use for app design and design reviews. Skip unrelated development and tasks that specify another design tool.
 ---
 
 # Forma
 
 Use the adjacent executable `scripts/forma` by absolute path. In these examples F means that executable. The current working directory determines relative paths. For an isolated exercise set FORMA_HOME to a new directory before the first command. The CLI, MCP and desktop app share the same library. macOS uses `~/Library/Application Support/dev.forma.studio/Library`. Other systems default to `.forma` in the source tree. Each project has separate history. Never edit a records directory by hand.
+
+For requests to find or show existing work, use [Canvas and design pages](#canvas-and-design-pages) directly. Start a design run for new work or revisions.
 
 ## Lead the run in Codex
 
@@ -30,6 +32,21 @@ You coordinate the work in this conversation. The desktop app is for exploring d
 - **assess** — Give a fresh critic the task and actual screenshots before sharing the recommendation. Exercise the main path and setback in each candidate. Record what was inspected, evidence, impact, repairs, tradeoffs and whether the critique was independent. Use revise for material defects. Read further report pages as needed. For **repair**, fix causes, retest and publish a new revision. Never hide defects to pass a rule.
 - **present** — Use the returned advance command to post a verified review invitation. For **direction** or **handoff**, run `F show PROJECT --revision SHA`. Open the existing Forma.app next to the repository on macOS, or use `F serve --empty` and its URL with ?id=PROJECT. Summarize what to try, the main tradeoff and the requested choice. Let the person use the studio. Never simulate a human approval. While actively awaiting a response use the bounded `F watch PROJECT --cursor CURSOR --seconds 60` or resume later with run. Do not promise monitoring outside an active turn.
 - **approved** — Export only after exact approval, then check implementation evidence. Historical revisions are read-only. Never skip forward based on an old selection.
+
+## Canvas and design pages
+
+The desktop studio opens projects with designs on **Canvas** and discovery briefs on **Product**. Use **Directions** for side-by-side interactive comparisons.
+
+- Run `F pages PROJECT` for page IDs and the current revision. Add `--key screen/state` to locate a state or `--page PAGE_ID` to inspect artboards, goals, placements and open comment counts. Follow pagination with `--offset`.
+- Focus the studio with `F show PROJECT --revision SHA --page PAGE_ID --key screen/state`. Omit the key to show a whole page. A key alone opens **All screens**. Use the current revision and a key on the requested page. Showing work records no approval.
+- Group related states by task or decision. Reuse stable `screen/state` keys across pages so comments and evidence stay connected. In a draft, define `pages` in project.json or design.fdl.json. See [Canvas authoring](../../docs/canvas-authoring.md) for frame syntax and optional coordinates.
+- To change only authored pages, preview `F set-pages PROJECT --revision SHA --pages @pages.json --message "Intent" --mode preview`. **This replaces the entire authored list.** Carry forward every page to keep from the source. Generated pages and reviewer pages are separate. Apply with `--mode apply --request UNIQUE-ID`, then run `F run PROJECT` and verify the new revision before review.
+
+## Design system
+
+- Start with `F system PROJECT`. Inspect shared controls with `--component ID` and compare role-based tokens with `--token NAME`. Narrow to a direction or state with `--direction ID` or `--key screen/state`. Follow each collection's total and offset. Review gaps before inventing another control.
+- Maintain `library` in the React or FDL draft. Preserve prior guides. Explain when to use or avoid a component, its anatomy, keyboard and accessibility behavior, and examples tied to real state keys and stable data-id anchors. Describe token roles and intentional aliases. Link patterns to actual journeys and rationale to product decisions. See [Design system authoring](../../docs/system-authoring.md).
+- Verify examples with `F observe PROJECT --key screen/state --steps 0 --element DATA_ID` and inspect the image. Component declarations describe screens and token definitions describe directions. Check the actual element, theme, locale and state before reporting visual or accessibility evidence.
 
 ## Prototype authoring
 

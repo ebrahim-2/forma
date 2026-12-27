@@ -22,7 +22,7 @@ export function workspace(store: Store) {
   }
 }
 export async function mcp(store: Store) {
-  const server = new McpServer({ name: 'forma', version: '2.0.0' })
+  const server = new McpServer({ name: 'forma', version: '2.1.0' })
   const access = workspace(store)
   for (const [op, [description, inputSchema]] of Object.entries(ops)) {
     server.registerTool('forma_' + op, { description, inputSchema }, async (args: any) => {

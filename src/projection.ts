@@ -5,6 +5,7 @@ import type { Approval, Coverage, Evidence, Reply, Revision, Summary } from './s
 import type { EventMap } from './store-records.ts'
 
 export interface ReviewData {
+  layout?:EventMap['layout']
   project: Project
   revision: string
   latest: string
@@ -30,6 +31,7 @@ export function projectSummary({
   pending,
   observations,
   reviews,
+  layout,
   managed = false,
   work = [],
 }: ReviewData): Summary {
@@ -103,6 +105,7 @@ export function projectSummary({
     approvals,
     evidence,
     reviews,
+    ...(layout ? {layout}:{}),
     managed: managed || work.length > 0,
     work,
     coverage,

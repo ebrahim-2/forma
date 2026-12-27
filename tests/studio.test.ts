@@ -92,6 +92,16 @@ test(
       assert.deepEqual(violations, [])
     }
     await page.goto(app.origin)
+    // Unchecked projects still show actual artboards through limited live previews.
+    await page
+      .locator('.designCanvas [data-frame] .canvasImage[data-preview="static"] [data-ready]')
+      .first()
+      .waitFor()
+    assert.equal(await button('Canvas').getAttribute('aria-current'), 'page')
+    assert.equal(await page.locator('.designCanvas .pageSelect').count(), 4)
+    assert.ok((await page.locator('.designCanvas iframe').count()) <= 4)
+    await auditStudio()
+    await button('Directions').click()
     const ready = page.locator('[data-ready]')
     await ready.nth(2).waitFor()
     await button('Blind comparison').click()
@@ -148,8 +158,8 @@ test(
       await page.waitForFunction(() => document.documentElement.scrollWidth === innerWidth)
       const nav = await page.locator('.top nav').boundingBox()
       assert(nav && nav.height < 60)
-      assert.equal(await page.locator('.top nav button:visible').count(), 6)
-      assert.equal(await page.locator('.top nav svg:visible').count(), 6)
+      assert.equal(await page.locator('.top nav button:visible').count(), 7)
+      assert.equal(await page.locator('.top nav svg:visible').count(), 7)
       assert(
         await page
           .locator('.top')

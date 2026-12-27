@@ -184,6 +184,7 @@ pub fn append(
     );
     let project: Value = serde_json::from_str(&raw)?;
     let (kind, mut data) = match action {
+        "layout" => ("layout", crate::layout::validate(tx, &project, payload)?),
         "comment" => (
             "comment",
             json!({"anchor":anchor(lib,&project,id,rev,&payload["anchor"])?,"body":text(&payload,"body",6000)?}),

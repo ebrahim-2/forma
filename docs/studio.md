@@ -14,6 +14,14 @@ Open the project menu and choose **New project**. Give the agent a product name,
 
 The review column flags missing context and lists the latest preview evidence. A complete brief still needs design judgment and user testing. Projects without structured product notes show the underlying brief and identify missing context.
 
+## Review the design canvas
+
+Published screens open on **Canvas**. Select **All screens** and press **⌘0** for an overview. Choose a page, double-click an artboard to interact and press **C** to pin a comment. See the [canvas guide](canvas.md) for page creation, search, placement and playback. [Codex](canvas-authoring.md) can also open a specific page or screen directly.
+
+## Trace a design rule
+
+Open [System](design-system.md) to compare named tokens and measured properties on a screen. Choose **Components** to inspect real usage and published examples. **Patterns** and **Guidelines** connect these to the product’s behavior. **Checks** shows missing documentation and current preview results.
+
 ## Try the alternatives
 
 **Directions** runs up to three interactive designs at once. In Wayfare, open **Compare a task** and choose the sold-out state. Follow the recovery flow independently in each design. Use **Reset prototypes** to return to the start. On wide desktop layouts, **Enlarge** switches which design gets the most room.

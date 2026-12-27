@@ -1,0 +1,45 @@
+.canvasImage {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #fff;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.canvasImage img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.canvasImage .deviceArea.zoom {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+.canvasImage .device {
+  border-radius: 0 !important;
+  box-shadow: none;
+}
+.canvasImage[data-preview='live'] {
+  pointer-events: auto;
+  user-select: auto;
+  -webkit-user-select: auto;
+}
+.canvasImageEmpty {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  justify-content: center;
+  align-items: center;
+  padding: 16px;
+  text-align: center;
+  color: var(--soft);
+  font-size: 19px;
+  overflow-wrap: anywhere;
+}
+.canvasImageEmpty strong {
+  font-size: 26px;
+  color: var(--ink);
+}

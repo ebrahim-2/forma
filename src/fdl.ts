@@ -4,7 +4,7 @@ import { z } from 'zod'
 import { patchSource, type DesignEdit } from './language.ts'
 import { workingBrief } from './language-brief.ts'
 import type { Store } from './store.ts'
-import type { Files, Source } from './types.ts'
+import type { DesignPage, Files, Source } from './types.ts'
 import { slug, revision } from './validate.ts'
 import { changes } from './qa-graph.ts'
 import { compileFdl, designName, generated, mergeStyle } from './fdl-compile.ts'
@@ -124,6 +124,12 @@ function readDocument(source: Source) {
       throw Error('FDL source diverges from ' + file + '. Reconcile the full document with fdl first.')
   }
   return documentSchema.parse(document)
+}
+
+// Preserve the original layout source, including custom React slots. A manifest-only
+// edit would silently disappear the next time an FDL author compiled the project.
+export function setFdlPages(source: Source, pages: DesignPage[]): Source {
+  return compileFdl({ ...readDocument(source), pages }, existing(source))
 }
 
 // Preserve v1 metadata edits in the authored document. Keep automatically

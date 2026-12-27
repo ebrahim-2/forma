@@ -286,3 +286,95 @@ fn managed_review_requires_a_current_invitation_for_each_decision() -> Result<()
     vote("handoff")?;
     Ok(())
 }
+
+#[test]
+fn canvas_roundtrip_keeps_design_history_and_review_decisions_independent() -> Result<()> {
+    let (_scratch, lib, db) = fixture()?;
+    let page = format!("review:{}", Uuid::new_v4());
+    let mut draft = json!({"base":null,"pages":[{"id":page,"name":"  Design review  ","keys":["trip/ready"]}],
+       "positions":[{"page":page,"key":"trip/ready","x":-120,"y":95},{"page":"all","key":"trip/ready","x":4,"y":20}]});
+    let read = |revision| {
+        lib.request(request("project", revision, Value::Null))
+            .map(|snapshot| snapshot["data"].clone())
+    };
+    lib.request(request("approve", FIRST, json!({"scope":"direction:map"})))?;
+    lib.request(request("approve", FIRST, json!({"scope":"handoff"})))?;
+    let before = read(FIRST)?;
+    let first = lib.request(request("layout", FIRST, draft.clone()))?["data"].clone();
+    assert_eq!(first["pages"][0]["name"], "Design review");
+    assert_eq!(first["positions"], draft["positions"]);
+    let reopened = Library::open(lib.root.clone(), None)?;
+    let snapshot = reopened.request(request("project", FIRST, Value::Null))?;
+    assert_eq!(snapshot["data"]["layout"], first);
+    for field in [
+        "choice",
+        "approvals",
+        "project",
+        "history",
+        "pending",
+        "work",
+    ] {
+        assert_eq!(snapshot["data"][field], before[field]);
+    }
+    assert!(reopened
+        .request(request("layout", FIRST, draft.clone()))
+        .is_err());
+    db.execute("INSERT INTO revisions SELECT 2,?,project,revision,'Retry','later','[]' FROM revisions WHERE seq=1",[SECOND])?;
+    draft["base"] = first["id"].clone();
+    draft["positions"][0]["x"] = json!(220);
+    assert!(lib
+        .request(request("layout", FIRST, draft.clone()))
+        .is_err());
+    assert_eq!(read(SECOND)?["layout"], first);
+    let updated = lib.request(request("layout", SECOND, draft))?["data"].clone();
+    assert_ne!(first["id"], updated["id"]);
+    assert_eq!(read(SECOND)?["layout"], updated);
+    assert_eq!(read(FIRST)?["layout"], first);
+    Ok(())
+}
+
+#[test]
+fn canvas_rejects_invalid_coordinates_duplicate_entries_and_orphaned_frames() -> Result<()> {
+    let (_scratch, lib, db) = fixture()?;
+    let page = format!("review:{}", Uuid::new_v4());
+    let item = json!({"id":page,"name":"Compare","keys":["trip/ready"]});
+    let pos = json!({"page":page,"key":"trip/ready","x":0,"y":0});
+    let save = |pages: Value, positions: Value| {
+        lib.request(request(
+            "layout",
+            FIRST,
+            json!({"base":null,"pages":pages,"positions":positions}),
+        ))
+    };
+    assert!(save(json!([item, item]), json!([])).is_err());
+    assert!(save(json!([item]), json!([pos, pos])).is_err());
+    assert!(save(json!([]), json!([pos])).is_err());
+    for (field, value) in [
+        ("keys", json!(["trip/ready", "trip/ready"])),
+        ("keys", json!(["trip/unknown"])),
+        ("id", json!("all")),
+        ("name", json!(" ")),
+    ] {
+        let mut invalid = item.clone();
+        invalid[field] = value;
+        assert!(save(json!([invalid]), json!([])).is_err());
+    }
+    for (field, value) in [
+        ("x", json!(-10_000_001)),
+        ("y", json!(10_000_001)),
+        ("x", json!(0.25)),
+        ("y", Value::Null),
+        ("key", json!("trip/unknown")),
+        ("page", json!("not-a-page")),
+    ] {
+        let mut invalid = pos.clone();
+        invalid[field] = value;
+        assert!(save(json!([item]), json!([invalid])).is_err());
+    }
+    assert_eq!(
+        db.query_row("SELECT count(*) FROM events", [], |r| r.get::<_, i64>(0))?,
+        0
+    );
+    save(json!([item]), json!([pos]))?;
+    Ok(())
+}

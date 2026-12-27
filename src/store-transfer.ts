@@ -28,6 +28,7 @@ import {
   writeFiles,
 } from './store-history.ts'
 import { asset, row, summary } from './store-records.ts'
+import { workspacePages } from './review-pages.ts'
 
 // A study with attached images can exceed the maximum size of a Node buffer.
 function fileDigest(path: string) {
@@ -101,7 +102,11 @@ export function handoff(
     const { selected, project, coverage, comments, approvals } = result
     const direction = project.directions.find((item) => item.id === selected)!
     const screens = project.screens.filter((item) => item.direction === selected)
-    const selectedKey = (key: string) => screens.some((item) => item.id === key.split('/')[0])
+    const selectedScreens = new Set(screens.map((screen) => screen.id))
+    const selectedKey = (key: string) => selectedScreens.has(key.split('/')[0])
+    const pages = workspacePages(project, result.layout)
+      .map((page) => ({ ...page, frames: page.frames.filter((frame) => selectedKey(frame.key)) }))
+      .filter((page) => page.frames.length > 0)
     const evidence = result.evidence.filter((item) => selectedKey(item.key))
     const assets: Record<string, string> = {}
     for (const item of evidence) {
@@ -128,6 +133,7 @@ export function handoff(
       decisions: project.decisions,
       platforms: project.platforms,
       screens,
+      pages,
       coverage: coverage.filter((item) => selectedKey(item.key)),
       comments: comments.filter((item) => selectedKey(item.anchor.key)),
       evidence,
@@ -146,6 +152,7 @@ export function handoff(
           '`.',
         '',
         'The source folder is an exact copy of the design project, including alternate directions and shared modules. Alternatives are for context only.',
+        'Canvas pages include only the selected direction. Review pages and frame positions describe reviewer organization at export time.',
         'The handoff lists screen states, actions, expected outcomes, sample scenarios, tokens and the evidence available for each target.',
         'Preview images are simulations. App checks are tracked separately. Review failures and stale results before treating a state as complete.',
         '',

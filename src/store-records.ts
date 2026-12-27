@@ -34,6 +34,7 @@ const evidenceSchema = z.strictObject({
 
 export type Row = Revision & { seq: number; project: Project; checksum: string }
 export type EventMap = {
+  layout: import('./review-pages.ts').ReviewLayout
   comment: Omit<Comment, 'resolved' | 'stale' | 'replies'>
   reply: Reply & { commentId: string }
   checkpoint: { id: string; revision: string; at: string }
@@ -219,7 +220,9 @@ export function summary(db: DatabaseSync, revision?: string): Summary {
       at: String(item.at),
       changed: JSON.parse(String(item.changed)),
     }))
+  const layout=db.prepare("SELECT e.data FROM events e JOIN revisions r ON e.revision=r.revision WHERE e.kind='layout' AND r.seq<=? ORDER BY e.seq DESC LIMIT 1").get(seq)
   return projectSummary({
+    layout:layout?JSON.parse(String(layout.data)):undefined,
     project,
     history,
     revision: selectedRow.revision,

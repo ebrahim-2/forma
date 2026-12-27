@@ -1,3 +1,4 @@
+import { saveLayout } from './layout-store.ts'
 import type { WorkEntry } from './work-journal.ts'
 import { reportFor } from './reports.ts'
 import { permissions, workScope, choiceId, progress, validateContribution } from './pipeline.ts'
@@ -207,6 +208,10 @@ export class Store {
       assert(prepare(src, id) === saved.checksum, 'Source checksum mismatch')
       return src
     })
+  }
+
+  layout(id:string,revision:string,value:unknown) {
+    return this.run(id,true,db=>saveLayout(db,revision,value))
   }
 
   summary(id: string, revision?: string): Summary {

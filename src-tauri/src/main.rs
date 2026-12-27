@@ -1,5 +1,6 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod layout;
 mod library;
 mod review;
 #[cfg(test)]
@@ -44,6 +45,37 @@ async fn review_image(
         .map(tauri::ipc::Response::new)
         .map_err(|e| e.to_string())
 }
+// Measure existing synced previews in the original nonce-bearing script. Never
+// interpolate query data into a document or write back to the stored preview.
+fn preview_document(mut bytes: Vec<u8>, query: &str) -> anyhow::Result<Vec<u8>> {
+    let mut flags = query.split('&').filter(|p| p.starts_with("measure="));
+    if flags.next() == Some("measure=1") && flags.next().is_none() {
+        const END: &[u8] = b"</script></body></html>";
+        const PROBE: &str = include_str!("../../src/system-probe.js");
+        anyhow::ensure!(bytes.ends_with(END), "Missing preview runtime");
+        bytes.truncate(bytes.len() - END.len());
+        bytes.extend_from_slice(PROBE.as_bytes());
+        bytes.extend_from_slice(END);
+    }
+    Ok(bytes)
+}
+
+#[test]
+fn measures_only_opted_in_portable_previews() -> anyhow::Result<()> {
+    let start = r#"<script nonce="sample">mount();"#;
+    let end = "</script></body></html>";
+    let original = format!("{start}{end}").into_bytes();
+    for query in ["", "other=measure=1", "measure=10", "measure=1&measure=0"] {
+        assert_eq!(preview_document(original.clone(), query)?, original);
+    }
+    let measured = preview_document(original, "key=review&measure=1&theme=dark")?;
+    let probe = include_str!("../../src/system-probe.js");
+    assert!(!probe.to_lowercase().contains("</script"));
+    assert_eq!(measured, format!("{start}{probe}{end}").into_bytes());
+    assert!(preview_document(b"<html></html>".to_vec(), "measure=1").is_err());
+    Ok(())
+}
+
 fn preview_response(result: anyhow::Result<Vec<u8>>) -> Response<Vec<u8>> {
     const UNAVAILABLE: &[u8] =
         b"<!doctype html><p>Preview unavailable. Ask the agent to run desktop-sync.</p>";
@@ -90,7 +122,10 @@ fn main() {
             let lib = ctx.app_handle().state::<Library>().inner().clone();
             let path = request.uri().path().to_string();
             tauri::async_runtime::spawn_blocking(move || {
-                responder.respond(preview_response(lib.html(&path)));
+                let document = lib.html(&path).and_then(|doc| {
+                    preview_document(doc, request.uri().query().unwrap_or_default())
+                });
+                responder.respond(preview_response(document));
             });
         })
         .setup(setup)

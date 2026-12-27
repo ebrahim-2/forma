@@ -66,8 +66,19 @@ try {
   assert.equal(wayfare.comments[0].replies.length, 1)
   assert.equal(wayfare.comments[0].anchor.element, 'open-stay')
   assert.equal(back.summary('roster').selected, null)
-  assert.equal(back.summary('service').selected, 'room')
-  assert.equal(back.summary('service').handoffApproved, false)
+  const sera = back.summary('service')
+  assert.equal(sera.selected, 'room')
+  assert.equal(sera.handoffApproved, false)
+  assert.equal(sera.layout?.revision, sera.revision)
+  assert.equal(sera.layout?.pages.length, 1)
+  const page = sera.layout.pages[0]
+  assert.equal(page.name, 'Booking review')
+  assert.ok(page.id.startsWith('review:'))
+  const keys = sera.project.screens.flatMap((screen) =>
+    screen.states.map((state) => screen.id + '/' + state.id),
+  )
+  assert.equal(keys.length, 12)
+  assert.deepEqual(page.keys, keys)
   const [ticket] = inbox(back)
   assert.equal(ticket.task, 'Join a shift')
   const input = { ticket: ticket.id, id: 'shifts' }
@@ -81,7 +92,16 @@ try {
       join(storeDir, 'previews', 'shifts', first.revision, first.project.directions[0].id + '.html'),
     ),
   )
-  const json = JSON.stringify({ ...result, roundTrip: 'passed', sampleStates: checked.cases.length }, null, 2)
+  const json = JSON.stringify(
+    {
+      ...result,
+      roundTrip: 'passed',
+      reviewPage: { name: page.name, frames: page.keys.length },
+      sampleStates: checked.cases.length,
+    },
+    null,
+    2,
+  )
   if (process.argv[2]) writeFileSync(resolve(process.argv[2]), json + '\n')
   console.log(json)
 } finally {

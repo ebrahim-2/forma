@@ -90,6 +90,9 @@ test('New project to inbox, discovery and a reopened portable preview', { timeou
   assert.deepEqual(inbox(reopened), [brief])
   await page.reload()
   await page.getByRole('heading', { name: 'Field notes', exact: true }).waitFor()
+  // A new brief has no design choices yet. The product brief stays in front.
+  assert.equal(await button('Product').getAttribute('aria-current'), 'page')
+  assert.equal(await page.locator('.designCanvas').count(), 0)
   await button('Project Field notes').click()
   await saved.click()
   await page.getByRole('button', { name: /Field notes.*iOS/ }).click()

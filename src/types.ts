@@ -61,6 +61,26 @@ export type ProductIntent = {
   requirements?: Requirement[]
   decisions?: DesignDecision[]
 }
+// An authored page references existing screen states and never duplicates their UI.
+export type DesignFrame = { key: string; name?: string; x?: number; y?: number }
+export type DesignPage = { id: string; name: string; description?: string; frames: DesignFrame[] }
+export type LibraryVariant = { name: string; description: string; key: string; anchor?: string }
+export type LibraryComponent = {
+  summary: string
+  usage?: string
+  avoid?: string
+  accessibility?: string
+  anatomy?: string[]
+  variants?: LibraryVariant[]
+  code?: string
+}
+export type LibraryToken = { description: string; group?: string; alias?: string }
+export type LibraryPattern = { name: string; guidance: string; keys: string[] }
+export type DesignLibrary = {
+  components?: Record<string, LibraryComponent>
+  tokens?: Record<string, LibraryToken>
+  patterns?: LibraryPattern[]
+}
 export type Project = {
   id: string
   name: string
@@ -69,8 +89,10 @@ export type Project = {
   platforms: string[]
   directions: Direction[]
   screens: Screen[]
+  pages?: DesignPage[]
   decisions?: string[]
   system?: Record<string, string>
+  library?: DesignLibrary
   scenarios?: string[]
 }
 export type PreviewProps = {

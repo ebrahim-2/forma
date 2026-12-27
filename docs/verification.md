@@ -1,6 +1,13 @@
-# Forma 2.0 verification
+# Forma 2.1 verification
 
 This is a local Apple silicon macOS build. The tests below ran on an M4 Mac with 24 GiB of memory. Timing results apply to this machine, sample data and test conditions.
+
+## Canvas and system
+
+- The [native acceptance run](results/desktop-2.1.json) used an isolated library. It opened the first canvas, read the rendered Wayfare system, found 12 type styles in a 43-element sample, checked nine screens declaring the primary action, then saved a Sera review page. The Node reader recovered all 12 artboards on that page.
+- [Canvas integration](../tests/canvas-ui.test.ts) covers page creation, persistence, positioning, zoom, a live interaction, normalized pins, Codex focus and page deletion. Store tests check stale requests, invalid layouts and independent approval history.
+- [System integration](../tests/system-ui.test.ts) adds a documented component to a disposable Sera fixture. It tests two languages, dark mode, contrast, export, spacing, controls, component isolation, variants and direct canvas navigation. The [sampler test](../tests/system-sample.test.ts) checks that no field values enter the sample and that the inspector closes the measurement frame.
+- The [Chromium scale run](results/ui-scale-2.1.json) mounted at most ten nearby artboards on the initial view of a 300-state fixture. Across 30 warm trials at 1440 × 900 the 95th percentile for switching to the canvas was 31.8 ms.
 
 ## Design workflow
 
@@ -14,21 +21,21 @@ This is a local Apple silicon macOS build. The tests below ran on an M4 Mac with
 
 | Check | Result |
 | --- | --- |
-| TypeScript and Node | Type checking, including unused local checks, passed. 77 automated tests passed with zero skips. |
-| Rust | Five release tests passed. Formatting and Clippy with warnings treated as errors passed. |
-| [Packaged Tauri test](results/desktop.json) | The test-only app used an isolated library, all five projects, WebKit, the Process log and a 300-state board. It rejected a premature handoff. The Node reader verified native choices, comments, replies and a saved brief. |
-| [Prototype browser matrix](results/browser-matrix.json) | 378 of 378 cases passed. Wayfare 19 states, Roster 6, Sera 12, Tidelog 2 and Paper Post 3. Each ran in nine configurations. These are simulated product viewports inside the desktop workflow. |
-| Desktop layout | One workspace at a minimum of 1200 × 680. All six tabs were available at widths of 1200, 1280, 1440 and 1920. Three concepts stayed side by side at the minimum. The browser fallback scrolls below that size. |
+| TypeScript and Node | Type checking, including unused local checks, passed. 100 automated tests passed with zero skips. |
+| Rust | Eight release tests passed. Formatting and Clippy with warnings treated as errors passed. |
+| [Packaged Tauri test](results/desktop-2.1.json) | The test-only app used an isolated library, all five projects, WebKit, the Process log and a 300-state board. It rejected a premature handoff. The Node reader verified native choices, comments, replies and a saved brief. |
+| [Prototype browser matrix from 2.0](results/browser-matrix.json) | 378 of 378 cases passed. Wayfare 19 states, Roster 6, Sera 12, Tidelog 2 and Paper Post 3. Each ran in nine configurations. These are simulated product viewports inside the desktop workflow. |
+| Desktop layout | One workspace at a minimum of 1200 × 680. All seven tabs were available at widths of 1200, 1280, 1440 and 1920. Three concepts stayed side by side at the minimum. The browser fallback scrolls below that size. |
 | [FDL and React](authoring-experiment.md) | Six edits touched one FDL file and three React files. Both needed eight diff hunks. Two uncached passes completed 128 checks each. 48 of 64 screenshot pairs matched exactly. The remaining pairs differed by up to 80 pixels. |
-| [Native mobile fixture](mobile.md) | Two complete runs exercised a single reservation conflict on the existing iOS simulator and Android emulator, 13 checks per platform. A further repeat encountered an Android emulator crash prompt. It is excluded from the passing runs. No new devices were created. |
+| [Native mobile fixture from 2.0](mobile.md) | Two complete runs exercised a single reservation conflict on the existing iOS simulator and Android emulator, 13 checks per platform. A further repeat encountered an Android emulator crash prompt. It is excluded from the passing runs. No new devices were created. |
 | [App mapping](sync.md) | Automated tests exercised a separate web fixture, changed dependencies, invalid and out-of-date reports, missing routes, restored sources and new evidence. Static links alone never establish behavior or release. |
 | [Creative assets](assets.md) | Tests checked brand kit generation, custom glyphs, icons, SVG geometry, font output, themes and source provenance. [Motion tests](motion.md) rendered authored Rive files in the installed web runtime and checked both transitions and reduced-motion endpoints. |
 
 ## Desktop measurements
 
-The shell appeared at 78 ms, three Wayfare previews reported ready at 201 ms and the first map opened by 232 ms. Times start at WebKit navigation, so process launch is excluded. On the 300-state fixture, the 95th percentile was 42 ms for the warm overview, 38 ms for filtering and 34 ms for search. Each operation ran 30 times.
+The shell appeared at 103 ms, the first visible canvas image at 138 ms, three Wayfare previews at 250 ms and the flow map at 271 ms. Times start at WebKit navigation and exclude process launch. On the 300-state fixture, the 95th percentile was 42 ms for the warm canvas, 64 ms for the map, 79 ms for filtering and 33 ms for search. Each operation ran 30 times.
 
-Two earlier overlapping acceptance attempts timed out before the three initial previews reported ready. The shell loaded but there were no messages from the previews. The logs do not establish why. Subsequent serialized acceptance runs passed. The probe records visibility, focus, frame load counts and animation frame progress on future failures. Do not start another Tauri build while this test owns the bundle path.
+The [previous 2.0 desktop report](results/desktop.json) measured a different starting screen. The new timings are local observations. They are not a device-independent performance guarantee. Native acceptance and the shipping build use the same output directory and must run sequentially.
 
 The acceptance probe is excluded from the distribution build. [Release verification](release.md) checks the archive and extracted signature, the version, the source commit and the allowed demo content. An ad hoc signature is sufficient for this local build. Public distribution needs a release destination and signing credentials.
 

@@ -22,12 +22,12 @@ function send(res: ServerResponse, code: number, mime: string, body: string | Bu
 }
 const json = (res: ServerResponse, value: any, status = 200) =>
   send(res, status, 'application/json', JSON.stringify(value))
-async function body(req: IncomingMessage) {
+async function body(req: IncomingMessage,limit=20_000) {
   let text = ''
   req.setEncoding('utf-8')
   for await (const chunk of req) {
     text += chunk
-    if (text.length > 20_000) throw Error('Message too long')
+    if (text.length > limit) throw Error('Message too long')
   }
   return JSON.parse(text)
 }
@@ -57,6 +57,8 @@ async function bundle() {
 }
 export async function serve(store: Store, port = 4318) {
   const assets = await bundle()
+  const systemProbe = readFileSync(new URL('./system-probe.js', import.meta.url), 'utf8')
+  const closing = '</script></body></html>'
   const secret = randomBytes(32).toString('hex')
   const sign = (id: string, rev: string) =>
     createHmac('sha256', secret)
@@ -86,6 +88,8 @@ export async function serve(store: Store, port = 4318) {
       const [, sig, id, rev] = url.pathname.split('/')
       if (!sig || sig !== sign(slug.parse(id), revision.parse(rev)))
         return json(res, { error: 'Unknown preview.' }, 403)
+      const measure = url.searchParams.get('measure') === '1' && url.searchParams.getAll('measure').length === 1
+      if (measure) url.searchParams.delete('measure')
       const target = targetSchema.parse(
         Object.fromEntries(
           [...url.searchParams].map(([k, v]) => [
@@ -94,7 +98,11 @@ export async function serve(store: Store, port = 4318) {
           ]),
         ),
       )
-      const doc = await render(source(id, rev), target)
+      let doc = await render(source(id, rev), target)
+      if (measure) {
+        if (!doc.endsWith(closing)) throw Error('Missing preview runtime')
+        doc = doc.slice(0, -closing.length) + systemProbe + closing
+      }
       res.setHeader(
         'Content-Security-Policy',
         'sandbox allow-scripts; frame-ancestors ' +
@@ -184,6 +192,7 @@ export async function serve(store: Store, port = 4318) {
         return send(res, 200, 'image/png', store.asset(id, hash))
       }
       if (!get && rev) {
+        if(path==='/api/layout')return json(res,store.layout(id,rev,await body(req,4_000_000)))
         const a = await body(req)
         if (path === '/api/comment') {
           const anchor = anchorSchema.parse(a.anchor)

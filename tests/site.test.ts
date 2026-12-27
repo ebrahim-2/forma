@@ -60,6 +60,16 @@ test(
     const button = (name: string) => page.getByRole('button', { name, exact: true })
     await page.addInitScript({ content: axe.source })
     await page.goto(origin + '/?id=wayfare')
+    await page.locator('.designCanvas [data-frame]').first().waitFor()
+    assert.equal(await button('Canvas').getAttribute('aria-current'), 'page')
+    await page.waitForFunction(() =>
+      [
+        ...document.querySelectorAll<HTMLImageElement>(
+          '.designCanvas [data-frame] .canvasImage img[data-canvas-ready]',
+        ),
+      ].some((image) => image.complete && image.naturalWidth > 0 && image.naturalHeight > 0),
+    )
+    await button('Directions').click()
     const ready = page.locator('[data-ready]')
     await ready.nth(2).waitFor()
     assert.equal(await ready.count(), 3)
@@ -146,9 +156,11 @@ test(
     await button('Pin comment').waitFor()
     await button('System').click()
     await page.getByText('Foundations').waitFor()
-    await page.locator('.componentIndex button').filter({ hasText: 'primary action' }).click()
-    assert.equal(await page.locator('dialog .listLink').count(), 9)
-    await button('Close').click()
+    await button('Components').click()
+    await button('All directions').click()
+    await page.locator('[data-component="primary-action"]').click()
+    await page.locator('[data-component-usage]').nth(8).waitFor()
+    assert.equal(await page.locator('[data-component-usage]').count(), 9)
     await button('Coverage').click()
     await page.locator('.record').nth(1).click()
     await page.getByText(/no app evidence/).waitFor()
@@ -207,6 +219,9 @@ test(
     await button('Project Wayfare').click()
     await button('Roster').click()
     await button('Project Roster').waitFor()
+    await page.locator('.designCanvas [data-frame]').first().waitFor()
+    assert.equal(await button('Canvas').getAttribute('aria-current'), 'page')
+    await button('Directions').click()
     await ready.first().waitFor()
     assert.equal(await ready.count(), 1)
     assert.equal(store.summary('roster').selected, null)

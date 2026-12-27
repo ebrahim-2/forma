@@ -4,13 +4,15 @@
 
 Start a [design run](workflow.md) with `$forma`. The desktop window uses a single layout at 1200 × 680 or larger. Resize it to give the board more room. A browser window narrower than this scrolls the same workspace. Preview width, platform and accessibility settings apply to the product being designed.
 
-Use **Process** to inspect the latest steps. `show` directs the viewer to a particular revision without recording a choice. Codex can inspect feedback and poll for decisions during the active conversation.
+Published designs open on the [canvas](canvas.md). Use **Process** to inspect the latest steps. [Codex can list pages and focus an artboard](canvas-authoring.md) at the current revision without recording a choice. Codex can inspect feedback and poll for decisions during the active conversation.
+
+Use [System](design-system.md) to inspect a design direction and sample a rendered screen in light, dark, English or Arabic settings. The viewer measures the preview locally. The [Codex query](system-authoring.md) reads the published library, including documented variants and patterns.
 
 ## Save an optional brief
 
 Double-click **Forma.app**. Choose the project name in the upper left and select **New project**. Save the brief and send the generated prompt to Codex. To recover it, expand **Saved briefs** in the same menu.
 
-The active agent reads the ticket, saves a working brief and records its assumptions, product decisions and requirements. A reviewable discovery draft is visible under **Product**. Once the agent publishes the first concepts, select the project and try them under **Directions**. Check **Flow map** for missing journeys. Use **Blind comparison** for an initial review without direction names or recommendations. Reveal the options to choose one. Approving a later handoff is a separate choice.
+The active agent reads the ticket, saves a working brief and records its assumptions, product decisions and requirements. A reviewable discovery draft is visible under **Product**. Once the agent publishes the first concepts, select the project and double-click a screen in **Canvas**. Compare alternatives under **Directions**. Check **Flow map** for missing journeys. Use **Blind comparison** for an initial review without direction names or recommendations. Reveal the options to choose one. Approving a later handoff is a separate choice.
 
 The desktop app and the authoring tools use a common local library. An agent only sees what it reads through the library and what you provide in chat. A transient selection or text field in a live prototype is not shared back automatically. Pin a comment to identify the control and describe what happened. The CLI can reproduce a named state and inspect the DOM after recorded interaction steps.
 

@@ -81,6 +81,65 @@ export const intentSchema = z.strictObject({
   requirements: z.array(requirementSchema).optional(),
   decisions: z.array(decisionSchema).optional(),
 })
+const canvasCoordinate = z.number().finite().min(-1_000_000).max(1_000_000)
+const autoFrame = z.strictObject({ key: stateKey, name: text.max(200).optional() })
+export const designPageSchema = z.strictObject({
+  id: slug.refine((id) => id !== 'all', 'The all page is automatic'),
+  name: text.max(200),
+  description: text.max(2000).optional(),
+  frames: z
+    .array(z.union([autoFrame, autoFrame.extend({ x: canvasCoordinate, y: canvasCoordinate })]))
+    .min(1),
+})
+const libraryText = z.string().regex(/\S/)
+const label = libraryText.max(120)
+const guidance = libraryText.max(2000)
+const tokenName = z
+  .string()
+  .min(1)
+  .max(150)
+  .refine(
+    (id) => id === id.trim() && !['__proto__', 'prototype', 'constructor'].includes(id),
+    'Expected a token name without surrounding whitespace or a reserved property',
+  )
+const variant = z.strictObject({
+  name: label,
+  description: guidance,
+  key: stateKey,
+  anchor: z.string().max(300).regex(/^\S+$/).optional(),
+})
+const componentGuide = z.strictObject({
+  summary: guidance,
+  usage: guidance.optional(),
+  avoid: guidance.optional(),
+  accessibility: guidance.optional(),
+  anatomy: z.array(libraryText.max(300)).min(1).max(32).optional(),
+  variants: z.array(variant).min(1).max(64).optional(),
+  code: libraryText.max(16000).optional(),
+})
+const tokenGuide = z.strictObject({
+  description: guidance,
+  group: label.optional(),
+  alias: tokenName.optional(),
+})
+const pattern = z.strictObject({
+  name: label,
+  guidance,
+  keys: z.array(stateKey).min(1).max(128),
+})
+const librarySchema = z
+  .strictObject({
+    components: z
+      .record(slug, componentGuide)
+      .refine((items) => Object.keys(items).length <= 500, 'At most 500 component guides')
+      .optional(),
+    tokens: z
+      .record(tokenName, tokenGuide)
+      .refine((items) => Object.keys(items).length <= 2000, 'At most 2000 token guides')
+      .optional(),
+    patterns: z.array(pattern).max(128).optional(),
+  })
+  .refine((value) => Buffer.byteLength(JSON.stringify(value)) <= 1024 * 1024, 'Library exceeds 1 MiB')
 export const schema = z.strictObject({
   id: slug,
   name: text,
@@ -117,8 +176,10 @@ export const schema = z.strictObject({
       }),
     )
     .min(1),
+  pages: z.array(designPageSchema).optional(),
   decisions: z.array(text).optional(),
   system: styles.optional(),
+  library: librarySchema.optional(),
   scenarios: z.array(text).optional(),
 })
 const allowed = /\.(?:tsx?|jsx?|css|json|md|txt|png|svg|webp|jpe?g|avif|gif|woff2?|ttf|otf|webm|mp4|riv)$/i
@@ -132,6 +193,53 @@ export function validName(path: string) {
 }
 function unique(values: string[], what: string) {
   if (new Set(values).size !== values.length) throw Error('Duplicate ' + what)
+}
+function validateLibrary(p: Project, keys: Map<string, string>) {
+  if (!p.library) return
+  const { components = {}, tokens = {}, patterns = [] } = p.library
+  const uses = new Map<string, Set<string>>()
+  for (const screen of p.screens) {
+    for (const id of screen.components ?? []) {
+      if (!uses.has(id)) uses.set(id, new Set())
+      uses.get(id)!.add(screen.id)
+    }
+  }
+  const names = (items: { name: string }[]) => items.map((item) => item.name.trim().toLowerCase())
+  for (const [id, doc] of Object.entries(components)) {
+    const screens = uses.get(id)
+    if (!screens) throw Error('Unknown library component ' + id)
+    const variants = doc.variants ?? []
+    unique(names(variants), 'variant on ' + id)
+    for (const { key } of variants) {
+      if (!keys.has(key) || !screens.has(key.split('/')[0]))
+        throw Error('Variant must reference a state on a screen declaring ' + id + ' (' + key + ')')
+    }
+  }
+  unique(names(patterns), 'library pattern')
+  for (const { name, keys: targets } of patterns) {
+    unique(targets, 'state on pattern ' + name)
+    for (const key of targets) if (!keys.has(key)) throw Error('Unknown state ' + key + ' on pattern ' + name)
+  }
+  const docs = new Map(Object.entries(tokens))
+  const seen = new Set<string>()
+  for (const direction of p.directions) {
+    for (const name of Object.keys(direction.tokens)) {
+      seen.add(name)
+      const alias = docs.get(name)?.alias
+      if (alias && !Object.hasOwn(direction.tokens, alias))
+        throw Error('Unknown alias target ' + alias + ' for ' + name + ' in ' + direction.id)
+    }
+  }
+  const checked = new Set<string>()
+  for (const name of docs.keys()) {
+    if (!seen.has(name)) throw Error('Unknown library token ' + name)
+    const chain = new Set<string>()
+    for (let next: string | undefined = name; next && !checked.has(next); next = docs.get(next)?.alias) {
+      if (chain.has(next)) throw Error('Circular token alias at ' + next)
+      chain.add(next)
+    }
+    for (const token of chain) checked.add(token)
+  }
 }
 export function validate({ project: p, files }: Source) {
   schema.parse(p)
@@ -171,6 +279,20 @@ export function validate({ project: p, files }: Source) {
     )
     for (const state of screen.states) keys.set(screen.id + '/' + state.id, screen.direction)
   }
+  const pages = p.pages ?? []
+  unique(
+    pages.map((page) => page.id),
+    'canvas page ID',
+  )
+  for (const page of pages) {
+    unique(
+      page.frames.map((frame) => frame.key),
+      'frame on page ' + page.id,
+    )
+    for (const frame of page.frames)
+      if (!keys.has(frame.key)) throw Error('Unknown state ' + frame.key + ' on page ' + page.id)
+  }
+  validateLibrary(p, keys)
   if (p.product) validateLinks(p.product, keys, p.platforms)
   for (const d of p.directions) if (keys.get(d.start) !== d.id) throw Error('Invalid start for ' + d.id)
   for (const screen of p.screens)

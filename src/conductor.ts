@@ -16,6 +16,7 @@ function signature(s: Summary, at?: string) {
         s.revision,
         s.latest,
         s.work[0]?.id,
+        s.layout?.id,
         s.reviews[0]?.id,
         s.approvals[0]?.id,
         s.evidence[0]?.id,

@@ -1,4 +1,4 @@
-# Forma 2
+# Forma 2.1
 
 Start in Codex. Describe the product, the people who will use it and the outcome you care about. Codex researches the task, coordinates the design work and tests interactive alternatives. **Forma.app** is a desktop workspace for trying the results, pinning feedback, choosing a direction and approving a revision for implementation.
 
@@ -6,14 +6,16 @@ Start in Codex. Describe the product, the people who will use it and the outcome
 
 Read [Designing from Codex](docs/workflow.md) for the complete workflow. Forma runs on this Mac with a local library. It does not require a separate model server. Design work happens during an active Codex turn. Saving a brief or comment alone never wakes a model.
 
-![Sera in Forma with three interactive ways to seat a party](docs/sera.png)
+Open the [design canvas](docs/canvas.md) to see complete screens. Use **Pages** to compare alternatives or ask [Codex to publish a page](docs/canvas-authoring.md) for a particular journey.
+
+![Sera on the Forma canvas with four full artboards and the page list](docs/canvas.png)
 
 ## Start on this Mac
 
 Open **Forma.app** next to the source folder. The desktop window has one layout with a minimum size of 1200 × 680. The product prototypes inside can target any supported platform. The review window runs offline, even when no terminal or design agent is running. **Open Forma.command** also launches the adjacent app when available.
 
-1. Open the project menu in the upper left. Choose **Sera**. Seat four guests using a floor plan, a reservation ledger or an illustrated preference picker. Try to reserve the suggested table and recover from a competing booking. Use **Blind comparison** to hide the recommendation and shuffle the alternatives.
-2. Use **Process** to inspect the research, assignment history, checks and pending decision. Use **Flow map** to follow a journey, **Product** to see acceptance criteria and tradeoffs, **System** for the design vocabulary and **Coverage** for evidence from implemented apps. The footer opens the latest preview report. Version history lets you compare revisions.
+1. Open the project menu in the upper left. Choose **Sera**. Press **⌘0** to see all 12 artboards. Double-click an artboard to play it, or open **Directions** to compare all three alternatives. Seat four guests using a floor plan, a reservation ledger or an illustrated preference picker. Try to reserve the suggested table and recover from a competing booking. Use **Blind comparison** to hide the recommendation and shuffle the alternatives.
+2. Use **Process** to inspect the research, assignment history, checks and pending decision. Use **Flow map** to follow a journey, **Product** to see acceptance criteria and tradeoffs, [**System**](docs/design-system.md) for live measurements, component usage and documented design rules and **Coverage** for evidence from implemented apps. The footer opens the latest preview report. Version history lets you compare revisions.
 3. **Pin comment** attaches a request to an element, screen, state, revision and viewport. A direction choice guides further work. **Approve handoff** records a separate decision for an exact revision.
 4. Try **Wayfare** for hotel booking, **Roster** for keyboard scheduling, **Tidelog** for an FDL field journal and **Paper Post** for an animated confirmation. All five examples use fictional data. Nothing gets booked or published.
 
@@ -26,6 +28,8 @@ Try `$forma Resume Sera (service), read my pins, revise the chosen direction and
 | Need | Guide |
 | --- | --- |
 | Investigate a task or redesign an app | [References](docs/references.md) · [Source inventory and app evidence](docs/sync.md) |
+| Inspect the design system | [System in the desktop app](docs/design-system.md) · [Authoring component guides](docs/system-authoring.md) |
+| Organize screens | [Design canvas](docs/canvas.md) · [Codex page queries and edits](docs/canvas-authoring.md) |
 | Design with reusable components | [FDL v2](docs/fdl.md) · [Editing experiment](docs/authoring-experiment.md) · [Focused edits](docs/intelligence.md) |
 | Generate assets | [Brand kits and fonts](docs/assets.md) · [Rive animation](docs/motion.md) |
 | Check the work | [Rendered audits](docs/audit.md) · [Native sample tests](docs/mobile.md) · [Human comparison study](docs/study.md) |

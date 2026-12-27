@@ -696,41 +696,10 @@ aside select {
 .catalog .tools {
   gap: 9px;
 }
-.systemGrid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 32px;
-}
-.token,
-.guide {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  font-size: 14px;
-  padding: 14px 0;
-  border-bottom: 1px solid var(--rule);
-  overflow-wrap: anywhere;
-}
-.token i {
-  width: 24px;
-  height: 24px;
-  flex: none;
-  border-radius: 7px;
-  box-shadow: inset 0 0 0 1px #19284b17;
-}
 code {
   font-size: 12px;
   color: var(--soft);
   font-family: ui-monospace, monospace;
-}
-.token code {
-  margin-left: auto;
-}
-.guide b {
-  flex: 0 0 135px;
-}
-.guide span {
-  color: #565c6d;
 }
 .search {
   display: flex;
@@ -829,21 +798,6 @@ code {
   margin-block: 8px;
   border-radius: 8px;
   border: 1px solid var(--rule);
-}
-.componentIndex {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-.componentIndex button::first-letter {
-  text-transform: uppercase;
-}
-.componentIndex button span {
-  padding: 1px 6px;
-  background: var(--tint);
-  color: #493eaa;
-  border-radius: 6px;
-  font-size: 12px;
 }
 .reviewLink {
   color: var(--blue);

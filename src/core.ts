@@ -2,13 +2,14 @@ import { reportFor, reportDir } from './reports.ts'
 export { reportFor, reportDir } from './reports.ts'
 import { referenceOps, referenceOperation } from './references.ts'
 import { showProject } from './desktop.ts'
+import { queryCanvas } from './canvas-query.ts'
 import { motionOps, motionOperation } from './motion.ts'
 import { auditOps, auditOperation } from './audit.ts'
 import { syncOps, syncOperation } from './sync.ts'
 import { workOps, contribution } from './work-journal.ts'
 import { workOperation } from './conductor.ts'
 import { progress } from './pipeline.ts'
-import { fdlOps, fdlOperation, patchFdlSource } from './fdl.ts'
+import { fdlOps, fdlOperation, patchFdlSource, setFdlPages } from './fdl.ts'
 import { assetOps, assetOperation } from './assets.ts'
 import { creative, creativeInput } from './creative.ts'
 import { readFileSync, writeFileSync, copyFileSync, mkdirSync, existsSync, renameSync } from 'node:fs'
@@ -27,9 +28,10 @@ import {
   sourceFrom,
   targetSchema,
   stateKey,
+  designPageSchema,
 } from './validate.ts'
 
-import { focusInput, context, why, impact, critique } from './intelligence-query.ts'
+import { focusInput, context, why, impact, critique, designSystem } from './intelligence-query.ts'
 import { readiness } from './intelligence.ts'
 import { editsSchema, patchSource } from './language.ts'
 import { briefInput, workingBrief } from './language-brief.ts'
@@ -112,6 +114,13 @@ export function resume(r: Summary) {
     scenarios: p.scenarios,
     screens: p.screens.length,
     states: allKeys(p).length,
+    canvas: { command: 'pages ' + p.id, authoredPages: p.pages?.length ?? 0 },
+    designSystem: {
+      command: 'system ' + p.id,
+      componentGuides: Object.keys(p.library?.components ?? {}).length,
+      tokenGuides: Object.keys(p.library?.tokens ?? {}).length,
+      patterns: p.library?.patterns?.length ?? 0,
+    },
     coverage: coverageTotals(r.coverage.filter((x) => ids.has(x.key.split('/')[0]))),
     pending: open.length,
     comments: open
@@ -193,8 +202,29 @@ const request = z
   .string()
   .regex(/^[a-zA-Z0-9_-]{1,100}$/)
   .optional()
+const canvasTarget = {
+  page: z.string().min(1).max(100).optional(),
+  key: stateKey.optional(),
+}
 export const ops = {
-  show: ['Send an exact revision to the local review window. No choice or approval is recorded.', write],
+  show: [
+    'Focus the current revision in the studio. Optionally select a canvas page and frame. No approvals are recorded.',
+    { ...write, ...canvasTarget },
+  ],
+  pages: [
+    'List canvas pages. Supply a page ID to inspect its frames or a state key to find the pages containing it.',
+    { ...common, ...canvasTarget, ...page },
+  ],
+  'set-pages': [
+    'Replace the authored pages in this revision. Preserve every page to keep. Generated and reviewer pages are separate.',
+    {
+      ...write,
+      pages: z.array(designPageSchema),
+      message: note,
+      request,
+      mode: z.enum(['preview', 'apply']).optional(),
+    },
+  ],
   ...referenceOps,
   ...motionOps,
   ...auditOps,
@@ -217,6 +247,10 @@ export const ops = {
   brief: [
     'Create a working discovery brief. Separate platform names with commas.',
     { ...briefInput, request },
+  ],
+  system: [
+    'Inspect design rules, token values, declared component use, states, patterns, decisions and documentation gaps. Filter by component for the full guide.',
+    { ...common, ...focusInput, ...page },
   ],
   context: [
     'Get a compact page of task context, rationale, feedback and coverage. Filters intersect.',
@@ -375,7 +409,7 @@ export async function execute(
   ) {
     try {
       if (op === 'recover') await desktopSync(store, result.id)
-      else if (['begin', 'brief', 'create', 'propose', 'restore', 'patch'].includes(op))
+      else if (['begin', 'brief', 'create', 'propose', 'restore', 'patch', 'set-pages'].includes(op))
         await desktopRevision(store, result.id, result.revision)
     } catch (e) {
       return { ...result, desktopWarning: 'Design saved. Run desktop-sync to repair previews. ' + String(e) }
@@ -397,7 +431,8 @@ async function executeOperation(
     offset: a.offset ?? 0,
     items: items.slice(a.offset ?? 0, (a.offset ?? 0) + (a.limit ?? 24)),
   })
-  if (op === 'show') return showProject(store, id, rev)
+  if (op === 'show') return showProject(store, id, rev, a.page, a.key)
+  if (op === 'pages') return queryCanvas(store.summary(id, rev), a)
   if (Object.hasOwn(referenceOps, op)) return referenceOperation(store, op, a, access)
   if (Object.hasOwn(motionOps, op)) return motionOperation(store, op, a, access)
   if (Object.hasOwn(auditOps, op)) return auditOperation(store, op, a, access)
@@ -441,16 +476,37 @@ async function executeOperation(
       const draft = workingBrief(a)
       return store.create(draft, a.request ?? randomUUID(), await preflight(draft))
     }
+    case 'set-pages':
     case 'patch': {
       const original = store.source(id, rev)
-      const draft = original.files['design.fdl.json']
-        ? patchFdlSource(original, a.edits, a.files)
-        : patchSource(original, a.edits, a.files)
+      const fdl = original.files['design.fdl.json']
+      let draft: Source
+      if (op === 'set-pages') {
+        draft = fdl
+          ? setFdlPages(original, a.pages)
+          : sourceFrom({
+              ...original.files,
+              'project.json': Buffer.from(
+                JSON.stringify({ ...original.project, pages: a.pages }, null, 2) + '\n',
+              ),
+            })
+      } else {
+        draft = fdl ? patchFdlSource(original, a.edits, a.files) : patchSource(original, a.edits, a.files)
+      }
       const signatures = await preflight(draft)
       if (a.mode === 'preview') {
         const before = await preflight(original)
         const affected = [...signatures].filter(([key, hash]) => before.get(key) !== hash).map(([key]) => key)
-        return { id, base: rev, preview: true, affected, readiness: readiness(draft.project) }
+        return {
+          id,
+          base: rev,
+          preview: true,
+          affected,
+          readiness: readiness(draft.project),
+          ...(op === 'set-pages' && {
+            pages: draft.project.pages?.map((p) => ({ id: p.id, name: p.name, frames: p.frames.length })),
+          }),
+        }
       }
       return store.propose(id, rev, draft, a.message, a.request ?? randomUUID(), signatures, a.reopen)
     }
@@ -503,6 +559,8 @@ async function executeOperation(
   const s = store.summary(id, rev)
   const p = s.project
   switch (op) {
+    case 'system':
+      return designSystem(s, a)
     case 'context':
       return context(s, a, reportFor(store, id, s.revision))
     case 'impact':

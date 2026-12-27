@@ -50,6 +50,18 @@
     Object.getOwnPropertyDescriptor(Object.getPrototypeOf(input), 'value').set.call(input, value)
     input.dispatchEvent(new Event(input.tagName === 'SELECT' ? 'change' : 'input', { bubbles: true }))
   }
+  const canvasFrames = () => all('.designCanvas [data-frame]')
+  const canvasImage = (frame) => {
+    const image = frame.querySelector('.canvasImage img[data-canvas-ready]')
+    return !!image && image.complete && image.naturalWidth > 0 && image.naturalHeight > 0
+  }
+  const canvasReady = () =>
+    find('Canvas')?.getAttribute('aria-current') === 'page' && canvasFrames().some(canvasImage)
+  const directions = async (n) => {
+    await wait(canvasReady, 'canvas artboard image')
+    await click('Directions')
+    await ready(n)
+  }
   const boardReady = (n) =>
     el('[data-count]')?.dataset.count === String(n) &&
     all('.tile img').length > 0 &&
@@ -58,7 +70,10 @@
   try {
     await wait(() => el('nav'), 'studio chrome')
     timings.shell = elapsed()
-    await ready(3)
+    await wait(canvasReady, 'first canvas artboard image')
+    timings.firstCanvas = elapsed()
+    if (all('.top nav button').length !== 7) throw Error('Missing desktop navigation')
+    await directions(3)
     timings.interactive = elapsed()
     const session = window.__FORMA_SESSION__
     const api = (request, key = session) =>
@@ -81,6 +96,17 @@
     timings.firstBoard = elapsed()
     await click('Product')
     await click('System')
+    await wait(() => el('.specSource[data-measured="true"]'), 'system sampler')
+    const sampled = el('.specSource').textContent
+    await click('Typography')
+    await wait(() => el('.specTable tbody tr'), 'measured type scale')
+    const typeStyles = all('.specTable tbody tr').length
+    await click('Components')
+    await click('All directions')
+    await wait(() => el('[data-component="primary-action"]'), 'component library')
+    el('[data-component="primary-action"]').click()
+    await wait(() => all('[data-component-usage]').length === 9, 'component usage')
+    const designSystem = { sampled, typeStyles, primaryActionScreens: all('[data-component-usage]').length }
     await click('Coverage')
     await click('Directions')
     await ready(3)
@@ -140,7 +166,18 @@
     await click('Project Wayfare')
     await click('Sera')
     await wait(() => find('Project Sera'), 'Sera')
-    await ready(3)
+    await wait(canvasReady, 'Sera artboards')
+    await click('New page')
+    await wait(() => el('dialog[open] input[placeholder="e.g. Booking review"]'), 'new review page')
+    set(el('dialog[open] input[placeholder="e.g. Booking review"]'), 'Booking review')
+    await click('Select all')
+    await wait(() => find('Clear selection') && !find('Create page')?.disabled, 'all artboards selected')
+    await click('Create page')
+    await wait(
+      () => find('Page Booking review')?.getAttribute('aria-current') === 'page',
+      'saved review page',
+    )
+    await directions(3)
     await click('Process')
     await wait(() => all('.workEntry').length === 5, 'Codex work log')
     el('.workEntry summary').click()
@@ -161,37 +198,49 @@
     await click('Project Sera')
     await click('Tidelog')
     await wait(() => find('Project Tidelog'), 'FDL example')
-    await ready(1)
+    await directions(1)
     await click('Project Tidelog')
     await click('Paper Post')
     await wait(() => find('Project Paper Post'), 'motion example')
-    await ready(1)
+    await directions(1)
     await click('Project Paper Post')
     await click('Sera')
     await wait(() => find('Project Sera'), 'return to Sera')
-    await ready(3)
+    await directions(3)
     await click('Project Sera')
     await click('Roster')
     await wait(() => find('Project Roster'), 'Roster')
-    await ready(1)
+    await directions(1)
     const projects = await api({ action: 'projects' })
     if (projects.data.some((p) => p.id === 'scale-lab')) {
       await click('Project Roster')
       await click('Scale Lab')
       await wait(() => find('Project Scale Lab'), 'scale project')
-      await ready(1)
+      await directions(1)
       await click('Flow map')
       await wait(() => boardReady(300), 'scale overview')
-      const trials = { overview: [], filter: [], search: [] }
+      const trials = { canvas: [], overview: [], filter: [], search: [] }
       const timed = async (metric, count, trigger) => {
         const t = performance.now()
         trigger()
         await tick()
-        await wait(() => boardReady(count), metric)
+        if (metric === 'canvas') {
+          await wait(() => {
+            const frames = canvasFrames()
+            return (
+              el('.pageSelect[aria-current="page"] small')?.textContent === String(count) &&
+              frames.length > 0 &&
+              frames.every(canvasImage)
+            )
+          }, 'decoded 300-state canvas viewport')
+          if (canvasFrames().length > 30) throw Error('Unbounded canvas artboards')
+        } else await wait(() => boardReady(count), metric)
         await tick()
         trials[metric].push(Math.round((performance.now() - t) * 10) / 10)
       }
       for (let i = 0; i < 30; i++) {
+        await click('System')
+        await timed('canvas', 300, () => find('Canvas').click())
         await click('System')
         const dept = 1 + (i % 10)
         await timed('overview', 300, () => find('Flow map').click())
@@ -204,12 +253,18 @@
         samples.sort((a, b) => a - b)
         timings[name] = { trials: samples.length, median: samples[14], p95: samples[28], max: samples[29] }
       }
-      if (timings.overview.max > 2000 || timings.search.p95 > 200 || timings.filter.p95 > 200)
+      if (
+        timings.canvas.max > 2000 ||
+        timings.overview.max > 2000 ||
+        timings.search.p95 > 200 ||
+        timings.filter.p95 > 200
+      )
         throw Error('Exceeded board performance budget')
     }
     await finish({
       ok: errors.length === 0,
       engine: navigator.userAgent,
+      designSystem,
       timings,
       errors,
       readyMessages: messages.filter((m) => m[0] === 'forma:ready').length,
