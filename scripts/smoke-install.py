@@ -33,7 +33,7 @@ def smoke(folder):
             return subprocess.run(args, env=env, cwd=source, text=True, timeout=240, check=True, **options)
 
         run(source / 'Connect Forma.command')
-        if not link.is_symlink() or link.resolve() != source / 'skills/forma':
+        if not link.is_symlink() or not link.samefile(source / 'skills/forma'):
             raise RuntimeError('Skill did not resolve to this archive')
         run('npm', 'run', 'check')
         projects = json.loads(run(link / 'scripts/forma', 'list', capture_output=True).stdout)
