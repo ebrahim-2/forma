@@ -1,0 +1,158 @@
+.activity {
+  max-width: 1160px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(275px, 31%);
+  gap: 72px;
+  overflow-wrap: anywhere;
+  align-items: start;
+}
+.activity header {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+.activity h1 {
+  font-size: 30px;
+}
+.activity h2 {
+  margin-top: 26px;
+  font-size: 18px;
+}
+.activity small {
+  color: #595f72;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.activityIntro {
+  font-size: 16px;
+  margin: 12px 0 35px;
+  max-width: 63ch;
+}
+.noActivity {
+  margin-top: 13px;
+  border-block: 1px solid var(--rule);
+  padding-block: 22px;
+}
+.nextWork {
+  padding: 20px;
+  background: #f2f1ff;
+  border-radius: 15px;
+  margin-bottom: 32px;
+}
+.nextWork h2 {
+  margin: 14px 0 6px;
+  font-size: 21px;
+}
+.nextWork p {
+  color: #474562;
+}
+.nextWork button {
+  margin-top: 15px;
+  font-size: 13px;
+}
+.nextWork textarea {
+  margin-top: 8px;
+  width: 100%;
+  min-height: 110px;
+}
+.workLabel {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #4837c5;
+  font-weight: 650;
+  font-size: 13px;
+}
+.workEntry {
+  position: relative;
+  margin-top: 12px;
+}
+.workEntry summary {
+  list-style: none;
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) 18px;
+  align-items: start;
+  gap: 12px;
+  padding-top: 10px;
+}
+.workEntry summary::-webkit-details-marker {
+  display: none;
+}
+.workEntry summary:hover b {
+  color: var(--blue);
+}
+.workEntry summary small {
+  display: inline-block;
+  margin-left: 12px;
+}
+.workEntry summary > span > span {
+  display: block;
+  color: #50566a;
+  line-height: 1.55;
+  margin: 6px 0 8px;
+}
+.workEntry summary > svg {
+  margin-top: 4px;
+}
+.workEntry[open] summary > svg {
+  transform: rotate(90deg);
+}
+.entryIcon,
+.workChoice > span {
+  display: grid;
+  place-items: center;
+  background: #f1f2f7;
+  border-radius: 50%;
+  width: 34px;
+  height: 34px;
+  color: #474f68;
+  flex: none;
+}
+.workEntry:not(:last-child)::before {
+  position: absolute;
+  content: '';
+  width: 1px;
+  inset: 49px auto -16px 17px;
+  background: var(--rule);
+}
+.workEntry > div {
+  margin: 7px 0 18px 48px;
+  padding: 18px 21px;
+  background: #f8f9fd;
+  border-radius: 12px;
+}
+.workEntry section + section,
+.workEntry > div > b + section {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--rule);
+}
+.workEntry section p {
+  margin: 4px 0;
+}
+.workEntry ul {
+  padding-left: 18px;
+  margin-block: 8px;
+}
+.workEntry .activityLink {
+  justify-content: start;
+  color: #4c39cd;
+  text-align: left;
+  padding-inline: 0;
+  white-space: normal;
+}
+.workChoice {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 17px 0;
+}
+.workChoice > span {
+  background: #efedff;
+  color: #493abb;
+  font-weight: 650;
+}
+.workChoice svg {
+  width: 18px;
+}

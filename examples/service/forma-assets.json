@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "items": [
+    {
+      "path": "fraunces.woff2",
+      "kind": "font",
+      "subject": "Fraunces",
+      "source": "https://fonts.google.com/specimen/Fraunces",
+      "license": "SIL Open Font License 1.1 · fraunces-OFL.txt",
+      "sha256": "e0c3b077573963b1176d35a37311a7b1485d0a2729a9f926c66b4141c8bbcc7f"
+    },
+    {
+      "path": "manrope.woff2",
+      "kind": "font",
+      "subject": "Manrope",
+      "source": "https://fonts.google.com/specimen/Manrope",
+      "license": "SIL Open Font License 1.1 · manrope-OFL.txt",
+      "sha256": "8bd97e6bbbc1f602a8f791530eed1064c9a357d5731bbc76e3fc587fb068728f"
+    },
+    {
+      "path": "vazirmatn.woff2",
+      "kind": "font",
+      "subject": "Vazirmatn",
+      "source": "https://fonts.google.com/specimen/Vazirmatn",
+      "license": "SIL Open Font License 1.1 · vazirmatn-OFL.txt",
+      "sha256": "07c90f3690c05c7722300d9933824191a77f5eb8367e498a07ffc9552f2c2635"
+    }
+  ]
+}

@@ -1,0 +1,772 @@
+{
+  "version": 2,
+  "id": "field-notes",
+  "name": "Tidelog",
+  "brief": "Record a bird sighting at Rye Harbour before the bird flies away. Keep a field note through a correction.",
+  "platforms": [
+    "web"
+  ],
+  "product": {
+    "mode": "new",
+    "audience": "Birders making a quick entry from the path.",
+    "outcome": "Confirm a species and count, then correct the entry without retyping notes.",
+    "thesis": "Let a field guide plate do the identification work while the form stays short.",
+    "platforms": {
+      "web": "Use native select menus and keyboard controls. Give the field plate more space on larger screens."
+    },
+    "references": [
+      {
+        "id": "attention",
+        "kind": "assumption",
+        "insight": "A birder may look away between typing and saving."
+      }
+    ],
+    "requirements": [
+      {
+        "id": "retain",
+        "statement": "Keep the observation intact when correcting a count.",
+        "acceptance": "Edit the saved sighting and confirm the previous note is still in the field.",
+        "targets": [
+          "journal/write",
+          "journal/saved"
+        ],
+        "sources": [
+          "attention"
+        ]
+      }
+    ],
+    "decisions": [
+      {
+        "id": "single-entry",
+        "choice": "Keep a single entry for this preview session.",
+        "reason": "Test identification and correction before designing a long-term archive.",
+        "requirements": [
+          "retain"
+        ],
+        "targets": [
+          "journal/saved"
+        ]
+      }
+    ]
+  },
+  "directions": [
+    {
+      "id": "plate",
+      "name": "Field guide",
+      "rationale": "A changing bird illustration helps confirm identity before saving.",
+      "accent": "#153d36",
+      "start": "journal/write",
+      "tokens": {
+        "ink": "#153d36",
+        "paper": "#f7f5e9",
+        "white": "#fffef9",
+        "rust": "#9b4726",
+        "rule": "#b9bda8",
+        "muted": "#496359"
+      },
+      "width": 1120,
+      "height": 800
+    }
+  ],
+  "values": {
+    "species": "Common kingfisher",
+    "count": "1",
+    "note": ""
+  },
+  "breakpoints": {
+    "wide": 840
+  },
+  "components": {
+    "page": {
+      "tag": "main",
+      "style": {
+        "background": "$paper",
+        "color": "$ink",
+        "minHeight": "100dvh",
+        "fontFamily": "\"Helvetica Neue\", Arial, sans-serif",
+        "lineHeight": 1.45,
+        "padding": "0 clamp(18px, 5vw, 82px) 28px"
+      }
+    },
+    "head": {
+      "layout": "row",
+      "children": [
+        {
+          "layout": "row",
+          "children": [
+            {
+              "react": "Plate.tsx",
+              "props": {
+                "icon": "mark",
+                "size": 24
+              },
+              "tag": "span",
+              "style": {
+                "display": "inline-flex"
+              }
+            },
+            {
+              "tag": "strong",
+              "style": {
+                "fontFamily": "Georgia, \"Times New Roman\", serif",
+                "letterSpacing": "-.04em",
+                "fontWeight": 700,
+                "lineHeight": 1.07,
+                "fontSize": "28px"
+              },
+              "text": "Tidelog"
+            }
+          ],
+          "style": {
+            "alignItems": "center",
+            "gap": "8px",
+            "flexShrink": 0
+          }
+        },
+        {
+          "layout": "row",
+          "children": [
+            {
+              "react": "Plate.tsx",
+              "props": {
+                "icon": "book",
+                "size": 18
+              },
+              "tag": "span",
+              "style": {
+                "display": "inline-flex"
+              }
+            },
+            {
+              "tag": "span",
+              "text": "Field journal"
+            }
+          ],
+          "style": {
+            "alignItems": "center",
+            "gap": "8px",
+            "fontSize": "14px"
+          }
+        }
+      ],
+      "style": {
+        "alignItems": "center",
+        "gap": "8px",
+        "justifyContent": "space-between",
+        "padding": "20px 0",
+        "flexWrap": "wrap",
+        "borderBottom": "1px solid $rule"
+      },
+      "tag": "header",
+      "at": {
+        "wide": {
+          "padding": "25px 0"
+        }
+      }
+    },
+    "spread": {
+      "layout": "grid",
+      "style": {
+        "maxWidth": "1100px",
+        "margin": "0 auto",
+        "gap": "20px",
+        "paddingTop": "18px",
+        "alignItems": "center"
+      },
+      "at": {
+        "wide": {
+          "gridTemplateColumns": "1.1fr 1fr",
+          "paddingTop": "clamp(30px,6vh,84px)",
+          "gap": "clamp(42px,7vw,110px)"
+        }
+      }
+    },
+    "plate": {
+      "tag": "figure",
+      "layout": "stack",
+      "style": {
+        "alignItems": "center",
+        "gap": "10px"
+      },
+      "at": {
+        "wide": {
+          "gap": "20px"
+        }
+      },
+      "children": [
+        {
+          "react": "Plate.tsx",
+          "id": "bird",
+          "style": {
+            "height": "clamp(112px,22vh,179px)",
+            "width": "100%"
+          },
+          "at": {
+            "wide": {
+              "height": "auto",
+              "aspectRatio": "420/374",
+              "maxHeight": "52vh"
+            }
+          }
+        },
+        {
+          "layout": "stack",
+          "children": [
+            {
+              "style": {
+                "fontFamily": "Georgia, \"Times New Roman\", serif",
+                "letterSpacing": "-.04em",
+                "fontWeight": 400,
+                "lineHeight": 1.07,
+                "fontSize": "28px"
+              },
+              "text": "{{species}}"
+            },
+            {
+              "when": {
+                "field": "species",
+                "is": "Common kingfisher"
+              },
+              "style": {
+                "fontFamily": "Georgia, \"Times New Roman\", serif",
+                "fontStyle": "italic",
+                "fontSize": "18px",
+                "color": "$muted"
+              },
+              "text": "Alcedo atthis"
+            },
+            {
+              "when": {
+                "field": "species",
+                "is": "European robin"
+              },
+              "style": {
+                "fontFamily": "Georgia, \"Times New Roman\", serif",
+                "fontStyle": "italic",
+                "fontSize": "18px",
+                "color": "$muted"
+              },
+              "text": "Erithacus rubecula"
+            }
+          ],
+          "style": {
+            "gap": "6px",
+            "alignItems": "center",
+            "display": "none"
+          },
+          "tag": "figcaption",
+          "at": {
+            "wide": {
+              "display": "flex"
+            }
+          }
+        }
+      ]
+    },
+    "kicker": {
+      "tag": "p",
+      "style": {
+        "fontSize": "12px",
+        "fontWeight": 700,
+        "letterSpacing": ".095em",
+        "fontFamily": "\"Courier New\", monospace",
+        "lineHeight": 1.3,
+        "color": "$rust"
+      }
+    },
+    "title": {
+      "tag": "h1",
+      "style": {
+        "fontFamily": "Georgia, \"Times New Roman\", serif",
+        "letterSpacing": "-.04em",
+        "fontWeight": 400,
+        "lineHeight": 1.07,
+        "fontSize": "clamp(35px, 4.1vw, 54px)"
+      }
+    },
+    "field": {
+      "tag": "input",
+      "style": {
+        "width": "100%",
+        "color": "$ink",
+        "backgroundColor": "$white",
+        "border": "1px solid #9ca897",
+        "borderRadius": "7px",
+        "padding": "12px",
+        "fontSize": "16px",
+        "fontWeight": 400,
+        "lineHeight": 1.35,
+        "minHeight": "48px"
+      },
+      "focus": {
+        "outline": "2px solid $ink",
+        "outlineOffset": "2px"
+      },
+      "variants": {
+        "long": {
+          "style": {
+            "minHeight": "98px",
+            "resize": "vertical"
+          }
+        }
+      }
+    },
+    "action": {
+      "tag": "button",
+      "layout": "row",
+      "style": {
+        "alignItems": "center",
+        "justifyContent": "center",
+        "gap": "9px",
+        "minHeight": "52px",
+        "fontWeight": 600,
+        "borderRadius": "7px",
+        "fontSize": "16px",
+        "border": "1px solid $ink",
+        "padding": "12px 16px"
+      },
+      "variants": {
+        "solid": {
+          "style": {
+            "color": "$white",
+            "background": "$ink"
+          },
+          "hover": {
+            "background": "#24594f"
+          }
+        },
+        "quiet": {
+          "style": {
+            "color": "$ink",
+            "background": "transparent"
+          },
+          "hover": {
+            "background": "#eae8d8"
+          }
+        }
+      }
+    },
+    "site": {
+      "layout": "row",
+      "children": [
+        {
+          "react": "Plate.tsx",
+          "props": {
+            "icon": "pin",
+            "size": 17
+          },
+          "tag": "span",
+          "style": {
+            "display": "inline-flex"
+          }
+        },
+        {
+          "tag": "span",
+          "text": "Rye Harbour, East Sussex"
+        }
+      ],
+      "style": {
+        "alignItems": "center",
+        "gap": "5px",
+        "fontSize": "15px",
+        "color": "$muted"
+      }
+    }
+  },
+  "screens": [
+    {
+      "id": "journal",
+      "name": "Field journal",
+      "direction": "plate",
+      "flow": "Record a sighting",
+      "states": [
+        {
+          "id": "write",
+          "name": "New sighting",
+          "goal": "Confirm the bird and record its behavior before it leaves.",
+          "ui": {
+            "children": [
+              {
+                "use": "head"
+              },
+              {
+                "id": "spread",
+                "children": [
+                  {
+                    "use": "plate"
+                  },
+                  {
+                    "tag": "form",
+                    "on": {
+                      "action": "Save sighting",
+                      "go": "journal/saved"
+                    },
+                    "layout": "stack",
+                    "style": {
+                      "gap": "17px"
+                    },
+                    "children": [
+                      {
+                        "layout": "stack",
+                        "children": [
+                          {
+                            "use": "kicker",
+                            "text": "14 MAY 2027  /  06:35"
+                          },
+                          {
+                            "use": "title",
+                            "text": "Log a sighting"
+                          },
+                          {
+                            "use": "site"
+                          }
+                        ],
+                        "style": {
+                          "gap": "12px"
+                        }
+                      },
+                      {
+                        "layout": "row",
+                        "style": {
+                          "flexWrap": "wrap",
+                          "gap": "12px",
+                          "marginTop": "6px"
+                        },
+                        "children": [
+                          {
+                            "layout": "stack",
+                            "children": [
+                              {
+                                "tag": "span",
+                                "text": "Species"
+                              },
+                              {
+                                "tag": "select",
+                                "id": "species",
+                                "bind": "species",
+                                "children": [
+                                  {
+                                    "tag": "option",
+                                    "text": "Common kingfisher"
+                                  },
+                                  {
+                                    "tag": "option",
+                                    "text": "European robin"
+                                  }
+                                ],
+                                "use": "field"
+                              }
+                            ],
+                            "style": {
+                              "gap": "9px",
+                              "fontWeight": 550,
+                              "fontSize": "14px",
+                              "flex": "1 0 16em",
+                              "maxWidth": "100%"
+                            },
+                            "tag": "label"
+                          },
+                          {
+                            "layout": "stack",
+                            "children": [
+                              {
+                                "tag": "span",
+                                "text": "Count"
+                              },
+                              {
+                                "tag": "select",
+                                "id": "count",
+                                "bind": "count",
+                                "children": [
+                                  {
+                                    "tag": "option",
+                                    "text": "1"
+                                  },
+                                  {
+                                    "tag": "option",
+                                    "text": "2"
+                                  },
+                                  {
+                                    "tag": "option",
+                                    "text": "3"
+                                  },
+                                  {
+                                    "tag": "option",
+                                    "text": "4"
+                                  },
+                                  {
+                                    "tag": "option",
+                                    "text": "5"
+                                  },
+                                  {
+                                    "tag": "option",
+                                    "text": "6"
+                                  },
+                                  {
+                                    "tag": "option",
+                                    "text": "7"
+                                  },
+                                  {
+                                    "tag": "option",
+                                    "text": "8"
+                                  },
+                                  {
+                                    "tag": "option",
+                                    "text": "9"
+                                  },
+                                  {
+                                    "tag": "option",
+                                    "text": "10+"
+                                  }
+                                ],
+                                "use": "field"
+                              }
+                            ],
+                            "style": {
+                              "gap": "9px",
+                              "fontWeight": 550,
+                              "fontSize": "14px",
+                              "flex": "1 0 6em",
+                              "maxWidth": "100%"
+                            },
+                            "tag": "label"
+                          }
+                        ]
+                      },
+                      {
+                        "layout": "stack",
+                        "children": [
+                          {
+                            "tag": "span",
+                            "text": "Field notes"
+                          },
+                          {
+                            "tag": "textarea",
+                            "bind": "note",
+                            "variant": "long",
+                            "id": "note",
+                            "placeholder": "What did you notice?",
+                            "use": "field"
+                          }
+                        ],
+                        "style": {
+                          "gap": "9px",
+                          "fontWeight": 550,
+                          "fontSize": "14px",
+                          "flex": "1 0 6em",
+                          "maxWidth": "100%"
+                        },
+                        "tag": "label"
+                      },
+                      {
+                        "variant": "solid",
+                        "id": "save",
+                        "type": "submit",
+                        "children": [
+                          {
+                            "react": "Plate.tsx",
+                            "props": {
+                              "icon": "check",
+                              "size": 19
+                            },
+                            "tag": "span",
+                            "style": {
+                              "display": "inline-flex"
+                            }
+                          },
+                          {
+                            "tag": "span",
+                            "text": "Save sighting"
+                          }
+                        ],
+                        "use": "action"
+                      },
+                      {
+                        "tag": "p",
+                        "style": {
+                          "fontSize": "13px",
+                          "color": "$muted",
+                          "textAlign": "center",
+                          "marginTop": "-5px"
+                        },
+                        "text": "This sighting stays in the current preview."
+                      }
+                    ]
+                  }
+                ],
+                "use": "spread"
+              }
+            ],
+            "use": "page"
+          },
+          "steps": [
+            {
+              "fill": "[data-id=\"note\"]",
+              "value": "Two dives by the old jetty."
+            },
+            {
+              "click": "[data-id=\"save\"]"
+            },
+            {
+              "expect": "[data-id=\"saved-note\"]",
+              "value": "Two dives by the old jetty."
+            },
+            {
+              "click": "[data-id=\"edit\"]"
+            },
+            {
+              "expect": "[data-id=\"note\"]",
+              "value": "Two dives by the old jetty."
+            }
+          ]
+        },
+        {
+          "id": "saved",
+          "name": "Sighting recorded",
+          "goal": "Check the recorded sighting and correct any mistakes.",
+          "ui": {
+            "children": [
+              {
+                "use": "head"
+              },
+              {
+                "id": "spread",
+                "children": [
+                  {
+                    "use": "plate"
+                  },
+                  {
+                    "layout": "stack",
+                    "children": [
+                      {
+                        "layout": "stack",
+                        "children": [
+                          {
+                            "use": "kicker",
+                            "text": "14 MAY 2027  /  06:35"
+                          },
+                          {
+                            "use": "title",
+                            "text": "Sighting saved"
+                          },
+                          {
+                            "use": "site"
+                          }
+                        ],
+                        "style": {
+                          "gap": "12px"
+                        }
+                      },
+                      {
+                        "layout": "stack",
+                        "children": [
+                          {
+                            "use": "kicker",
+                            "text": "SPECIES  /  COUNT"
+                          },
+                          {
+                            "id": "species-count",
+                            "style": {
+                              "fontFamily": "Georgia, \"Times New Roman\", serif",
+                              "letterSpacing": "-.04em",
+                              "fontWeight": 400,
+                              "lineHeight": 1.07,
+                              "fontSize": "26px"
+                            },
+                            "text": "{{species}}  ×  {{count}}"
+                          }
+                        ],
+                        "style": {
+                          "gap": "9px",
+                          "borderTop": "1px solid $rule",
+                          "paddingTop": "20px"
+                        }
+                      },
+                      {
+                        "layout": "stack",
+                        "children": [
+                          {
+                            "use": "kicker",
+                            "text": "FIELD NOTES"
+                          },
+                          {
+                            "tag": "p",
+                            "id": "saved-note",
+                            "style": {
+                              "whiteSpace": "pre-wrap",
+                              "overflowWrap": "anywhere"
+                            },
+                            "text": "{{note}}"
+                          },
+                          {
+                            "tag": "p",
+                            "when": {
+                              "field": "note",
+                              "is": ""
+                            },
+                            "style": {
+                              "color": "$muted"
+                            },
+                            "text": "No notes added."
+                          }
+                        ],
+                        "style": {
+                          "gap": "8px"
+                        }
+                      },
+                      {
+                        "layout": "stack",
+                        "children": [
+                          {
+                            "variant": "solid",
+                            "id": "edit",
+                            "on": {
+                              "go": "journal/write"
+                            },
+                            "use": "action",
+                            "text": "Edit sighting"
+                          },
+                          {
+                            "variant": "quiet",
+                            "id": "reset",
+                            "on": {
+                              "go": "journal/write",
+                              "set": {
+                                "species": "Common kingfisher",
+                                "count": "1",
+                                "note": ""
+                              }
+                            },
+                            "use": "action",
+                            "text": "Clear and start over"
+                          }
+                        ],
+                        "style": {
+                          "gap": "10px"
+                        }
+                      }
+                    ],
+                    "style": {
+                      "gap": "22px"
+                    }
+                  }
+                ],
+                "use": "spread"
+              }
+            ],
+            "use": "page"
+          },
+          "steps": [
+            {
+              "click": "[data-id=\"reset\"]"
+            },
+            {
+              "expect": "[data-id=\"note\"]",
+              "value": ""
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

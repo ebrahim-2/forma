@@ -1,32 +1,32 @@
 {
-  "elapsedMs": 4433,
+  "elapsedMs": 4717,
   "result": {
     "engine": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko)",
     "errors": [],
     "ok": true,
-    "readyMessages": 11,
+    "readyMessages": 19,
     "timings": {
       "filter": {
-        "max": 43,
-        "median": 33,
-        "p95": 35,
+        "max": 39,
+        "median": 32,
+        "p95": 38,
         "trials": 30
       },
-      "firstBoard": 221,
-      "interactive": 198,
+      "firstBoard": 232,
+      "interactive": 201,
       "overview": {
-        "max": 47,
-        "median": 33,
-        "p95": 35,
+        "max": 48,
+        "median": 35,
+        "p95": 42,
         "trials": 30
       },
       "search": {
         "max": 35,
-        "median": 34,
-        "p95": 35,
+        "median": 33,
+        "p95": 34,
         "trials": 30
       },
-      "shell": 82
+      "shell": 78
     }
   },
   "roundTrip": "passed",

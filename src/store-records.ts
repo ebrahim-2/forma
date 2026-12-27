@@ -1,3 +1,4 @@
+import type { WorkEntry } from './work-journal.ts'
 import { projectSummary } from './projection.ts'
 import { randomUUID } from 'node:crypto'
 import type { DatabaseSync } from 'node:sqlite'
@@ -36,6 +37,7 @@ export type EventMap = {
   comment: Omit<Comment, 'resolved' | 'stale' | 'replies'>
   reply: Reply & { commentId: string }
   checkpoint: { id: string; revision: string; at: string }
+  work: WorkEntry
   approval: Approval
   review: Review
   evidence: Omit<Evidence, 'stale'>
@@ -222,6 +224,13 @@ export function summary(db: DatabaseSync, revision?: string): Summary {
     history,
     revision: selectedRow.revision,
     latest: latest.revision,
+    managed:
+      db
+        .prepare(
+          "SELECT json_extract(project,'$.directions[0].id') AS first FROM revisions ORDER BY seq LIMIT 1",
+        )
+        .get()?.first === 'discovery',
+    work: events(db, 'work', seq),
     approvals: events(db, 'approval', seq),
     choice: activeChoice(db, seq),
     replies: events(db, 'reply', seq),

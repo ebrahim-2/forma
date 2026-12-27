@@ -1,0 +1,49 @@
+{
+  "kind": "assessment",
+  "reviewer": "Codex · independent interaction and visual review",
+  "method": "independent",
+  "summary": "Present all three for a first creative review. I inspected the 12 English light-mode renders at 390 × 780 and tried the bundled prototypes offline, without seeing the recommendation. Each makes a different first decision easy. In every version, I entered Rima, lost Table 4 to a competing booking, chose Table 3 and confirmed the original party of four at 19:00. The name survived and the receipt showed the 20:00 reset. Ask the reviewer to try a longer visit and then lose a preferred table before choosing a direction.",
+  "inspected": [
+    "room-find/ready",
+    "room-review/ready",
+    "room-conflict/ready",
+    "room-done/ready",
+    "book-find/ready",
+    "book-review/ready",
+    "book-conflict/ready",
+    "book-done/ready",
+    "match-find/ready",
+    "match-review/ready",
+    "match-conflict/ready",
+    "match-done/ready"
+  ],
+  "decision": "present",
+  "findings": [
+    {
+      "key": "room-find/ready",
+      "evidence": "The deep green selection, dashed ring, windows and patterned garden make the map easy to relate to the room. Other tables rely on mint versus beige to distinguish open from booked. When I tapped booked Table 1, the reservation notice appeared above the unchanged Review Table 4 action.",
+      "action": "Keep the map and numbered action. Add a small noncolor cue for booked tables and state that Table 4 remains selected after an unavailable tap."
+    },
+    {
+      "key": "book-find/ready",
+      "evidence": "The blue grid puts eight tables and the striped reset interval in one view. At 19:00, Table 1 showed a reservation ending at 19:30. At 19:30 it became selectable. The display leaves it unclear whether a prior booking’s end includes reset time.",
+      "action": "Check the meaning of the end time against the scheduling rule before expanding this concept. Label the earliest seating time explicitly. If the stored end is guest departure, include the reset before offering the table."
+    },
+    {
+      "key": "match-find/ready",
+      "evidence": "The sunset illustration and peach controls give the seating question the strongest sense of place. With Window selected, tapping the arrow beside Best match changed the selected preference to Garden and offered Table 6. The arrow does not say it can change the guest’s preference.",
+      "action": "Label the control and keep the requested area visible while browsing. When another area is offered, explain the difference before review."
+    },
+    {
+      "key": "match-conflict/ready",
+      "evidence": "The conflict message explains the competing booking and shows the retained name, party and time. Two Garden options and one Booth replace the requested Window. Nothing explains the difference between the two garden tables.",
+      "action": "Explain that no window table fits at this time. Give the alternatives one useful distinction, such as their next booking time, and keep the return to table selection."
+    },
+    {
+      "key": "book-conflict/ready",
+      "evidence": "The serif heading for Available instead breaks the booking grid’s otherwise compact sans-serif hierarchy. The three choices lose the schedule context that made this direction useful.",
+      "action": "Use the book’s heading style and carry the next booking or available margin into each replacement row."
+    }
+  ],
+  "tradeoff": "The room map helps a host point out a specific seat. The book makes turnover and upcoming reservations easiest to compare but asks the host to read a dense timeline. The illustrated match feels suited to a conversation at the door and hides other options until requested. The shared review and recovery steps make the first choice a fair comparison. These are observations from a prototype walkthrough. Real hosts have yet to establish which workflow is fastest or least error-prone."
+}

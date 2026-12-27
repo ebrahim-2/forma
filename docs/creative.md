@@ -1,5 +1,7 @@
 # Local creative helpers
 
+See [brand kits](assets.md) for complete icon families, illustrations and an installable display font, and [Rive](motion.md) for interactive motion files. The smaller operations below are useful for quick variations.
+
 The CLI command `generate` and MCP tool `forma_generate` return design material as data. Generation is deterministic, local and requires no account. There are no automatic project writes. An agent decides which ideas fit the product, incorporates them in the draft and checks the rendered result.
 
 ```sh

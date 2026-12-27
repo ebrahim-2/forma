@@ -226,3 +226,63 @@ fn session_previews_reports_and_evidence_are_scoped_and_checked() -> Result<()> 
     assert!(lib.image(evidence()).is_err());
     Ok(())
 }
+
+#[test]
+fn managed_review_requires_a_current_invitation_for_each_decision() -> Result<()> {
+    let (_scratch, lib, db) = fixture()?;
+    let report = lib.root.join("reports/atlas").join(FIRST);
+    fs::create_dir_all(&report)?;
+    let write = |at: &str| {
+        fs::write(
+            report.join("report.json"),
+            json!({"at":at,"ok":true,"scope":"full"}).to_string(),
+        )
+    };
+    write("now")?;
+    let record = |id: &str, kind: &str, data: Value| {
+        db.execute(
+            "INSERT INTO events(id,kind,revision,data) VALUES (?,?,?,?)",
+            params![id, kind, FIRST, data.to_string()],
+        )
+    };
+    let vote = |scope: &str| lib.request(request("approve", FIRST, json!({"scope":scope})));
+    record(
+        "qa",
+        "work",
+        json!({"data":{"kind":"verification","ok":true,"at":"now"}}),
+    )?;
+    assert!(vote("direction:map").is_err());
+    record(
+        "critic",
+        "work",
+        json!({"data":{"kind":"assessment","decision":"present"}}),
+    )?;
+    record("first", "review", json!({"workId":"critic"}))?;
+    let chosen = vote("direction:map")?;
+    let choice = &chosen["data"]["id"];
+    assert!(vote("handoff").is_err());
+    record(
+        "expanded",
+        "work",
+        json!({"choice":choice,"data":{"kind":"expansion"}}),
+    )?;
+    record(
+        "checked",
+        "work",
+        json!({"choice":choice,"data":{"kind":"assessment","decision":"present"}}),
+    )?;
+    assert!(vote("handoff").is_err());
+    record("second", "review", json!({"workId":"checked"}))?;
+    write("newer")?;
+    assert!(vote("handoff").is_err());
+    write("now")?;
+    record("pin", "comment", json!({}))?;
+    assert!(vote("handoff").is_err());
+    record(
+        "answer",
+        "reply",
+        json!({"commentId":"pin","resolved":true}),
+    )?;
+    vote("handoff")?;
+    Ok(())
+}

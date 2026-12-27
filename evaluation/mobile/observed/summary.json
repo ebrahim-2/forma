@@ -1,0 +1,161 @@
+{
+  "project": "service",
+  "key": "room-conflict/ready",
+  "scope": "Native fixture only",
+  "platforms": {
+    "ios": {
+      "os": "27.0",
+      "screenScale": 3,
+      "status": "passed",
+      "visual": "stale",
+      "release": "unknown",
+      "screenshot": "ios.png",
+      "sha256": "4470039eb2b63a9fc8703eb49af4050079e9fcf869311e96f7a3f432d7a4cb83",
+      "checks": {
+        "back": true,
+        "confirmed": true,
+        "labels-expanded": true,
+        "labels-regular": true,
+        "rendered": true,
+        "review": true,
+        "safeArea-expanded": true,
+        "safeArea-regular": true,
+        "target-expanded": true,
+        "target-regular": true,
+        "textFits-expanded": true,
+        "textFits-regular": true,
+        "textScaled": true
+      },
+      "metrics": {
+        "expanded": {
+          "buttonPt": [
+            354,
+            56
+          ],
+          "detailsPt": 23,
+          "labels": [
+            {
+              "active": true,
+              "label": "DINNER SERVICE   /   WALK-IN"
+            },
+            {
+              "active": true,
+              "label": "Table 4 just booked"
+            },
+            {
+              "active": true,
+              "label": "An online booking arrived first. Your guest details and time are saved."
+            },
+            {
+              "active": true,
+              "label": "Mira · 4 guests\n19:00–19:45 · 15 min reset"
+            },
+            {
+              "active": true,
+              "label": "Review table 3"
+            }
+          ],
+          "safeInsetsPt": [
+            116,
+            0,
+            34,
+            0
+          ],
+          "textCategory": "UICTContentSizeCategoryXXXL"
+        },
+        "regular": {
+          "buttonPt": [
+            354,
+            56
+          ],
+          "detailsPt": 17,
+          "labels": [
+            {
+              "active": true,
+              "label": "DINNER SERVICE   /   WALK-IN"
+            },
+            {
+              "active": true,
+              "label": "Table 4 just booked"
+            },
+            {
+              "active": true,
+              "label": "An online booking arrived first. Your guest details and time are saved."
+            },
+            {
+              "active": true,
+              "label": "Mira · 4 guests\n19:00–19:45 · 15 min reset"
+            },
+            {
+              "active": true,
+              "label": "Review table 3"
+            }
+          ],
+          "safeInsetsPt": [
+            116,
+            0,
+            34,
+            0
+          ],
+          "textCategory": "UICTContentSizeCategoryL"
+        }
+      }
+    },
+    "android": {
+      "os": "16",
+      "screenScale": 2.625,
+      "status": "passed",
+      "visual": "stale",
+      "release": "unknown",
+      "screenshot": "android.png",
+      "sha256": "c7d22bde6ae9536ba21dca164daa0ca354fd81148214caf473dc5c14d95c95e6",
+      "checks": {
+        "labels-regular": true,
+        "safeArea-regular": true,
+        "textFits-regular": true,
+        "target-regular": true,
+        "rendered": true,
+        "labels-expanded": true,
+        "safeArea-expanded": true,
+        "textFits-expanded": true,
+        "target-expanded": true,
+        "textScaled": true,
+        "review": true,
+        "back": true,
+        "confirmed": true
+      },
+      "metrics": {
+        "regular": {
+          "safeInsetsPx": [
+            63,
+            0,
+            63,
+            0
+          ],
+          "buttonPx": [
+            954,
+            158
+          ],
+          "buttonLabel": "Review table 3",
+          "detailsPx": 47.25,
+          "scale": 1
+        },
+        "expanded": {
+          "safeInsetsPx": [
+            63,
+            0,
+            63,
+            0
+          ],
+          "buttonPx": [
+            954,
+            158
+          ],
+          "buttonLabel": "Review table 3",
+          "detailsPx": 59.849998474121094,
+          "scale": 1.399999976158142
+        }
+      }
+    }
+  }
+}

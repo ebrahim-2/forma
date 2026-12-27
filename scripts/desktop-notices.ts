@@ -33,6 +33,10 @@ for (const pkg of meta.packages) {
 }
 for (const pkg of [
   '@tauri-apps/api',
+  '@rive-app/canvas-advanced',
+  'opentype.js',
+  'string.prototype.codepointat',
+  'tiny-inflate',
   '@fontsource-variable/dm-sans',
   '@fontsource-variable/manrope',
   'lucide-react',
@@ -47,7 +51,7 @@ for (const pkg of [
   )
   collect(pkg, dir)
 }
-for (const pkg of ['wayfare', 'roster', 'service'])
+for (const pkg of ['wayfare', 'roster', 'service', 'field-notes', 'motion'])
   collect(pkg, join(root, 'examples', pkg), /CREDITS.md$|-OFL.txt$/)
 const texts = Array.from(licenses, ([body, names]) => [Array.from(names).join(', '), body].join('\n\n'))
 const result = [

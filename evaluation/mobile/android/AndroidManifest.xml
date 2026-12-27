@@ -1,0 +1,9 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="dev.forma.mobile.sera" android:versionCode="1" android:versionName="1.0">
+  <uses-sdk android:minSdkVersion="34" android:targetSdkVersion="36"/>
+  <application android:theme="@android:style/Theme.Material.Light.NoActionBar"
+    android:label="Sera fixture" android:allowBackup="false" android:debuggable="true"
+    android:enableOnBackInvokedCallback="true">
+    <activity android:name=".Sera" android:exported="false"/>
+  </application>
+  <instrumentation android:name=".Proof" android:targetPackage="dev.forma.mobile.sera" />
+</manifest>

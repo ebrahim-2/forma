@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "bindings": [
+    {
+      "key": "map-checkout/sold-out",
+      "file": "stay.html",
+      "tests": ["Choose another hotel without losing dates"]
+    }
+  ]
+}

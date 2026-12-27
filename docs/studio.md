@@ -2,6 +2,10 @@
 
 ## Start a project
 
+Begin with `$forma` in [Codex](workflow.md). Use **Process** to see the current decision, open research and critique entries, and continue a run across conversations.
+
+### Optional desktop intake
+
 Open the project menu and choose **New project**. Give the agent a product name, the audience, a task, target platforms and the kind of change. For redesigns, describe what people already depend on and what should stay intact. Save the brief, then use **Copy for Codex** in a Codex conversation. Use **Saved briefs** to return to any earlier prompt. Saving creates an item in the local inbox. It does not start an agent or send the brief anywhere.
 
 ## Check the goal

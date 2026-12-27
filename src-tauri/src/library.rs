@@ -212,7 +212,7 @@ impl Library {
         }
         let mut data = json!({
             "project": project, "revision": rev, "latest": latest, "history": history,
-            "approvals": [], "replies": [], "pending": [], "reviews": [], "observations": [],
+            "managed": managed(&db)?, "work": [], "approvals": [], "replies": [], "pending": [], "reviews": [], "observations": [],
             "choice": active_choice(&db, seq)?,
             "previewVersion": preview_version.to_string(),
             "preview": format!("forma-preview://localhost/{}/{}/{}", self.token(id,rev), id, rev),
@@ -229,6 +229,7 @@ impl Library {
                 "reply" => "replies",
                 "evidence" => "observations",
                 "review" => "reviews",
+                "work" => "work",
                 "approval" => "approvals",
                 _ => continue,
             };
@@ -260,6 +261,15 @@ impl Library {
         Ok(json!({"data":briefs}))
     }
     pub fn request(&self, req: Request) -> Result<Value> {
+        if req.action == "focus" {
+            let path = self.root.join("focus.json");
+            if !path.exists() {
+                return Ok(json!({"data":null}));
+            }
+            safe_file(&self.root, &path)?;
+            let item: Value = serde_json::from_slice(&fs::read(path)?)?;
+            return Ok(json!({"data":item}));
+        }
         if req.action == "projects" {
             return self.list();
         }
@@ -341,6 +351,14 @@ impl Library {
         Ok(fs::read(file)?)
     }
 }
+pub fn managed(conn: &Connection) -> Result<bool> {
+    Ok(conn.query_row(
+        "SELECT EXISTS(SELECT 1 FROM events WHERE kind='work') OR
+           (SELECT json_extract(project,'$.directions[0].id')='discovery' FROM revisions ORDER BY seq LIMIT 1)",
+        [], |r| r.get(0),
+    )?)
+}
+
 pub fn active_choice(conn: &Connection, seq: i64) -> Result<Option<Value>> {
     let row: Option<(String, String)> = conn
         .query_row(

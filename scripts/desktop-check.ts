@@ -33,7 +33,7 @@ try {
     { cwd: base, stdio: 'inherit' },
   )
   const resources = resolve(bin, '../../Resources/seed')
-  for (const id of ['wayfare', 'roster', 'service']) {
+  for (const id of ['wayfare', 'roster', 'service', 'field-notes', 'paper-post']) {
     assert(existsSync(join(resources, 'projects', id, 'records.sqlite')), 'Bundle is missing ' + id)
   }
   cpSync(resources, storeDir, { recursive: true })
@@ -66,6 +66,8 @@ try {
   assert.equal(wayfare.comments[0].replies.length, 1)
   assert.equal(wayfare.comments[0].anchor.element, 'open-stay')
   assert.equal(back.summary('roster').selected, null)
+  assert.equal(back.summary('service').selected, 'room')
+  assert.equal(back.summary('service').handoffApproved, false)
   const [ticket] = inbox(back)
   assert.equal(ticket.task, 'Join a shift')
   const input = { ticket: ticket.id, id: 'shifts' }

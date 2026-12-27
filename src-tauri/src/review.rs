@@ -1,5 +1,5 @@
 //! Trusted reviewer writes. The prototype never owns a database handle.
-use crate::library::{active_choice, Library};
+use crate::library::{active_choice, managed, Library};
 use anyhow::{bail, ensure, Context, Result};
 use rusqlite::{params, Transaction};
 use serde_json::{json, Value};
@@ -116,6 +116,55 @@ fn anchor(lib: &Library, project: &Value, id: &str, rev: &str, input: &Value) ->
     }
     Ok(out)
 }
+// Re-check the invitation inside the write transaction. An open dialog can
+// outlive a new QA pass, an incoming comment, or a change of direction.
+fn ensure_invited(
+    lib: &Library,
+    tx: &Transaction<'_>,
+    id: &str,
+    rev: &str,
+    seq: i64,
+    handoff: bool,
+) -> Result<()> {
+    if !managed(tx)? {
+        return Ok(());
+    }
+    let choice = active_choice(tx, seq)?;
+    let choice_id = choice.as_ref().and_then(|item| item["id"].as_str());
+    let report = lib.report(id, rev)?;
+    let at = report["at"]
+        .as_str()
+        .context("Run the design checks first")?;
+    ensure!(
+        report["ok"] == true && report["scope"] != "subset",
+        "Review needs complete passing checks"
+    );
+    let open: bool=tx.query_row(
+        "SELECT EXISTS(SELECT 1 FROM events c WHERE c.kind='comment' AND NOT COALESCE(
+          (SELECT json_extract(r.data,'$.resolved') FROM events r
+           WHERE r.kind='reply' AND json_extract(r.data,'$.commentId')=c.id ORDER BY r.seq DESC LIMIT 1),0))",
+        [],|r|r.get(0))?;
+    ensure!(!open, "Resolve outstanding feedback before review");
+    let ready:bool=tx.query_row(
+        "WITH qa AS (
+            SELECT seq,data FROM events WHERE revision=?1 AND kind='work'
+              AND json_extract(data,'$.data.kind')='verification' ORDER BY seq DESC LIMIT 1)
+         SELECT EXISTS(SELECT 1 FROM qa
+         JOIN events a ON a.revision=?1 AND a.seq>qa.seq AND a.kind='work'
+         JOIN events r ON r.revision=?1 AND r.seq>a.seq AND r.kind='review' AND json_extract(r.data,'$.workId')=a.id
+         WHERE json_extract(qa.data,'$.data.ok') AND json_extract(qa.data,'$.data.at')=?2
+          AND json_extract(a.data,'$.data.kind')='assessment'
+          AND json_extract(a.data,'$.data.decision')='present'
+          AND (NOT ?3 OR (json_extract(a.data,'$.choice')=?4 AND EXISTS(
+            SELECT 1 FROM events x WHERE x.revision=?1 AND x.kind='work' AND x.seq<a.seq
+            AND json_extract(x.data,'$.data.kind')='expansion' AND json_extract(x.data,'$.choice')=?4))))",
+        params![rev,at,handoff,choice_id],|r|r.get(0))?;
+    ensure!(
+        ready,
+        "Wait for a current review invitation. See Process for details."
+    );
+    Ok(())
+}
 pub fn append(
     lib: &Library,
     tx: &Transaction<'_>,
@@ -167,6 +216,7 @@ pub fn append(
             } else {
                 ensure!(valid_direction(&project, scope), "Unknown direction")
             }
+            ensure_invited(lib, tx, id, rev, seq, scope == "handoff")?;
             let note = payload["note"].as_str().unwrap_or("").trim();
             ensure!(note.chars().count() <= 6000, "Note too long");
             (

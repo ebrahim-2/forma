@@ -121,7 +121,7 @@ export const schema = z.strictObject({
   system: styles.optional(),
   scenarios: z.array(text).optional(),
 })
-const allowed = /\.(?:tsx?|jsx?|css|json|md|txt|png|svg|webp|jpe?g|avif|gif|woff2?|ttf|otf|webm|mp4)$/i
+const allowed = /\.(?:tsx?|jsx?|css|json|md|txt|png|svg|webp|jpe?g|avif|gif|woff2?|ttf|otf|webm|mp4|riv)$/i
 export function validName(path: string) {
   if (
     path.length > 240 ||

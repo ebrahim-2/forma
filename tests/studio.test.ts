@@ -143,10 +143,26 @@ test(
     await ready.waitFor()
     assert.ok(!(await page.getByLabel('Jump to screen').inputValue()).endsWith('sold-out'))
     await button('Directions').click()
-    for (const width of [1024, 820, 390, 320]) {
-      await page.setViewportSize({ width, height: 840 })
+    for (const width of [1200, 1280, 1440, 1920]) {
+      await page.setViewportSize({ width, height: width === 1200 ? 680 : 900 })
       await page.waitForFunction(() => document.documentElement.scrollWidth === innerWidth)
+      const nav = await page.locator('.top nav').boundingBox()
+      assert(nav && nav.height < 60)
+      assert.equal(await page.locator('.top nav button:visible').count(), 6)
+      assert.equal(await page.locator('.top nav svg:visible').count(), 6)
+      assert(
+        await page
+          .locator('.top')
+          .evaluate((el) =>
+            Array.from(el.children).every(
+              (e, i, n) => !i || n[i - 1].getBoundingClientRect().right <= e.getBoundingClientRect().left,
+            ),
+          ),
+      )
     }
+    // A constrained browser still shows a desktop workspace, with scrolling.
+    await page.setViewportSize({ width: 960, height: 620 })
+    assert.equal(await page.locator('.studio').evaluate((el) => el.getBoundingClientRect().width), 1200)
     assert.deepEqual(errors, [])
   },
 )

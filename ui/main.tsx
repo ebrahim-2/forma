@@ -1,3 +1,4 @@
+import { permissions } from '../src/pipeline'
 import React, { useEffect, useState, useRef } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
@@ -6,6 +7,7 @@ import {
   MessageSquare,
   MessageSquarePlus,
   History,
+  ListChecks,
   ArrowLeft,
   RotateCcw,
   ArrowUpRight,
@@ -22,7 +24,6 @@ import {
   ChevronRight,
   X,
   Star,
-  ChevronLeft,
   CheckCircle2,
   Boxes,
   Compass,
@@ -43,6 +44,7 @@ import { sharedTasks } from './comparison'
 import '@fontsource-variable/dm-sans/index.css'
 import './style.css'
 import './board.css'
+import { Activity } from './Activity'
 
 const tabs = [
   ['Directions', LayoutGrid],
@@ -50,6 +52,7 @@ const tabs = [
   ['Product', Compass],
   ['System', Boxes],
   ['Coverage', ShieldCheck],
+  ['Process', ListChecks],
 ] as const
 const defaults = { locale: 'en', theme: 'light', reset: 0 }
 const projectID = new URLSearchParams(location.search).get('id')
@@ -61,6 +64,41 @@ function Main() {
     [snap, set] = useState<Snapshot>()
   const [error, fail] = useState(''),
     [empty, showEmpty] = useState(false)
+  // A short-lived request is a local rendezvous with an active Codex session.
+  // Keep dialogs and in-progress comments intact, including when the app refocuses.
+  const [visit, setVisit] = useState('')
+  const lastVisit = useRef('')
+  useEffect(() => {
+    let alive = true
+    const read = async () => {
+      if (document.hidden || document.querySelector('dialog[open],.briefForm,.picking')) return
+      const item = await api('focus')
+        .then((r) => r?.data)
+        .catch(() => null)
+      if (
+        !alive ||
+        !item ||
+        item.nonce === lastVisit.current ||
+        Date.now() - item.at > 90000 ||
+        document.querySelector('dialog[open],.briefForm,.picking')
+      )
+        return
+      if (!projects.some((p) => p.id === item.id && p.revision === item.revision)) return
+      lastVisit.current = item.nonce
+      setPast('')
+      select(item.id)
+      setVisit(item.nonce)
+      window.history.replaceState(null, '', params(item.id))
+    }
+    if (!projectID || lastVisit.current) read()
+    const timer = setInterval(read, 2500)
+    window.addEventListener('focus', read)
+    return () => {
+      alive = false
+      clearInterval(timer)
+      window.removeEventListener('focus', read)
+    }
+  }, [projects])
   const refresh = useRef<() => Promise<void>>(async () => {})
   useEffect(() => {
     let keep = true
@@ -142,7 +180,7 @@ function Main() {
   return (
     <Studio
       s={snap}
-      key={project}
+      key={project + visit}
       {...{ projects, choose, past, setPast, error }}
       refresh={() => refresh.current()}
     />
@@ -183,20 +221,9 @@ function Studio({
   const [order, setOrder] = useState<string[]>([])
   const blind = order.length > 0
   const [offset, turn] = useState(0)
-  const canvas = useRef<HTMLDivElement>(null)
-  const [slide, highlight] = useState(0)
   const [previousLive, previousTrack] = useState('')
-  const scrollToSlide = (index: number) => {
-    const container = canvas.current
-    if (!container) return
-    const node = container.children[index] as HTMLElement
-    if (node) node.scrollIntoView({ inline: 'center', block: 'nearest' })
-  }
-  useEffect(() => {
-    highlight(0)
-    canvas.current?.scrollTo(0, 0)
-  }, [offset, !!pick, !!compare])
   const review = s.reviews.find((r) => r.revision === s.revision)
+  const allowed = React.useMemo(() => permissions(s, s.report), [s])
   const old = s.latest !== s.revision
   const open = s.comments.filter((c) => !c.resolved)
   const revisionNo = s.history.length - s.history.findIndex((h) => h.revision === s.revision)
@@ -221,7 +248,6 @@ function Studio({
     track({})
     pin(false)
     setFeatured('')
-    scrollToSlide(0)
   }
   const hide = () => setDialog(undefined)
   const reset = () => {
@@ -314,12 +340,16 @@ function Studio({
   const oldDir = compare && locate(compare.project, comparisonKey).dir
   const now = single && locate(p, live)
   const isDark = view.theme === 'dark'
-  const slides = single ? 2 : directionList.length
   const cta = (d: Direction) => {
     if (discovery || blind) return null
     const picked = d.id === s.selected
     return (
-      <button disabled={old || picked} className={picked ? 'chosen' : 'selectDir'} onClick={() => approve(d)}>
+      <button
+        disabled={!allowed.direction || picked}
+        title={!allowed.direction ? 'See Process for review progress' : undefined}
+        className={picked ? 'chosen' : 'selectDir'}
+        onClick={() => approve(d)}
+      >
         {picked ? (
           <>
             <Check />
@@ -408,27 +438,6 @@ function Studio({
                 </>
               ) : (
                 <h1>{p.directions.length > 1 ? 'Design directions' : 'Design review'}</h1>
-              )}
-              {slides > 1 && (
-                <div className="slideNav">
-                  <button
-                    aria-label="Previous preview"
-                    disabled={slide === 0}
-                    onClick={() => scrollToSlide(slide - 1)}
-                  >
-                    <ChevronLeft />
-                  </button>
-                  <span aria-live="polite">
-                    {single && !compare ? (slide ? 'Details' : 'Preview') : slide + 1 + ' / ' + slides}
-                  </span>
-                  <button
-                    aria-label="Next preview"
-                    disabled={slide >= slides - 1}
-                    onClick={() => scrollToSlide(slide + 1)}
-                  >
-                    <ChevronRight />
-                  </button>
-                </div>
               )}
               {!blind && (
                 <button className="quiet" onClick={() => show('brief')}>
@@ -540,16 +549,6 @@ function Studio({
             <div className="notice floating">Select an element by clicking it or pressing Enter.</div>
           )}
           <div
-            ref={canvas}
-            onScroll={(e) => {
-              const el = e.currentTarget
-              highlight(
-                Math.max(
-                  0,
-                  Math.min(slides - 1, Math.round(el.scrollLeft / Math.max(1, el.clientWidth - 10))),
-                ),
-              )
-            }}
             className={
               'canvas' +
               (single ? ' focused' : '') +
@@ -765,6 +764,8 @@ function Studio({
             )}
           </div>
         </main>
+      ) : tab === 'Process' ? (
+        <Activity s={s} present={present} go={changeTab} />
       ) : tab === 'Product' ? (
         <Product s={s} present={present} comment={begin} />
       ) : tab === 'Flow map' ? (
@@ -801,7 +802,12 @@ function Studio({
             : 'Preview checks'}
         </button>
         {!blind && s.selected && (
-          <button className="textAction" disabled={old || s.handoffApproved} onClick={() => approve()}>
+          <button
+            className="textAction"
+            disabled={!allowed.handoff || s.handoffApproved}
+            title={!allowed.handoff ? 'See Process for review progress' : undefined}
+            onClick={() => approve()}
+          >
             {s.handoffApproved ? (
               <>
                 <CheckCircle2 />

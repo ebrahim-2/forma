@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "bindings": [
+    {
+      "key": "room-conflict/ready",
+      "file": "android/Sera.java",
+      "symbol": "Sera",
+      "tests": ["testNativeConflict"]
+    }
+  ]
+}

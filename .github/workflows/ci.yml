@@ -1,0 +1,53 @@
+name: Forma checks and local packages
+on:
+  pull_request:
+  push:
+    branches: [main]
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Install locked dependencies and Chromium
+        run: |
+          npm ci
+          ./node_modules/.bin/playwright install chromium
+          echo "FORMA_HOME=$RUNNER_TEMP/forma-test-store" >> "$GITHUB_ENV"
+      - name: Run application and desktop tests
+        run: |
+          npm run check
+          npm test
+          node --import tsx scripts/release-fixtures.mjs > "$RUNNER_TEMP/fixture-hashes"
+          grep -E '^(BRIEF|FDL_)' scripts/release.py | diff - "$RUNNER_TEMP/fixture-hashes"
+          npm run desktop:seed
+          npm run desktop:ui
+          cargo test --manifest-path src-tauri/Cargo.toml --locked --release
+      - name: Build and verify tag archives twice
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          npm run desktop:build
+          npm run release -- package --tag "$GITHUB_REF_NAME" --out "$RUNNER_TEMP/release"
+          npm run release -- package --tag "$GITHUB_REF_NAME" --out "$RUNNER_TEMP/repeat"
+          cmp "$RUNNER_TEMP/release/SHA256SUMS" "$RUNNER_TEMP/repeat/SHA256SUMS"
+          npm run release -- verify --tag "$GITHUB_REF_NAME" --out "$RUNNER_TEMP/release"
+      - name: Save local ad hoc packages for maintainer review
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: forma-macos-local
+          path: ${{ runner.temp }}/release/
+          if-no-files-found: error
+          retention-days: 14

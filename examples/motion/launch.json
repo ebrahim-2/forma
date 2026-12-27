@@ -1,0 +1,172 @@
+{
+  "name": "Paper plane",
+  "input": "sent",
+  "width": 320,
+  "height": 200,
+  "durationMs": 680,
+  "ease": "smooth",
+  "layers": [
+    {
+      "name": "sky",
+      "shape": "rect",
+      "x": 160,
+      "y": 100,
+      "width": 320,
+      "height": 200,
+      "radius": 26,
+      "fill": "#FFDDAC",
+      "keys": [{ "at": 1, "fill": "#A8DAD9" }]
+    },
+    {
+      "name": "sun",
+      "shape": "ellipse",
+      "x": 242,
+      "y": 95,
+      "width": 108,
+      "height": 108,
+      "fill": "#FF8B60",
+      "keys": [{ "at": 1, "x": 78, "y": 81, "fill": "#FFE3A4" }]
+    },
+    {
+      "name": "cloud-west",
+      "shape": "rect",
+      "x": 117,
+      "y": 51,
+      "width": 64,
+      "height": 13,
+      "radius": 6.5,
+      "fill": "#FFF7E6",
+      "keys": [{ "at": 1, "x": 53 }]
+    },
+    {
+      "name": "cloud-east",
+      "shape": "rect",
+      "x": 254,
+      "y": 135,
+      "width": 118,
+      "height": 19,
+      "radius": 9.5,
+      "fill": "#FFF7E6",
+      "keys": [{ "at": 1, "x": 164, "y": 142 }]
+    },
+    {
+      "name": "wisp",
+      "shape": "rect",
+      "x": 265,
+      "y": 156,
+      "width": 55,
+      "height": 7,
+      "radius": 3.5,
+      "fill": "#FFF7E6",
+      "keys": [{ "at": 1, "x": 145, "y": 164 }]
+    },
+    {
+      "name": "trail-1",
+      "shape": "rect",
+      "x": 64,
+      "y": 129,
+      "width": 29,
+      "height": 4,
+      "radius": 2,
+      "rotation": -6,
+      "fill": "#215571",
+      "opacity": 0,
+      "keys": [
+        { "at": 0.22, "opacity": 0 },
+        { "at": 0.37, "opacity": 0.8 }
+      ]
+    },
+    {
+      "name": "trail-2",
+      "shape": "rect",
+      "x": 102,
+      "y": 122,
+      "width": 27,
+      "height": 4,
+      "radius": 2,
+      "rotation": -15,
+      "fill": "#215571",
+      "opacity": 0,
+      "keys": [
+        { "at": 0.34, "opacity": 0 },
+        { "at": 0.49, "opacity": 0.8 }
+      ]
+    },
+    {
+      "name": "trail-3",
+      "shape": "rect",
+      "x": 137,
+      "y": 110,
+      "width": 25,
+      "height": 4,
+      "radius": 2,
+      "rotation": -24,
+      "fill": "#215571",
+      "opacity": 0,
+      "keys": [
+        { "at": 0.46, "opacity": 0 },
+        { "at": 0.61, "opacity": 0.8 }
+      ]
+    },
+    {
+      "name": "trail-4",
+      "shape": "rect",
+      "x": 167,
+      "y": 93,
+      "width": 21,
+      "height": 4,
+      "radius": 2,
+      "rotation": -31,
+      "fill": "#215571",
+      "opacity": 0,
+      "keys": [
+        { "at": 0.58, "opacity": 0 },
+        { "at": 0.73, "opacity": 0.8 }
+      ]
+    },
+    {
+      "name": "paper",
+      "shape": "polygon",
+      "x": 92,
+      "y": 122,
+      "rotation": -6,
+      "fill": "#FFFFFF",
+      "points": [
+        [-55, -31],
+        [58, 0],
+        [-38, 37],
+        [-25, 2]
+      ],
+      "keys": [{ "at": 1, "x": 235, "y": 62, "rotation": -25 }]
+    },
+    {
+      "name": "crease",
+      "shape": "polygon",
+      "x": 92,
+      "y": 122,
+      "rotation": -6,
+      "fill": "#143F59",
+      "points": [
+        [-25, 2],
+        [58, 0],
+        [-12, 11],
+        [-38, 37]
+      ],
+      "keys": [{ "at": 1, "x": 235, "y": 62, "rotation": -25 }]
+    },
+    {
+      "name": "wing",
+      "shape": "polygon",
+      "x": 92,
+      "y": 122,
+      "rotation": -6,
+      "fill": "#36769A",
+      "points": [
+        [-12, 11],
+        [58, 0],
+        [0, 44]
+      ],
+      "keys": [{ "at": 1, "x": 235, "y": 62, "rotation": -25 }]
+    }
+  ]
+}

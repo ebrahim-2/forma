@@ -90,6 +90,8 @@ export function handoff(
 ) {
   const result = summary(db, revision)
   assert(result.handoffApproved && result.selected, 'Handoff requires human approval of this revision')
+  if (result.managed)
+    assert(!result.comments.some((c) => !c.resolved), 'Resolve outstanding feedback before exporting')
   output(root, path)
   return publishDirectory(path, (folder) => {
     const source = readHistory(history, revision)
@@ -119,6 +121,8 @@ export function handoff(
       approved: approvals[0],
       direction,
       brief: project.brief,
+      product: project.product,
+      work: result.work,
       system: project.system,
       scenarios: project.scenarios,
       decisions: project.decisions,

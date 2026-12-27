@@ -1,3 +1,6 @@
+import type { WorkEntry } from './work-journal.ts'
+import { reportFor } from './reports.ts'
+import { permissions, workScope, choiceId, progress, validateContribution } from './pipeline.ts'
 import { existsSync, mkdirSync, readdirSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { libraryRoot } from './desktop.ts'
@@ -295,13 +298,66 @@ export class Store {
           'Unknown approval scope',
         )
       }
+      const s = summary(db)
+      if (s.managed) {
+        const allowed = permissions(s, reportFor(this, id, revision))
+        assert(
+          scope === 'handoff' ? allowed.handoff : allowed.direction,
+          'Wait for a current review invitation. See Process for details.',
+        )
+      }
       return put(db, 'approval', { revision, scope, note: note.parse(body), reviewer: text.parse(reviewer) })
+    })
+  }
+
+  saveWork(
+    id: string,
+    revision: string,
+    data: WorkEntry['data'],
+    report?: { ok: boolean; scope: string; at: string } | null,
+  ) {
+    return this.run(id, true, (db) => {
+      current(db, revision)
+      const s = summary(db)
+      const choice = choiceId(s)
+      const match = s.work.find(
+        (entry) => entry.revision === revision && entry.choice === choice && entry.data.kind === data.kind,
+      )
+      if (match && JSON.stringify(match.data) === JSON.stringify(data)) {
+        // The same conclusion can be reached after a new verification pass.
+        // Reuse an assessment only within the pass that produced it.
+        if (data.kind !== 'assessment' || progress(s, report).assessmentId === match.id) return match
+      }
+      if (data.kind !== 'verification') validateContribution(s, data, report)
+      return put(db, 'work', { revision, choice, scope: workScope(s.project), data })
+    })
+  }
+
+  presentWork(
+    id: string,
+    revision: string,
+    workId: string,
+    body: string,
+    report: { ok: boolean; scope: string; at: string },
+  ) {
+    return this.run(id, true, (db) => {
+      current(db, revision)
+      const s = summary(db)
+      const step = progress(s, report)
+      const posted = s.reviews.find((r) => r.workId === workId)
+      if (posted) return posted
+      assert(
+        step.phase === 'present' && step.assessmentId === workId,
+        'Review conditions have changed. Resume before presenting.',
+      )
+      return put(db, 'review', { revision, workId, note: text.parse(body) })
     })
   }
 
   requestReview(id: string, revision: string, body: string) {
     return this.run(id, true, (db) => {
       current(db, revision)
+      assert(!summary(db).managed, 'Use run --mode advance to request a verified review.')
       return put(db, 'review', { revision, note: text.parse(body) })
     })
   }

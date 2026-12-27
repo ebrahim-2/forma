@@ -201,19 +201,3 @@
   white-space: nowrap;
   color: #5a637a;
 }
-@media (max-width: 540px) {
-  .boardControls span {
-    display: none;
-  }
-  .catalog .tools {
-    width: 100%;
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-  }
-  .catalog .search {
-    grid-column: span 2;
-  }
-  .catalog .tools select {
-    min-width: 0;
-  }
-}

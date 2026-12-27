@@ -80,3 +80,17 @@ export async function desktopSync(store: Store, id?: string) {
     }
   return { projects: projects.length, revisions, directions }
 }
+
+export function showProject(store: Store, id: string, revision: string) {
+  const summary = store.summary(id)
+  if (summary.revision !== revision) throw Error('Stale review request. Resume the latest revision.')
+  const event = { id, revision, nonce: randomUUID(), at: Date.now() }
+  atomicText(join(store.root, 'focus.json'), JSON.stringify(event))
+  return event
+}
+export function focusRequest(store: Store) {
+  const file = join(store.root, 'focus.json')
+  if (!existsSync(file)) return null
+  regular(file)
+  return JSON.parse(readFileSync(file, 'utf8'))
+}

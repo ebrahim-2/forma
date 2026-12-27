@@ -1,6 +1,19 @@
 // Compiled only in the acceptance build. Its store must be an isolated fixture.
 ;(async () => {
   if (window !== window.top) return
+  let paintFrames = 0,
+    loads = 0
+  const sampleFrames = () => {
+    if (++paintFrames < 10) requestAnimationFrame(sampleFrames)
+  }
+  requestAnimationFrame(sampleFrames)
+  document.addEventListener(
+    'load',
+    (event) => {
+      if (event.target instanceof HTMLIFrameElement) loads++
+    },
+    true,
+  )
   const errors = [],
     messages = [],
     timings = {}
@@ -128,6 +141,35 @@
     await click('Sera')
     await wait(() => find('Project Sera'), 'Sera')
     await ready(3)
+    await click('Process')
+    await wait(() => all('.workEntry').length === 5, 'Codex work log')
+    el('.workEntry summary').click()
+    await wait(() => el('.workEntry[open] section'), 'work log details')
+    await click('Directions')
+    await ready(3)
+    const { data: sera } = await api({ action: 'project', id: 'service' })
+    const vote = (scope) =>
+      api({ action: 'approve', id: 'service', revision: sera.revision, payload: { scope } })
+    await vote('direction:room')
+    if (
+      await vote('handoff').then(
+        () => true,
+        () => false,
+      )
+    )
+      throw Error('Premature handoff accepted')
+    await click('Project Sera')
+    await click('Tidelog')
+    await wait(() => find('Project Tidelog'), 'FDL example')
+    await ready(1)
+    await click('Project Tidelog')
+    await click('Paper Post')
+    await wait(() => find('Project Paper Post'), 'motion example')
+    await ready(1)
+    await click('Project Paper Post')
+    await click('Sera')
+    await wait(() => find('Project Sera'), 'return to Sera')
+    await ready(3)
     await click('Project Sera')
     await click('Roster')
     await wait(() => find('Project Roster'), 'Roster')
@@ -181,6 +223,11 @@
       session: !!window.__FORMA_SESSION__,
       url: location.origin,
       timings,
+      visibility: document.visibilityState,
+      focus: document.hasFocus(),
+      frameCount: all('iframe').length,
+      loads,
+      paintFrames,
       visible: document.body?.innerText.slice(0, 440),
     })
   }

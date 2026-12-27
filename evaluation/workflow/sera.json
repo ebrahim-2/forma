@@ -1,0 +1,69 @@
+[
+  {
+    "kind": "research",
+    "summary": "Compare what a host can learn from location and what needs an interval.",
+    "sources": [
+      {
+        "product": "Resy OS",
+        "source": "https://helpdesk.resy.com/en_us/how-to-book-a-reservation-in-resyos-app-rJxfGvXIu",
+        "kind": "reference",
+        "finding": "A host can begin a booking from the room or a time slot.",
+        "tradeoff": "A slot explains timing, while physical proximity is easier to see in the room."
+      },
+      {
+        "product": "Square for Restaurants",
+        "source": "https://squareup.com/help/gb/en/article/6427-building-your-floor-plan",
+        "kind": "reference",
+        "finding": "The floor plan can show sections and connected tables.",
+        "tradeoff": "The arrangement describes the space. Sera also needs to show whether a full visit will fit."
+      }
+    ],
+    "opportunities": [
+      "Make the reset interval visible at each decision.",
+      "Preserve the guest details if another booking arrives."
+    ]
+  },
+  {
+    "kind": "journey",
+    "summary": "A host seats a party even if another guest gets the chosen table first.",
+    "outcome": "Place all four guests without overlapping a booking or losing the guest name.",
+    "steps": [
+      "Find a table for 45 minutes.",
+      "Set the time and enter a name.",
+      "Recover from a competing reservation and confirm."
+    ],
+    "risks": [
+      "A superficially free slot can be too short to reset.",
+      "A conflict can erase the name or visit length."
+    ],
+    "acceptance": [
+      "Include a 15-minute reset before another booking.",
+      "Carry guest and interval to an alternative."
+    ],
+    "preserve": []
+  },
+  {
+    "kind": "concepts",
+    "summary": "Compare spatial location, time pressure and a guest preference with identical availability.",
+    "alternatives": [
+      {
+        "id": "room",
+        "approach": "Pick the nearest appropriate table on the plan.",
+        "visual": "Ivory tabletop and a hand-drawn green floor plan.",
+        "setback": "A reservation arrives while the host enters a name."
+      },
+      {
+        "id": "book",
+        "approach": "Fit an interval between bookings.",
+        "visual": "Precise blue ledger with a hatched cleanup interval.",
+        "setback": "The slot gets taken at confirmation."
+      },
+      {
+        "id": "match",
+        "approach": "Offer a single table based on where the guest wants to sit.",
+        "visual": "A dusk illustration frames the conversation.",
+        "setback": "Offer a new suggestion without forgetting the guest."
+      }
+    ]
+  }
+]

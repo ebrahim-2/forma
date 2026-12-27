@@ -168,6 +168,22 @@ test('stdio MCP and CLI share revisions, require human approval and preserve han
     for (const name of [
       'list',
       'schema',
+      'run',
+      'contribute',
+      'show',
+      'watch',
+      'journal',
+      'references',
+      'fdl',
+      'fdl-edit',
+      'fdl-schema',
+      'brand-kit',
+      'assets',
+      'motion',
+      'audit',
+      'inventory',
+      'sync-app',
+      'app-baseline',
       'resume',
       'inspect',
       'feedback',
@@ -307,6 +323,41 @@ test('stdio MCP and CLI share revisions, require human approval and preserve han
     } finally {
       await recovered.client.close()
     }
+  } finally {
+    await client.close()
+  }
+})
+
+test('Codex can share planning work across CLI and MCP and focus the exact revision', async (t) => {
+  const { env, cli, home, workspace } = tempProject(t)
+  const { call, client } = await connect(env)
+  try {
+    const id = 'table'
+    const { revision } = await call('brief', {
+      id,
+      name: 'Table',
+      role: 'Host',
+      task: 'Manage a walk-in party',
+      platforms: 'web',
+    })
+    const ref = { id, revision }
+    const work = await call('run', ref)
+    assert.equal(work.phase, 'discovery')
+    const reports = loadJSON(join(cwd, 'evaluation/workflow/sera.json'))
+    await call('contribute', { ...ref, report: reports[0] })
+    assert.equal((await cli('journal', id)).total, 1)
+    assert.equal((await call('watch', { id, cursor: work.cursor, seconds: 0 })).parallel[0].role, 'journey')
+    await call('contribute', { ...ref, report: reports[1] })
+    assert.equal((await cli('run', id)).phase, 'concepts')
+    const focus = await call('show', ref)
+    assert.equal(loadJSON(join(home, 'focus.json')).nonce, focus.nonce)
+    await assert.rejects(call('show', { id, revision: 'a'.repeat(40) }), /Stale/)
+    await call('motion', { preset: 'bookmark', out: 'star', proof: 'skip' })
+    assert(existsSync(join(workspace, 'star')))
+    mkdirSync(join(workspace, 'app'))
+    writeFileSync(join(workspace, 'app', 'index.html'), '<button>Find</button>')
+    await call('sync-app', { ...ref, platform: 'web', from: 'app', build: 'dev', mode: 'preview' })
+    assert.equal(new Store(home).summary(id).evidence.length, 0)
   } finally {
     await client.close()
   }

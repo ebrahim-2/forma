@@ -1,4 +1,4 @@
 interface:
   display_name: "Forma"
   short_description: "Design, review and verify app journeys in Forma"
-  default_prompt: "Use $forma to explore three directions for my new app."
+  default_prompt: "Use $forma to lead a design run in Codex. Research the task, build and verify interactive directions, then show me the choices in Forma."

@@ -8,6 +8,7 @@ Includes the macOS build dependency graph. Refer to the source packages linked b
 
 @fontsource-variable/dm-sans 6.0.0    OFL-1.1    https://www.npmjs.com/package/@fontsource-variable/dm-sans/v/6.0.0
 @fontsource-variable/manrope 6.0.0    OFL-1.1    https://www.npmjs.com/package/@fontsource-variable/manrope/v/6.0.0
+@rive-app/canvas-advanced 2.61.0    MIT    https://www.npmjs.com/package/@rive-app/canvas-advanced/v/2.61.0
 @tauri-apps/api 2.13.0    Apache-2.0 OR MIT    https://www.npmjs.com/package/@tauri-apps/api/v/2.13.0
 adler2 2.0.1    0BSD OR MIT OR Apache-2.0    https://crates.io/crates/adler2/2.0.1
 aho-corasick 1.1.5    Unlicense OR MIT    https://crates.io/crates/aho-corasick/1.1.5
@@ -130,6 +131,7 @@ objc2-foundation 0.3.2    MIT    https://crates.io/crates/objc2-foundation/0.3.2
 objc2-io-surface 0.3.2    Zlib OR Apache-2.0 OR MIT    https://crates.io/crates/objc2-io-surface/0.3.2
 objc2-quartz-core 0.3.2    Zlib OR Apache-2.0 OR MIT    https://crates.io/crates/objc2-quartz-core/0.3.2
 objc2-web-kit 0.3.2    Zlib OR Apache-2.0 OR MIT    https://crates.io/crates/objc2-web-kit/0.3.2
+opentype.js 1.3.4    MIT    https://www.npmjs.com/package/opentype.js/v/1.3.4
 option-ext 0.2.0    MPL-2.0    https://crates.io/crates/option-ext/0.2.0
 parking_lot 0.12.5    MIT OR Apache-2.0    https://crates.io/crates/parking_lot/0.12.5
 parking_lot_core 0.9.12    MIT OR Apache-2.0    https://crates.io/crates/parking_lot_core/0.9.12
@@ -186,6 +188,7 @@ smallvec 1.16.6    MIT OR Apache-2.0    https://crates.io/crates/smallvec/1.16.6
 socket2 0.6.7    MIT OR Apache-2.0    https://crates.io/crates/socket2/0.6.7
 stable_deref_trait 1.2.1    MIT OR Apache-2.0    https://crates.io/crates/stable_deref_trait/1.2.1
 static_vcruntime 3.0.0    MIT OR Apache-2.0 OR Zlib    https://crates.io/crates/static_vcruntime/3.0.0
+string.prototype.codepointat 0.2.1    MIT    https://www.npmjs.com/package/string.prototype.codepointat/v/0.2.1
 string_cache 0.11.0    MIT OR Apache-2.0    https://crates.io/crates/string_cache/0.11.0
 string_cache_codegen 0.11.2    MIT OR Apache-2.0    https://crates.io/crates/string_cache_codegen/0.11.2
 strsim 0.11.1    MIT    https://crates.io/crates/strsim/0.11.1
@@ -208,6 +211,7 @@ thiserror-impl 2.0.21    MIT OR Apache-2.0    https://crates.io/crates/thiserror
 time 0.3.55    MIT OR Apache-2.0    https://crates.io/crates/time/0.3.55
 time-core 0.1.9    MIT OR Apache-2.0    https://crates.io/crates/time-core/0.1.9
 time-macros 0.2.32    MIT OR Apache-2.0    https://crates.io/crates/time-macros/0.2.32
+tiny-inflate 1.0.3    MIT    https://www.npmjs.com/package/tiny-inflate/v/1.0.3
 tinystr 0.8.5    Unicode-3.0    https://crates.io/crates/tinystr/0.8.5
 tokio 1.54.2    MIT    https://crates.io/crates/tokio/1.54.2
 toml 1.2.3+spec-1.1.0    MIT OR Apache-2.0    https://crates.io/crates/toml/1.2.3+spec-1.1.0
@@ -9642,6 +9646,82 @@ freely, subject to the following restrictions:
    misrepresented as being the original software.
 
 3. This notice may not be removed or altered from any source distribution.
+
+------------------------------------
+
+opentype.js
+
+The MIT License (MIT)
+
+Copyright (c) 2020 Frederik De Bleser
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of
+this software and associated documentation files (the "Software"), to deal in
+the Software without restriction, including without limitation the rights to
+use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of
+the Software, and to permit persons to whom the Software is furnished to do so,
+subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS
+FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR
+COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
+IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+------------------------------------
+
+string.prototype.codepointat
+
+Copyright Mathias Bynens <https://mathiasbynens.be/>
+
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of this software and associated documentation files (the
+"Software"), to deal in the Software without restriction, including
+without limitation the rights to use, copy, modify, merge, publish,
+distribute, sublicense, and/or sell copies of the Software, and to
+permit persons to whom the Software is furnished to do so, subject to
+the following conditions:
+
+The above copyright notice and this permission notice shall be
+included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
+LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
+WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+------------------------------------
+
+tiny-inflate
+
+MIT License
+
+Copyright (c) 2015-present Devon Govett
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
 
 ------------------------------------
 

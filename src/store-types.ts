@@ -1,3 +1,4 @@
+import type { WorkEntry } from './work-journal.ts'
 import type { Anchor, Project } from './types.ts'
 
 export type Revision = {
@@ -26,7 +27,7 @@ export type Approval = {
   at: string
   reviewer: string
 }
-export type Review = { id: string; revision: string; note: string; at: string }
+export type Review = { workId?: string; id: string; revision: string; note: string; at: string }
 export type EvidenceKind = 'link' | 'behavior' | 'visual' | 'release'
 export type Result = 'linked' | 'passed' | 'failed' | 'missing' | 'stale' | 'excluded'
 export type EvidenceInput = {
@@ -58,6 +59,8 @@ export type Summary = {
   comments: Comment[]
   approvals: Approval[]
   reviews: Review[]
+  managed?: boolean
+  work: WorkEntry[]
   evidence: Evidence[]
   coverage: Coverage[]
   selected: string | null

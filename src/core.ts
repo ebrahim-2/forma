@@ -1,3 +1,15 @@
+import { reportFor, reportDir } from './reports.ts'
+export { reportFor, reportDir } from './reports.ts'
+import { referenceOps, referenceOperation } from './references.ts'
+import { showProject } from './desktop.ts'
+import { motionOps, motionOperation } from './motion.ts'
+import { auditOps, auditOperation } from './audit.ts'
+import { syncOps, syncOperation } from './sync.ts'
+import { workOps, contribution } from './work-journal.ts'
+import { workOperation } from './conductor.ts'
+import { progress } from './pipeline.ts'
+import { fdlOps, fdlOperation, patchFdlSource } from './fdl.ts'
+import { assetOps, assetOperation } from './assets.ts'
 import { creative, creativeInput } from './creative.ts'
 import { readFileSync, writeFileSync, copyFileSync, mkdirSync, existsSync, renameSync } from 'node:fs'
 import { resolve, join, relative } from 'node:path'
@@ -33,13 +45,6 @@ export function describe(p: Project, key: string) {
   if (!screen || !state) throw Error('Unknown screen/state ' + key)
   const direction = p.directions.find((d) => d.id === screen.direction)!
   return { screen, state, direction }
-}
-export function reportDir(store: Store, id: string, rev: string) {
-  return join(store.root, 'reports', slug.parse(id), revision.parse(rev))
-}
-export function reportFor(store: Store, id: string, rev: string) {
-  const path = join(reportDir(store, id, rev), 'report.json')
-  return existsSync(path) ? JSON.parse(readFileSync(path, 'utf8')) : null
 }
 export const allKeys = (p: Project) => p.screens.flatMap((s) => s.states.map((st) => keyOf(s.id, st.id)))
 export function coverageTotals(rows: Coverage[]) {
@@ -189,6 +194,14 @@ const request = z
   .regex(/^[a-zA-Z0-9_-]{1,100}$/)
   .optional()
 export const ops = {
+  show: ['Send an exact revision to the local review window. No choice or approval is recorded.', write],
+  ...referenceOps,
+  ...motionOps,
+  ...auditOps,
+  ...syncOps,
+  ...workOps,
+  ...fdlOps,
+  ...assetOps,
   generate: ['Create a local palette, type scale, motion, SVG icon or illustration.', creativeInput],
   inbox: [
     'List saved human briefs or retrieve a specific brief by --ticket.',
@@ -384,6 +397,14 @@ async function executeOperation(
     offset: a.offset ?? 0,
     items: items.slice(a.offset ?? 0, (a.offset ?? 0) + (a.limit ?? 24)),
   })
+  if (op === 'show') return showProject(store, id, rev)
+  if (Object.hasOwn(referenceOps, op)) return referenceOperation(store, op, a, access)
+  if (Object.hasOwn(motionOps, op)) return motionOperation(store, op, a, access)
+  if (Object.hasOwn(auditOps, op)) return auditOperation(store, op, a, access)
+  if (Object.hasOwn(syncOps, op)) return syncOperation(store, op, a, access)
+  if (Object.hasOwn(workOps, op)) return workOperation(store, op, a)
+  if (Object.hasOwn(fdlOps, op)) return fdlOperation(store, op, a, access)
+  if (Object.hasOwn(assetOps, op)) return assetOperation(store, op, a, access)
   switch (op) {
     case 'generate':
       return creative(a)
@@ -394,16 +415,14 @@ async function executeOperation(
     case 'begin': {
       const ticket = inbox(store, a.ticket)[0]
       if (!ticket) throw Error('Unknown brief')
-      const args = z
-        .strictObject(briefInput)
-        .parse({
-          id,
-          role: ticket.role,
-          task: ticket.task,
-          name: ticket.name,
-          platforms: ticket.platforms.join(','),
-          mode: ticket.mode,
-        })
+      const args = z.strictObject(briefInput).parse({
+        id,
+        role: ticket.role,
+        task: ticket.task,
+        name: ticket.name,
+        platforms: ticket.platforms.join(','),
+        mode: ticket.mode,
+      })
       const draft = workingBrief(args)
       return store.create(draft, 'intake-' + ticket.id, await preflight(draft))
     }
@@ -413,6 +432,7 @@ async function executeOperation(
       return {
         manifest: z.toJSONSchema(schema),
         edits: z.toJSONSchema(editsSchema),
+        contributions: z.toJSONSchema(contribution),
         props: readFileSync(join(base, 'src/types.ts'), 'utf8'),
         entry:
           'App.tsx default React export. Use data-id for anchors. Screen/state keys have the form screen-id/state-id.',
@@ -423,7 +443,9 @@ async function executeOperation(
     }
     case 'patch': {
       const original = store.source(id, rev)
-      const draft = patchSource(original, a.edits, a.files)
+      const draft = original.files['design.fdl.json']
+        ? patchFdlSource(original, a.edits, a.files)
+        : patchSource(original, a.edits, a.files)
       const signatures = await preflight(draft)
       if (a.mode === 'preview') {
         const before = await preflight(original)
@@ -489,8 +511,13 @@ async function executeOperation(
       return why(s, a.key)
     case 'critique':
       return critique(s, a, reportFor(store, id, s.revision))
-    case 'resume':
-      return resume(s)
+    case 'resume': {
+      const current = progress(s, reportFor(store, id, s.revision))
+      return {
+        ...resume(s),
+        workflow: { phase: current.phase, next: current.description, command: 'run ' + id },
+      }
+    }
     case 'history':
       return select(s.history)
     case 'feedback':

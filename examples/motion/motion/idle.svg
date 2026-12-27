@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="200" viewBox="0 0 320 200">
+  <rect x="-160" y="-100" width="320" height="200" rx="26" fill="#FFDDAC" opacity="1" transform="translate(160 100) rotate(0) scale(1 1)"/>
+  <ellipse rx="54" ry="54" fill="#FF8B60" opacity="1" transform="translate(242 95) rotate(0) scale(1 1)"/>
+  <rect x="-32" y="-6.5" width="64" height="13" rx="6.5" fill="#FFF7E6" opacity="1" transform="translate(117 51) rotate(0) scale(1 1)"/>
+  <rect x="-59" y="-9.5" width="118" height="19" rx="9.5" fill="#FFF7E6" opacity="1" transform="translate(254 135) rotate(0) scale(1 1)"/>
+  <rect x="-27.5" y="-3.5" width="55" height="7" rx="3.5" fill="#FFF7E6" opacity="1" transform="translate(265 156) rotate(0) scale(1 1)"/>
+  <rect x="-14.5" y="-2" width="29" height="4" rx="2" fill="#215571" opacity="0" transform="translate(64 129) rotate(-6) scale(1 1)"/>
+  <rect x="-13.5" y="-2" width="27" height="4" rx="2" fill="#215571" opacity="0" transform="translate(102 122) rotate(-15) scale(1 1)"/>
+  <rect x="-12.5" y="-2" width="25" height="4" rx="2" fill="#215571" opacity="0" transform="translate(137 110) rotate(-24) scale(1 1)"/>
+  <rect x="-10.5" y="-2" width="21" height="4" rx="2" fill="#215571" opacity="0" transform="translate(167 93) rotate(-31) scale(1 1)"/>
+  <polygon points="-55,-31 58,0 -38,37 -25,2" fill="#FFFFFF" opacity="1" transform="translate(92 122) rotate(-6) scale(1 1)"/>
+  <polygon points="-25,2 58,0 -12,11 -38,37" fill="#143F59" opacity="1" transform="translate(92 122) rotate(-6) scale(1 1)"/>
+  <polygon points="-12,11 58,0 0,44" fill="#36769A" opacity="1" transform="translate(92 122) rotate(-6) scale(1 1)"/>
+</svg>

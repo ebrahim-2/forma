@@ -2,15 +2,17 @@
 
 Use these commands with the local CLI or their matching MCP tools (`forma_why`, `forma_impact`, and so on). Each query runs on one project. Read commands accept `--revision FULL_SHA` to inspect a specific revision.
 
+[FDL v2](fdl.md) adds component and layout authoring. This page covers focused edits and intent queries. Follow the [Codex workflow](workflow.md) to submit planning reports and request review.
+
 ## Start with the task
 
 ```sh
 F=./skills/forma/scripts/forma
-"$F" brief field-notes --name "Field notes" --role "Birdwatchers on a trail" \
+"$F" brief trail-sightings --name "Field notes" --role "Birdwatchers on a trail" \
   --task "Record a sighting and keep it through a network outage" \
   --mode new --platforms ios,android,web --request discovery-1
-"$F" resume field-notes
-"$F" critique field-notes
+"$F" resume trail-sightings
+"$F" critique trail-sightings
 ```
 
 The resulting project has a working brief, an audience, an outcome and questions for the agent to investigate. It makes no claims about user research or the eventual visual direction. Use `redesign` or `enhance` for work on an existing experience. Record familiar behaviors and constraints to preserve. For a focused improvement, limit experiments to the affected journey.

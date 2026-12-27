@@ -15,6 +15,8 @@ export interface ReviewData {
   pending: EventMap['comment'][]
   observations: EventMap['evidence'][]
   reviews: EventMap['review'][]
+  managed?: boolean
+  work?: EventMap['work'][]
 }
 
 export function projectSummary({
@@ -28,6 +30,8 @@ export function projectSummary({
   pending,
   observations,
   reviews,
+  managed = false,
+  work = [],
 }: ReviewData): Summary {
   const lastChange = new Map<string, number>()
   const sequence = new Map(history.map((item, i) => [item.revision, history.length - i]))
@@ -98,7 +102,9 @@ export function projectSummary({
     comments,
     approvals,
     evidence,
-    reviews: reviews,
+    reviews,
+    managed: managed || work.length > 0,
+    work,
     coverage,
     selected,
     handoffApproved,

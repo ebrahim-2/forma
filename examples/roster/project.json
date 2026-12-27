@@ -2,6 +2,55 @@
   "id": "roster",
   "name": "Roster",
   "brief": "Build a café schedule by keyboard. A shift lead should be able to change shifts, protect leave and review a week's changes before publication.",
+  "product": {
+    "mode": "enhance",
+    "audience": "Café shift leads who schedule an entire week at a keyboard",
+    "outcome": "Change a shift, protect leave and review the new team hours before publishing.",
+    "thesis": "Put the working week and the effect of each edit in one grid.",
+    "preserve": [
+      "Leave is locked. Weeks retain their independent undo histories."
+    ],
+    "platforms": {
+      "web": "Keep arrow-key navigation, focus restoration and readable totals at large text sizes."
+    },
+    "requirements": [
+      {
+        "id": "edit",
+        "statement": "Support quick, reversible shift edits.",
+        "acceptance": "Use the keyboard to change an available cell and undo it. Leave stays protected.",
+        "targets": [
+          "week-grid/ready",
+          "week-grid/keys",
+          "week-edit/ready",
+          "week-grid/changed"
+        ]
+      },
+      {
+        "id": "review",
+        "statement": "Confirm the consequences of a change.",
+        "acceptance": "Review the changed hours before publishing. Show a local confirmation without notifying staff.",
+        "targets": [
+          "week-review/ready",
+          "week-review/published"
+        ]
+      }
+    ],
+    "decisions": [
+      {
+        "id": "week-view",
+        "choice": "Keep the week grid as the home view.",
+        "reason": "A lead can compare each day and see how changes affect coverage.",
+        "rejected": "Opening a new page for each teammate.",
+        "requirements": [
+          "edit"
+        ],
+        "targets": [
+          "week-grid/ready",
+          "week-grid/changed"
+        ]
+      }
+    ]
+  },
   "platforms": [
     "web"
   ],

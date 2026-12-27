@@ -22,6 +22,7 @@ const loaders: Record<string, esbuild.Loader> = {
   '.woff2': 'dataurl',
   '.woff': 'dataurl',
   '.ttf': 'dataurl',
+  '.riv': 'dataurl',
   '.gif': 'dataurl',
   '.otf': 'dataurl',
 }

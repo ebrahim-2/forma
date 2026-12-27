@@ -127,7 +127,7 @@ fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
     let window = WebviewWindowBuilder::new(app, "main", WebviewUrl::App("index.html".into()))
         .title("Forma")
         .inner_size(1376., 870.)
-        .min_inner_size(820., 600.)
+        .min_inner_size(1200., 680.)
         .resizable(true)
         .center()
         .initialization_script(&session)

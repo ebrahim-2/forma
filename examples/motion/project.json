@@ -1,0 +1,121 @@
+{
+  "id": "paper-post",
+  "name": "Paper Post",
+  "brief": "Review a postcard, send it in a local simulation, then replay the delivery. The confirmation should be clear with motion disabled.",
+  "product": {
+    "mode": "enhance",
+    "audience": "People sending an illustrated postcard",
+    "outcome": "Know when a simulated delivery is complete even with motion reduced.",
+    "thesis": "Use the same illustrated card for review and confirmation.",
+    "preserve": [
+      "Keep the original message in the stamped copy."
+    ],
+    "platforms": {
+      "web": "Respect prefers-reduced-motion and keep status text visible without animation."
+    },
+    "requirements": [
+      {
+        "id": "receipt",
+        "statement": "Keep delivery status independent of movement.",
+        "acceptance": "Send once and check the confirmation with motion reduced. Replay the animation and open the stamped card without losing the message.",
+        "targets": [
+          "postcard/draft",
+          "postcard/sent",
+          "postcard/keepsake"
+        ]
+      }
+    ],
+    "decisions": [
+      {
+        "id": "keepsake",
+        "choice": "Keep a stamped copy accessible from confirmation.",
+        "reason": "The recipient and message remain available after the animation ends.",
+        "rejected": "Dismissing the card automatically after the plane exits.",
+        "requirements": [
+          "receipt"
+        ],
+        "targets": [
+          "postcard/sent",
+          "postcard/keepsake"
+        ]
+      }
+    ]
+  },
+  "platforms": ["web"],
+  "directions": [
+    {
+      "id": "post",
+      "name": "Paper Post",
+      "rationale": "A folded plane travels across the card as the delivery status changes.",
+      "accent": "#175477",
+      "start": "postcard/draft",
+      "tokens": {
+        "ink": "#163b50",
+        "paper": "#fffaf1",
+        "accent": "#175477"
+      },
+      "width": 390,
+      "height": 720
+    }
+  ],
+  "scenarios": ["Send a sample postcard, then replay it. Try Arabic, dark mode and reduced motion."],
+  "decisions": ["Only the simulated card changes state. No message is transmitted."],
+  "screens": [
+    {
+      "id": "postcard",
+      "name": "Postcard",
+      "direction": "post",
+      "flow": "Preview delivery",
+      "components": ["motion"],
+      "states": [
+        {
+          "id": "draft",
+          "name": "Draft",
+          "goal": "Read the postcard and choose whether to send.",
+          "next": [
+            {
+              "action": "Send sample",
+              "to": "postcard/sent"
+            }
+          ],
+          "steps": [
+            {
+              "click": "[data-id=toggle]"
+            },
+            {
+              "expect": "[data-id=sent]"
+            }
+          ]
+        },
+        {
+          "id": "sent",
+          "name": "Sent",
+          "goal": "Confirm the sample delivery or replay it.",
+          "next": [
+            {
+              "action": "Replay",
+              "to": "postcard/draft"
+            },
+            {
+              "action": "View finished card",
+              "to": "postcard/keepsake"
+            }
+          ],
+          "steps": [
+            {
+              "click": "[data-id=toggle]"
+            },
+            {
+              "expect": "[data-id=draft]"
+            }
+          ]
+        },
+        {
+          "id": "keepsake",
+          "name": "Finished postcard",
+          "goal": "Read the stamped card with the original message."
+        }
+      ]
+    }
+  ]
+}

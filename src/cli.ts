@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { samples, createSample, reviewSample } from './samples.ts'
 import { Store } from './store.ts'
-import { base, dataRoot, execute, ops, type Operation } from './core.ts'
+import { dataRoot, execute, ops, type Operation } from './core.ts'
 import { serve } from './server.ts'
 import { mcp } from './mcp.ts'
 const [cmd, ...args] = process.argv.slice(2)
@@ -37,9 +37,11 @@ async function main() {
     }
     const val = args.shift()
     if (val === undefined) throw Error('Missing ' + arg + ' value')
-    if (['rows', 'files', 'targets', 'edits'].includes(k))
+    if (['rows', 'files', 'targets', 'edits', 'spec', 'document', 'scene', 'report', 'sources'].includes(k))
       input[k] = JSON.parse(val[0] === '@' ? readFileSync(val.slice(1), 'utf8') : val)
-    else if (['offset', 'limit', 'index', 'port', 'steps', 'width', 'height', 'fontScale'].includes(k))
+    else if (
+      ['offset', 'limit', 'index', 'port', 'steps', 'width', 'height', 'fontScale', 'seconds'].includes(k)
+    )
       input[k] = Number(val)
     else input[k] = val
   }
@@ -47,18 +49,22 @@ async function main() {
   if (cmd === 'seed' || cmd === 'serve') {
     const added: string[] = []
     if (cmd === 'seed' || (!input.empty && !store.list().length)) {
-      for (const id of ['wayfare', 'roster', 'service'])
+      for (const id of samples)
         if (!store.list().some((p) => p.id === id)) {
           added.push(id)
-          await execute(store, 'create', { from: join(base, 'examples', id), request: 'example-' + id })
+          await createSample(store, id)
         }
+    }
+    if (cmd === 'seed' && added.includes('service')) {
+      await reviewSample(store, store.summary('service').revision)
     }
     if (cmd === 'serve') {
       const { origin } = await serve(store, input.port ?? 4318)
       console.log('Forma is ready at ' + origin)
       for (const id of added) {
         try {
-          await execute(store, 'check', { id })
+          if (id === 'service') await reviewSample(store, store.summary(id).revision)
+          else await execute(store, 'check', { id })
         } catch (e) {
           console.warn(
             'Could not build sample thumbnails for ' + id + '. Run check again after installing Chrome.',

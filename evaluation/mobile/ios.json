@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "bindings": [
+    {
+      "key": "room-conflict/ready",
+      "file": "ios/Sera.swift",
+      "symbol": "Reservation",
+      "tests": ["testNativeConflict"]
+    }
+  ]
+}

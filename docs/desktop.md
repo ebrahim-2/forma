@@ -1,6 +1,12 @@
 # Forma desktop for macOS
 
-## Open a brief
+## Work from Codex
+
+Start a [design run](workflow.md) with `$forma`. The desktop window uses a single layout at 1200 × 680 or larger. Resize it to give the board more room. A browser window narrower than this scrolls the same workspace. Preview width, platform and accessibility settings apply to the product being designed.
+
+Use **Process** to inspect the latest steps. `show` directs the viewer to a particular revision without recording a choice. Codex can inspect feedback and poll for decisions during the active conversation.
+
+## Save an optional brief
 
 Double-click **Forma.app**. Choose the project name in the upper left and select **New project**. Save the brief and send the generated prompt to Codex. To recover it, expand **Saved briefs** in the same menu.
 
@@ -18,14 +24,14 @@ The desktop app and the authoring tools use a common local library. An agent onl
 
 ## Data and migration
 
-By default macOS stores the library in `~/Library/Application Support/dev.forma.studio/Library`. New installations copy the three example projects on first launch into a missing library. If a CLI session creates the library first, run `./skills/forma/scripts/forma seed` to add missing examples and `check` for each to populate its report.
+By default macOS stores the library in `~/Library/Application Support/dev.forma.studio/Library`. New installations copy the five example projects on first launch into a missing library. If a CLI session creates the library first, run `./skills/forma/scripts/forma seed` to add missing examples and `check` for any standalone examples without reports. Sera includes a managed invitation. Rechecking it requires a new assessment before presentation.
 
 ```sh
 F=./skills/forma/scripts/forma
 "$F" list
 "$F" inbox
 "$F" desktop-sync
-"$F" check service
+"$F" run service
 ```
 
 `desktop-sync` repairs derived HTML across revisions. `check` refreshes the state images and QA report on the named revision. `npm run desktop:import -- /path/to/old/.forma` copies projects with verified backups and skips occupied IDs. The old directory remains intact. See [storage and recovery](storage.md).
@@ -56,4 +62,4 @@ codesign --verify --deep --strict src-tauri/target/release/bundle/macos/Forma.ap
 
 ## Scope
 
-The tool supports web, iOS, Android and macOS in a project brief, platform notes and per-state evidence. A prototype is a browser execution. It cannot confirm native gestures, VoiceOver or TalkBack behavior, safe areas or device performance. The creative helpers generate local SVG, palettes, type scales and CSS motion. Original font binaries and Rive authoring are outside this release. Human design evaluation and real device checks remain separate.
+The tool supports web, iOS, Android and macOS in a project brief, platform notes and per-state evidence. A prototype is a browser execution. It cannot confirm native gestures, VoiceOver or TalkBack behavior, safe areas or device performance. The [brand tools](assets.md) can generate SVGs and a printable ASCII display font. The [motion writer](motion.md) produces a focused subset of Rive. Native [sample evidence](mobile.md) covers a single conflict task on each mobile platform. Human design evaluation and physical device checks remain separate.
