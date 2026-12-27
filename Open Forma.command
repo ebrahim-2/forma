@@ -1,8 +1,10 @@
 #!/bin/zsh
 set -euo pipefail
 cd "${0:A:h}"
-if [[ -d "../Forma.app" && -z "${FORMA_PORT:-}" && -z "${FORMA_HOME:-}" ]]; then
-  exec open "../Forma.app"
+if [[ -z "${FORMA_PORT:-}" && -z "${FORMA_HOME:-}" ]]; then
+  for bundle in "../Forma Desktop/Forma.app" "../Forma.app"; do
+    if [[ -d "$bundle" ]]; then exec open "$bundle"; fi
+  done
 fi
 port="${FORMA_PORT:-4318}"
 url="http://127.0.0.1:$port/"

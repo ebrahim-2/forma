@@ -14,7 +14,7 @@ def smoke(folder):
     subprocess.run([sys.executable, root / 'scripts/release.py', 'verify', '--out', folder], check=True)
     info = json.loads((folder / 'release.json').read_text())
     with tempfile.TemporaryDirectory(prefix='Forma trial ') as directory:
-        trial = Path(directory)
+        trial = Path(directory).resolve()
         home = trial / 'Home'
         home.mkdir()
         library = home / 'Design library'
