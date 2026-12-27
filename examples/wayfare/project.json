@@ -1,0 +1,837 @@
+{
+  "id": "wayfare",
+  "name": "Wayfare",
+  "brief": "Find a stay for two in Oia under €200 per night. Compare the same three hotels, then recover when the first choice sells out.",
+  "platforms": [
+    "web",
+    "ios",
+    "android"
+  ],
+  "directions": [
+    {
+      "id": "map",
+      "name": "Map first",
+      "rationale": "Start with location. Tap prices on the coast and browse stays without losing your bearings.",
+      "accent": "#116456",
+      "tokens": {
+        "brand": "#116456",
+        "ink": "#112f30",
+        "mist": "#e7f4f0",
+        "radius": "15px",
+        "spacing": "17px"
+      },
+      "width": 390,
+      "height": 780,
+      "start": "map-search/ready"
+    },
+    {
+      "id": "shortlist",
+      "name": "Shortlist",
+      "rationale": "Compare all three options on a single screen. Best for travelers balancing price, amenities and location.",
+      "accent": "#203b83",
+      "recommended": true,
+      "tokens": {
+        "brand": "#203b83",
+        "ink": "#142651",
+        "mist": "#eff3fb",
+        "radius": "10px",
+        "spacing": "16px"
+      },
+      "width": 390,
+      "height": 780,
+      "start": "shortlist-search/ready"
+    },
+    {
+      "id": "guided",
+      "name": "Guided match",
+      "rationale": "Choose one priority and review one match. Less reading, with less room to compare alternatives.",
+      "accent": "#713058",
+      "tokens": {
+        "brand": "#713058",
+        "ink": "#35172e",
+        "mist": "#f8edf4",
+        "radius": "30px",
+        "spacing": "16px"
+      },
+      "width": 390,
+      "height": 780,
+      "start": "guided-search/ready"
+    }
+  ],
+  "decisions": [
+    "Use the same dates, prices and two guests in every direction.",
+    "The first confirmation always simulates a sellout. Carry preferences into the next booking.",
+    "All stays are fictional. No booking, payment or inventory service is connected."
+  ],
+  "scenarios": [
+    "Adjust the date and budget. Review a hotel and request a late arrival.",
+    "Choose an alternative after the first stay sells out. Verify the dates and arrival request.",
+    "Set the nightly limit below €135 and recover by increasing it."
+  ],
+  "system": {
+    "Typography": "Manrope for controls, Fraunces for the shortlist titles and Vazirmatn for Arabic.",
+    "Color": "Each direction supplies brand, ink and mist. Dark mode changes the reading surface.",
+    "Layout": "Phone layouts use one column, large controls and natural scrolling when space is limited.",
+    "Photography": "Pexels images of Santorini. See CREDITS.md for photographers and terms."
+  },
+  "screens": [
+    {
+      "id": "map-search",
+      "name": "Map first",
+      "direction": "map",
+      "flow": "Book a stay",
+      "states": [
+        {
+          "id": "ready",
+          "name": "Choose a stay",
+          "goal": "Start with location. Tap prices on the coast and browse stays without losing your bearings.",
+          "next": [
+            {
+              "action": "Edit trip",
+              "to": "map-search/filters"
+            },
+            {
+              "action": "View stay",
+              "to": "map-details/ready"
+            }
+          ],
+          "steps": [
+            {
+              "click": "[data-id=\"open-stay\"]"
+            },
+            {
+              "click": "[data-id=\"review-stay\"]"
+            },
+            {
+              "click": "[data-id=\"late\"]"
+            },
+            {
+              "click": "[data-id=\"confirm\"]"
+            },
+            {
+              "click": "[data-id=\"alternative-0\"]"
+            },
+            {
+              "click": "[data-id=\"review-stay\"]"
+            },
+            {
+              "expect": "[data-id=\"late\"]:checked"
+            },
+            {
+              "click": "[data-id=\"confirm\"]"
+            },
+            {
+              "expect": "[data-id=\"sample-confirmation\"]"
+            }
+          ]
+        },
+        {
+          "id": "filters",
+          "name": "Dates and budget",
+          "goal": "Adjust stay dates or the maximum nightly rate.",
+          "next": [
+            {
+              "action": "Apply changes",
+              "to": "map-search/ready"
+            },
+            {
+              "action": "Cancel",
+              "to": "map-search/ready"
+            }
+          ],
+          "steps": [
+            {
+              "click": "[data-id=\"apply-trip\"]"
+            },
+            {
+              "expect": "[data-id=\"open-stay\"]"
+            }
+          ]
+        }
+      ],
+      "requiredStates": [
+        "ready",
+        "filters"
+      ],
+      "components": [
+        "trip-filters",
+        "price-map",
+        "favorite",
+        "stay-photo",
+        "stay-score"
+      ]
+    },
+    {
+      "id": "map-details",
+      "name": "Stay details",
+      "direction": "map",
+      "flow": "Book a stay",
+      "states": [
+        {
+          "id": "ready",
+          "name": "Room and rate",
+          "goal": "Check amenities, dates, nightly rate and total.",
+          "next": [
+            {
+              "action": "Back to stays",
+              "to": "map-search/ready"
+            },
+            {
+              "action": "Review stay",
+              "to": "map-checkout/ready"
+            }
+          ],
+          "steps": [
+            {
+              "click": "[data-id=\"review-stay\"]"
+            },
+            {
+              "expect": "[data-id=\"confirm\"]"
+            }
+          ]
+        }
+      ],
+      "requiredStates": [
+        "ready"
+      ],
+      "components": [
+        "favorite",
+        "stay-photo",
+        "back",
+        "primary-action"
+      ]
+    },
+    {
+      "id": "map-checkout",
+      "name": "Review stay",
+      "direction": "map",
+      "flow": "Book a stay",
+      "states": [
+        {
+          "id": "ready",
+          "name": "Review",
+          "goal": "Review the trip and set the arrival preference.",
+          "next": [
+            {
+              "action": "Back",
+              "to": "map-details/ready"
+            },
+            {
+              "action": "First attempt",
+              "to": "map-checkout/sold-out",
+              "when": "Initial stay is no longer available",
+              "outcome": "Keep the trip dates and budget while showing available alternatives."
+            },
+            {
+              "action": "Confirm alternative",
+              "to": "map-confirmation/ready",
+              "when": "An available replacement has been chosen",
+              "outcome": "Show a sample confirmation with dates and arrival preference."
+            }
+          ],
+          "steps": [
+            {
+              "click": "[data-id=\"confirm\"]"
+            },
+            {
+              "expect": "[data-id=\"alternative-0\"]"
+            }
+          ]
+        },
+        {
+          "id": "sold-out",
+          "name": "Sold out",
+          "goal": "Find a suitable alternative while keeping dates and requests.",
+          "next": [
+            {
+              "action": "Choose alternative",
+              "to": "map-details/ready"
+            },
+            {
+              "action": "Edit trip",
+              "to": "map-search/filters"
+            },
+            {
+              "action": "Back to stays",
+              "to": "map-search/ready"
+            }
+          ],
+          "steps": [
+            {
+              "click": "[data-id=\"alternative-0\"]"
+            },
+            {
+              "click": "[data-id=\"review-stay\"]"
+            },
+            {
+              "click": "[data-id=\"confirm\"]"
+            },
+            {
+              "expect": "[data-id=\"sample-confirmation\"]"
+            }
+          ]
+        }
+      ],
+      "requiredStates": [
+        "ready",
+        "sold-out"
+      ],
+      "components": [
+        "back",
+        "stay-photo",
+        "trip-summary",
+        "primary-action",
+        "alternatives"
+      ]
+    },
+    {
+      "id": "map-confirmation",
+      "name": "Confirmation",
+      "direction": "map",
+      "flow": "Book a stay",
+      "states": [
+        {
+          "id": "ready",
+          "name": "Sample receipt",
+          "goal": "See a simulated confirmation and start a fresh trip.",
+          "next": [
+            {
+              "action": "Start over",
+              "to": "map-search/ready"
+            }
+          ],
+          "steps": [
+            {
+              "click": "[data-id=\"restart\"]"
+            },
+            {
+              "expect": "[data-id=\"open-stay\"]"
+            }
+          ]
+        }
+      ],
+      "requiredStates": [
+        "ready"
+      ],
+      "components": [
+        "trip-summary",
+        "primary-action"
+      ]
+    },
+    {
+      "id": "shortlist-search",
+      "name": "Shortlist",
+      "direction": "shortlist",
+      "flow": "Book a stay",
+      "states": [
+        {
+          "id": "ready",
+          "name": "Choose a stay",
+          "goal": "Compare all three options on a single screen. Best for travelers balancing price, amenities and location.",
+          "next": [
+            {
+              "action": "Edit trip",
+              "to": "shortlist-search/filters"
+            },
+            {
+              "action": "View stay",
+              "to": "shortlist-details/ready"
+            },
+            {
+              "action": "Compare stays",
+              "to": "shortlist-search/compare"
+            }
+          ],
+          "steps": [
+            {
+              "click": "[data-id=\"open-stay\"]"
+            },
+            {
+              "click": "[data-id=\"review-stay\"]"
+            },
+            {
+              "click": "[data-id=\"late\"]"
+            },
+            {
+              "click": "[data-id=\"confirm\"]"
+            },
+            {
+              "click": "[data-id=\"alternative-0\"]"
+            },
+            {
+              "click": "[data-id=\"review-stay\"]"
+            },
+            {
+              "expect": "[data-id=\"late\"]:checked"
+            },
+            {
+              "click": "[data-id=\"confirm\"]"
+            },
+            {
+              "expect": "[data-id=\"sample-confirmation\"]"
+            }
+          ]
+        },
+        {
+          "id": "filters",
+          "name": "Dates and budget",
+          "goal": "Adjust stay dates or the maximum nightly rate.",
+          "next": [
+            {
+              "action": "Apply changes",
+              "to": "shortlist-search/ready"
+            },
+            {
+              "action": "Cancel",
+              "to": "shortlist-search/ready"
+            }
+          ],
+          "steps": [
+            {
+              "click": "[data-id=\"apply-trip\"]"
+            },
+            {
+              "expect": "[data-id=\"open-stay\"]"
+            }
+          ]
+        },
+        {
+          "id": "compare",
+          "name": "Compare",
+          "goal": "Compare amenities and totals side by side.",
+          "next": [
+            {
+              "action": "Back to stays",
+              "to": "shortlist-search/ready"
+            },
+            {
+              "action": "View stay",
+              "to": "shortlist-details/ready"
+            },
+            {
+              "action": "Edit trip",
+              "to": "shortlist-search/filters"
+            }
+          ],
+          "steps": [
+            {
+              "click": "[data-id=\"compare-1\"]"
+            },
+            {
+              "expect": "[data-id=\"review-stay\"]"
+            }
+          ]
+        }
+      ],
+      "requiredStates": [
+        "ready",
+        "filters",
+        "compare"
+      ],
+      "components": [
+        "trip-filters",
+        "comparison-list",
+        "favorite",
+        "stay-photo",
+        "stay-score"
+      ]
+    },
+    {
+      "id": "shortlist-details",
+      "name": "Stay details",
+      "direction": "shortlist",
+      "flow": "Book a stay",
+      "states": [
+        {
+          "id": "ready",
+          "name": "Room and rate",
+          "goal": "Check amenities, dates, nightly rate and total.",
+          "next": [
+            {
+              "action": "Back to stays",
+              "to": "shortlist-search/ready"
+            },
+            {
+              "action": "Review stay",
+              "to": "shortlist-checkout/ready"
+            }
+          ],
+          "steps": [
+            {
+              "click": "[data-id=\"review-stay\"]"
+            },
+            {
+              "expect": "[data-id=\"confirm\"]"
+            }
+          ]
+        }
+      ],
+      "requiredStates": [
+        "ready"
+      ],
+      "components": [
+        "favorite",
+        "stay-photo",
+        "back",
+        "primary-action"
+      ]
+    },
+    {
+      "id": "shortlist-checkout",
+      "name": "Review stay",
+      "direction": "shortlist",
+      "flow": "Book a stay",
+      "states": [
+        {
+          "id": "ready",
+          "name": "Review",
+          "goal": "Review the trip and set the arrival preference.",
+          "next": [
+            {
+              "action": "Back",
+              "to": "shortlist-details/ready"
+            },
+            {
+              "action": "First attempt",
+              "to": "shortlist-checkout/sold-out",
+              "when": "Initial stay is no longer available",
+              "outcome": "Keep the trip dates and budget while showing available alternatives."
+            },
+            {
+              "action": "Confirm alternative",
+              "to": "shortlist-confirmation/ready",
+              "when": "An available replacement has been chosen",
+              "outcome": "Show a sample confirmation with dates and arrival preference."
+            }
+          ],
+          "steps": [
+            {
+              "click": "[data-id=\"confirm\"]"
+            },
+            {
+              "expect": "[data-id=\"alternative-0\"]"
+            }
+          ]
+        },
+        {
+          "id": "sold-out",
+          "name": "Sold out",
+          "goal": "Find a suitable alternative while keeping dates and requests.",
+          "next": [
+            {
+              "action": "Choose alternative",
+              "to": "shortlist-details/ready"
+            },
+            {
+              "action": "Edit trip",
+              "to": "shortlist-search/filters"
+            },
+            {
+              "action": "Back to stays",
+              "to": "shortlist-search/ready"
+            }
+          ],
+          "steps": [
+            {
+              "click": "[data-id=\"alternative-0\"]"
+            },
+            {
+              "click": "[data-id=\"review-stay\"]"
+            },
+            {
+              "click": "[data-id=\"confirm\"]"
+            },
+            {
+              "expect": "[data-id=\"sample-confirmation\"]"
+            }
+          ]
+        }
+      ],
+      "requiredStates": [
+        "ready",
+        "sold-out"
+      ],
+      "components": [
+        "back",
+        "stay-photo",
+        "trip-summary",
+        "primary-action",
+        "alternatives"
+      ]
+    },
+    {
+      "id": "shortlist-confirmation",
+      "name": "Confirmation",
+      "direction": "shortlist",
+      "flow": "Book a stay",
+      "states": [
+        {
+          "id": "ready",
+          "name": "Sample receipt",
+          "goal": "See a simulated confirmation and start a fresh trip.",
+          "next": [
+            {
+              "action": "Start over",
+              "to": "shortlist-search/ready"
+            }
+          ],
+          "steps": [
+            {
+              "click": "[data-id=\"restart\"]"
+            },
+            {
+              "expect": "[data-id=\"open-stay\"]"
+            }
+          ]
+        }
+      ],
+      "requiredStates": [
+        "ready"
+      ],
+      "components": [
+        "trip-summary",
+        "primary-action"
+      ]
+    },
+    {
+      "id": "guided-search",
+      "name": "Guided match",
+      "direction": "guided",
+      "flow": "Book a stay",
+      "states": [
+        {
+          "id": "ready",
+          "name": "Choose a stay",
+          "goal": "Choose one priority and review one match. Less reading, with less room to compare alternatives.",
+          "next": [
+            {
+              "action": "Edit trip",
+              "to": "guided-search/filters"
+            },
+            {
+              "action": "View stay",
+              "to": "guided-details/ready"
+            }
+          ],
+          "steps": [
+            {
+              "click": "[data-id=\"open-stay\"]"
+            },
+            {
+              "click": "[data-id=\"review-stay\"]"
+            },
+            {
+              "click": "[data-id=\"late\"]"
+            },
+            {
+              "click": "[data-id=\"confirm\"]"
+            },
+            {
+              "click": "[data-id=\"alternative-0\"]"
+            },
+            {
+              "click": "[data-id=\"review-stay\"]"
+            },
+            {
+              "expect": "[data-id=\"late\"]:checked"
+            },
+            {
+              "click": "[data-id=\"confirm\"]"
+            },
+            {
+              "expect": "[data-id=\"sample-confirmation\"]"
+            }
+          ]
+        },
+        {
+          "id": "filters",
+          "name": "Dates and budget",
+          "goal": "Adjust stay dates or the maximum nightly rate.",
+          "next": [
+            {
+              "action": "Apply changes",
+              "to": "guided-search/ready"
+            },
+            {
+              "action": "Cancel",
+              "to": "guided-search/ready"
+            }
+          ],
+          "steps": [
+            {
+              "click": "[data-id=\"apply-trip\"]"
+            },
+            {
+              "expect": "[data-id=\"open-stay\"]"
+            }
+          ]
+        }
+      ],
+      "requiredStates": [
+        "ready",
+        "filters"
+      ],
+      "components": [
+        "trip-filters",
+        "guided-match"
+      ]
+    },
+    {
+      "id": "guided-details",
+      "name": "Stay details",
+      "direction": "guided",
+      "flow": "Book a stay",
+      "states": [
+        {
+          "id": "ready",
+          "name": "Room and rate",
+          "goal": "Check amenities, dates, nightly rate and total.",
+          "next": [
+            {
+              "action": "Back to stays",
+              "to": "guided-search/ready"
+            },
+            {
+              "action": "Review stay",
+              "to": "guided-checkout/ready"
+            }
+          ],
+          "steps": [
+            {
+              "click": "[data-id=\"review-stay\"]"
+            },
+            {
+              "expect": "[data-id=\"confirm\"]"
+            }
+          ]
+        }
+      ],
+      "requiredStates": [
+        "ready"
+      ],
+      "components": [
+        "favorite",
+        "stay-photo",
+        "back",
+        "primary-action"
+      ]
+    },
+    {
+      "id": "guided-checkout",
+      "name": "Review stay",
+      "direction": "guided",
+      "flow": "Book a stay",
+      "states": [
+        {
+          "id": "ready",
+          "name": "Review",
+          "goal": "Review the trip and set the arrival preference.",
+          "next": [
+            {
+              "action": "Back",
+              "to": "guided-details/ready"
+            },
+            {
+              "action": "First attempt",
+              "to": "guided-checkout/sold-out",
+              "when": "Initial stay is no longer available",
+              "outcome": "Keep the trip dates and budget while showing available alternatives."
+            },
+            {
+              "action": "Confirm alternative",
+              "to": "guided-confirmation/ready",
+              "when": "An available replacement has been chosen",
+              "outcome": "Show a sample confirmation with dates and arrival preference."
+            }
+          ],
+          "steps": [
+            {
+              "click": "[data-id=\"confirm\"]"
+            },
+            {
+              "expect": "[data-id=\"alternative-0\"]"
+            }
+          ]
+        },
+        {
+          "id": "sold-out",
+          "name": "Sold out",
+          "goal": "Find a suitable alternative while keeping dates and requests.",
+          "next": [
+            {
+              "action": "Choose alternative",
+              "to": "guided-details/ready"
+            },
+            {
+              "action": "Edit trip",
+              "to": "guided-search/filters"
+            },
+            {
+              "action": "Back to stays",
+              "to": "guided-search/ready"
+            }
+          ],
+          "steps": [
+            {
+              "click": "[data-id=\"alternative-0\"]"
+            },
+            {
+              "click": "[data-id=\"review-stay\"]"
+            },
+            {
+              "click": "[data-id=\"confirm\"]"
+            },
+            {
+              "expect": "[data-id=\"sample-confirmation\"]"
+            }
+          ]
+        }
+      ],
+      "requiredStates": [
+        "ready",
+        "sold-out"
+      ],
+      "components": [
+        "back",
+        "stay-photo",
+        "trip-summary",
+        "primary-action",
+        "alternatives"
+      ]
+    },
+    {
+      "id": "guided-confirmation",
+      "name": "Confirmation",
+      "direction": "guided",
+      "flow": "Book a stay",
+      "states": [
+        {
+          "id": "ready",
+          "name": "Sample receipt",
+          "goal": "See a simulated confirmation and start a fresh trip.",
+          "next": [
+            {
+              "action": "Start over",
+              "to": "guided-search/ready"
+            }
+          ],
+          "steps": [
+            {
+              "click": "[data-id=\"restart\"]"
+            },
+            {
+              "expect": "[data-id=\"open-stay\"]"
+            }
+          ]
+        }
+      ],
+      "requiredStates": [
+        "ready"
+      ],
+      "components": [
+        "trip-summary",
+        "primary-action"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Forma"
+  short_description: "Design, review and verify app journeys in Forma"
+  default_prompt: "Use $forma to explore three directions for my new app."

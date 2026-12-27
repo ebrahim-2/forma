@@ -1,0 +1,17 @@
+{
+  "key": "map-checkout/sold-out",
+  "build": "web-test-5114b1749b5316d462459cf2f044facb2089bd20fd477a5360a70ba36e2e9751",
+  "environment": "Chromium 159.0.8154.113 · 390×780 · en-US · UTC",
+  "screenshot": "sha256:5242a75a0e05daf98419a3f1fdaed7448c9687fbb8711b09a88b643a27e249b5",
+  "bytes": 29285,
+  "web": [
+    "linked",
+    "passed",
+    "stale"
+  ],
+  "ios": "unknown",
+  "android": "unknown",
+  "visual": "untested",
+  "release": "untested",
+  "disposable": true
+}

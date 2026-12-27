@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+set -euo pipefail
+# Resolve the real skill directory even when Codex discovers it through a link.
+studio="$(cd "$(cd "$(dirname "$0")" && pwd -P)/../../.." && pwd -P)"
+exec node --import "$studio/node_modules/tsx/dist/loader.mjs" "$studio/src/cli.ts" "$@"

@@ -1,0 +1,56 @@
+[
+  {
+    "id": "berth",
+    "title": "Reserve a ferry place",
+    "brief": "Design a phone experience for a cyclist reserving a place on a passenger ferry. Show sailing time, remaining bike spaces and the price including a bike. Money is simulated.",
+    "task": "Reserve a trip for one person and one bicycle. Keep the same date, destination and price ceiling when the bike rack fills.",
+    "setback": "The first chosen sailing loses its last bike space during review. The passenger ticket remains available. Offer a replacement within the budget.",
+    "variants": ["Wednesday to Harbor Island, at most $24", "Thursday to Reed Island, at most $26", "Friday to Alder Island, at most $28"],
+    "change": "Add the exact number of bike spaces to every sailing summary, including alternatives and the final review."
+  },
+  {
+    "id": "parcel",
+    "title": "Return one item from an Arabic order",
+    "brief": "Create an Arabic mobile shopping return in right-to-left layout. Show three items from one order, sizes and refund totals in Jordanian dinars. Use fictional addresses and no real shipping.",
+    "task": "أرجع قطعة واحدة بسبب المقاس واختر نقطة تسليم بديلة من دون فقدان سبب الإرجاع أو تغيير القطع الأخرى.",
+    "setback": "The selected drop-off point closes for the day. Show another nearby point and keep the item and reason selected.",
+    "variants": ["القميص الأزرق، المقاس الصغير، ١٨ دينارًا", "الحذاء الأسود، المقاس ٤٠، ٢٢ دينارًا", "المعطف الأخضر، المقاس الكبير، ٢٥ دينارًا"],
+    "change": "Include the selected size and quantity wherever the returned item appears. Check numeral direction and truncation."
+  },
+  {
+    "id": "cargo",
+    "title": "Resolve a parcel routing conflict",
+    "brief": "Build a keyboard-friendly desktop dispatch table with 40 shipment rows, multiple routes and time windows. A dispatcher must preserve sorting, filters and row selection.",
+    "task": "Select two delayed shipments for the same route and move them to an available van without affecting other shipments.",
+    "setback": "One shipment changes while the review is open. Refresh its details, retain both selections and confirm only after checking the new values.",
+    "variants": ["River route, rows R04 and R11", "Hills route, rows H08 and H15", "Port route, rows P03 and P10"],
+    "change": "Update every shipment status label to pair its color with a text description and last update time."
+  },
+  {
+    "id": "orchard",
+    "title": "Log a field inspection offline",
+    "brief": "Build a mobile inspection journal for orchard workers. Include a site code, water meter value, repair note and a clear count of entries still on the phone.",
+    "task": "Record a reading and a note without a network connection. Reconnect and ensure the entry appears once.",
+    "setback": "The server receives a save and the reply times out. Let the worker check its status and safely recover without duplicating the record. Simulate the server.",
+    "variants": ["North, 142 L, loose valve", "West, 153 L, blocked filter", "East, 164 L, dripping join"],
+    "change": "Show last attempted sync time in every pending or interrupted status panel, including the list and detail view."
+  },
+  {
+    "id": "folio",
+    "title": "Curate a printmaking portfolio",
+    "brief": "Design a responsive artist portfolio with an expressive identity, original abstract works and an accessible shortlist. Curators prepare a pair of prints for a small exhibition.",
+    "task": "Shortlist two available works in the named series, inspect the print dimensions and open a shareable preview of the pair.",
+    "setback": "The first edition becomes unavailable before sharing. Substitute a companion work without losing the other choice. Sharing is simulated.",
+    "variants": ["Tides series, blue prints", "Quarry series, ochre prints", "Canopy series, green prints"],
+    "change": "Update the shared artwork caption with edition and dimensions on the gallery, detail and share views."
+  },
+  {
+    "id": "choir",
+    "title": "Join a community choir",
+    "brief": "Create a multistep web onboarding flow for a new choir member. Collect a name, voice part and rehearsal slot. Let members review or correct all selections without resubmitting.",
+    "task": "Use a fictional first name, choose a voice part and request an evening rehearsal. Review the details and finish registration.",
+    "setback": "The preferred time fills just before confirmation. Pick another evening without reentering the name or voice part.",
+    "variants": ["Ari, alto, Tuesday", "Sam, tenor, Wednesday", "Lee, soprano, Thursday"],
+    "change": "Add weekday, local start time and duration to every rehearsal summary and correction step."
+  }
+]

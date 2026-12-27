@@ -1,0 +1,259 @@
+{
+  "id": "roster",
+  "name": "Roster",
+  "brief": "Build a café schedule by keyboard. A shift lead should be able to change shifts, protect leave and review a week's changes before publication.",
+  "platforms": [
+    "web"
+  ],
+  "directions": [
+    {
+      "id": "week",
+      "name": "Weekly grid",
+      "rationale": "One row per teammate and one column per day. Compare coverage at a glance and edit shifts without leaving the keyboard.",
+      "accent": "#284cbc",
+      "start": "week-grid/ready",
+      "tokens": {
+        "accent": "#284cbc",
+        "ink": "#152433",
+        "canvas": "#f8fafc",
+        "radius": "7px",
+        "row": "46px"
+      },
+      "width": 1140,
+      "height": 740,
+      "recommended": true
+    }
+  ],
+  "decisions": [
+    "A shift lasts eight hours at open and close, six at mid. Only one shift is allowed per person per day.",
+    "Approved leave cannot be edited. A role filter changes the visible totals, while review always includes the whole team.",
+    "Schedules exist only in this preview. Publication sends no messages."
+  ],
+  "scenarios": [
+    "Select a cell, move with the arrow keys and press 2 for a mid shift. Check the total, then undo.",
+    "Try to edit Noor’s Thursday leave. Review the whole team's changes and publish a sample."
+  ],
+  "system": {
+    "Schedule": "Amber at open, green at mid and violet at close. A label, icon and time identify each shift independently of color.",
+    "Typography": "IBM Plex Sans with tabular hours. Vazirmatn for Arabic.",
+    "Keyboard": "Arrow keys navigate. Enter edits. 1–3 set shifts. 0 clears. Ctrl or Command + Z undoes. Escape closes a dialog.",
+    "Layout": "Sticky employee names keep the grid readable when a narrow window requires horizontal scrolling."
+  },
+  "screens": [
+    {
+      "id": "week-grid",
+      "name": "Team schedule",
+      "direction": "week",
+      "flow": "Plan the week",
+      "requiredStates": [
+        "ready",
+        "changed",
+        "keys"
+      ],
+      "states": [
+        {
+          "id": "ready",
+          "name": "Weekly schedule",
+          "goal": "Find a shift, change it and check coverage.",
+          "next": [
+            {
+              "action": "Edit a shift",
+              "to": "week-edit/ready"
+            },
+            {
+              "action": "Assign by keyboard",
+              "to": "week-grid/changed"
+            },
+            {
+              "action": "Shortcuts",
+              "to": "week-grid/keys"
+            },
+            {
+              "action": "Review week",
+              "to": "week-review/ready"
+            }
+          ],
+          "steps": [
+            {
+              "click": "[data-id=shift-0-1]"
+            },
+            {
+              "click": "[data-id=option-2]"
+            },
+            {
+              "click": "[data-id=save]"
+            },
+            {
+              "expect": "[data-id=shift-0-1][data-shift='2']"
+            },
+            {
+              "click": "[data-id=review]"
+            },
+            {
+              "click": "[data-id=publish]"
+            },
+            {
+              "expect": "[data-id=receipt]"
+            }
+          ]
+        },
+        {
+          "id": "changed",
+          "name": "Modified schedule",
+          "goal": "Review the changed cell or undo the edit.",
+          "next": [
+            {
+              "action": "Undo",
+              "to": "week-grid/ready"
+            },
+            {
+              "action": "Edit another shift",
+              "to": "week-edit/ready"
+            },
+            {
+              "action": "Review week",
+              "to": "week-review/ready"
+            },
+            {
+              "action": "Shortcuts",
+              "to": "week-grid/keys"
+            }
+          ],
+          "steps": [
+            {
+              "click": "[data-id=undo]"
+            },
+            {
+              "expect": "[data-id=shift-0-1][data-shift='1']"
+            }
+          ]
+        },
+        {
+          "id": "keys",
+          "name": "Keyboard shortcuts",
+          "goal": "Learn how to make edits with the keyboard.",
+          "next": [
+            {
+              "action": "Close",
+              "to": "week-grid/ready"
+            }
+          ],
+          "steps": [
+            {
+              "press": "Escape"
+            },
+            {
+              "expect": "[data-id=schedule]"
+            }
+          ]
+        }
+      ],
+      "components": [
+        "week-grid",
+        "shift-badge",
+        "hours-total",
+        "role-filter"
+      ]
+    },
+    {
+      "id": "week-edit",
+      "name": "Shift editor",
+      "direction": "week",
+      "flow": "Plan the week",
+      "states": [
+        {
+          "id": "ready",
+          "name": "Change shift",
+          "goal": "Choose an opening, midday or closing shift, or mark the day off.",
+          "next": [
+            {
+              "action": "Save shift",
+              "to": "week-grid/changed"
+            },
+            {
+              "action": "Cancel",
+              "to": "week-grid/ready"
+            }
+          ],
+          "steps": [
+            {
+              "click": "[data-id=option-3]"
+            },
+            {
+              "click": "[data-id=save]"
+            },
+            {
+              "expect": "[data-id=shift-0-1][data-shift='3']"
+            }
+          ]
+        }
+      ],
+      "components": [
+        "week-grid",
+        "shift-badge",
+        "hours-total",
+        "shift-editor"
+      ]
+    },
+    {
+      "id": "week-review",
+      "name": "Weekly review",
+      "direction": "week",
+      "flow": "Plan the week",
+      "requiredStates": [
+        "ready",
+        "published"
+      ],
+      "states": [
+        {
+          "id": "ready",
+          "name": "Review changes",
+          "goal": "Check team hours and changes, then publish in the preview.",
+          "next": [
+            {
+              "action": "Publish sample",
+              "to": "week-review/published"
+            },
+            {
+              "action": "Back to schedule",
+              "to": "week-grid/changed"
+            }
+          ],
+          "steps": [
+            {
+              "click": "[data-id=publish]"
+            },
+            {
+              "expect": "[data-id=receipt]"
+            }
+          ]
+        },
+        {
+          "id": "published",
+          "name": "Published",
+          "goal": "See the sample publication result without sending real notifications.",
+          "next": [
+            {
+              "action": "Back to schedule",
+              "to": "week-grid/ready"
+            }
+          ],
+          "steps": [
+            {
+              "click": "[data-id=return]"
+            },
+            {
+              "expect": "[data-id=schedule]"
+            }
+          ]
+        }
+      ],
+      "components": [
+        "week-grid",
+        "shift-badge",
+        "hours-total",
+        "schedule-review"
+      ]
+    }
+  ]
+}

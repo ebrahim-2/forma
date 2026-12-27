@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wayfare · Test checkout</title>
+<style>
+  body { margin: 0; background: #f2f5ef; color: #122e2d; font: 16px/1.5 system-ui, sans-serif }
+  main { max-width: 28rem; margin: 8vh auto; padding: 2rem }
+  header { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1px solid #b4c9be; padding-bottom: 1rem }
+  strong { font: bold 1.35rem Georgia, serif }
+  h1 { font: 2.1rem/1.14 Georgia, serif }
+  section, form { margin-top: 2rem }
+  input, button { font: inherit; accent-color: #146456 }
+  input[type=date] { display: block; padding: .5rem; margin: .4rem 0 1rem }
+  button { display: block; margin-top: 1.6rem; background: #146456; color: white; padding: .8rem 1rem; width: 100%; border: 0; border-radius: .6rem; cursor: pointer }
+  button:hover { background: #124c43 }
+</style>
+<main>
+  <header><strong>Wayfare</strong> Test checkout</header>
+  <form>
+    <h1>Thalassa House</h1>
+    <p>Oia · 2 guests · €174 per night</p>
+    <label>Check-in <input required type="date" name="arrival" value="2027-06-12"></label>
+    <label>Check-out <input required type="date" name="departure" value="2027-06-15"></label>
+    <label><input type="checkbox" name="late"> Request late arrival</label>
+    <button>Check availability</button>
+  </form>
+  <section hidden aria-live="polite">
+    <h1 tabindex="-1">Thalassa House just sold out</h1>
+    <p id="dates"></p>
+    <p id="request"></p>
+    <p>Kastro Suites · Castle quarter · €135 per night</p>
+    <button>Choose Kastro Suites</button>
+  </section>
+</main>
+<script>
+  const form = document.querySelector('form')
+  const panel = document.querySelector('section')
+  const title = panel.querySelector('h1')
+  const choose = panel.querySelector('button')
+  form.onsubmit = event => {
+    event.preventDefault()
+    const trip = new FormData(form)
+    document.querySelector('#dates').textContent = trip.get('arrival') + ' to ' + trip.get('departure')
+    document.querySelector('#request').textContent = trip.has('late') ? 'Late arrival requested' : 'Standard arrival'
+    form.hidden = true
+    panel.hidden = false
+    title.focus()
+  }
+  choose.onclick = () => {
+    title.textContent = 'Review Kastro Suites'
+    choose.hidden = true
+    title.focus()
+  }
+</script>
+</html>

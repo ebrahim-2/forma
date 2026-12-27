@@ -1,0 +1,2 @@
+# Preserve the original line endings and whitespace in third-party font licenses.
+*-OFL.txt -text -whitespace

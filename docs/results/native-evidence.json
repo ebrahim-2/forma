@@ -1,0 +1,19 @@
+{
+  "key": "week-grid/changed",
+  "build": "appkit-test-f1056a9b78ce5b30bf834fb557ae8ede68fd40e3f4930001020d6f2dd80d9df2",
+  "environment": "AppKit · macOS 27.2.1",
+  "result": "Verified Open 40h -> Mid 38h -> Open 40h",
+  "screenshot": "sha256:51662d97b554e2633a284d458dcab5cae6a6379241ed123ade089716d6ef32cb",
+  "width": 920,
+  "height": 472,
+  "bytes": 37107,
+  "macos": "passed",
+  "unknown": [
+    "web",
+    "ios",
+    "android"
+  ],
+  "visual": "untested",
+  "release": "untested",
+  "disposable": true
+}
