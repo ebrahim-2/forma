@@ -1,6 +1,6 @@
 {
   "name": "forma-studio",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -17,12 +17,18 @@
     "ui-scale": "tsx scripts/ui-scale.ts",
     "matrix": "tsx scripts/matrix.ts",
     "web-evidence": "tsx scripts/web-evidence.ts",
-    "native-evidence": "tsx scripts/native-evidence.ts"
+    "native-evidence": "tsx scripts/native-evidence.ts",
+    "desktop:ui": "tsx scripts/desktop-ui.ts",
+    "desktop:seed": "tsx scripts/desktop-seed.ts",
+    "desktop:build": "npm run desktop:seed && tauri build --bundles app",
+    "desktop:check": "tsx scripts/desktop-check.ts",
+    "desktop:import": "tsx scripts/upgrade-library.ts"
   },
   "dependencies": {
     "@fontsource-variable/dm-sans": "^6.0.0",
     "@fontsource-variable/manrope": "^6.0.0",
     "@modelcontextprotocol/sdk": "^1.32.3",
+    "@tauri-apps/api": "^2.13.0",
     "axe-core": "^4.14.1",
     "esbuild": "^0.28.2",
     "lucide-react": "^1.96.0",
@@ -35,10 +41,12 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@tauri-apps/cli": "^2.13.1",
     "@types/node": "^26.6.12",
     "@types/pngjs": "^6.0.5",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "typescript": "^7.1.2"
-  }
+  },
+  "license": "Apache-2.0"
 }

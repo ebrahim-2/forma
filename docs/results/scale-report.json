@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-27T09:41:17.554Z",
+  "at": "2026-12-27T11:35:50.135Z",
   "environment": {
     "platform": "darwin",
     "os": "27.2.0",
@@ -7,13 +7,13 @@
     "cpu": "Apple M4",
     "cores": 10,
     "memoryGiB": 24,
-    "renderer": "chromium/159.0.8154.113/darwin/arm64/27.2.0/4.14.1/5e0043216bac",
+    "renderer": "chromium/159.0.8154.113/darwin/arm64/27.2.0/4.14.1/6ecd47999081",
     "viewport": "390×640"
   },
   "timingsMs": {
-    "baseline": 40357,
-    "selective": 13637,
-    "full": 42494
+    "baseline": 38098,
+    "selective": 10759,
+    "full": 31790
   },
   "screens": 100,
   "states": 300,

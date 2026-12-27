@@ -1,0 +1,820 @@
+{
+  "id": "service",
+  "name": "Sera",
+  "brief": "Seat a walk-in party of four for 45 minutes at Sera. Keep 15 minutes to reset the table. When an online booking takes the first choice, find another table without losing the party’s details.",
+  "platforms": [
+    "web",
+    "ios",
+    "android"
+  ],
+  "directions": [
+    {
+      "id": "room",
+      "name": "Floor plan",
+      "rationale": "See the room in a single glance and drag the arrival slider. Picking by location helps hosts keep families together.",
+      "accent": "#07574d",
+      "start": "room-find/ready",
+      "width": 390,
+      "height": 780,
+      "recommended": false,
+      "tokens": {
+        "accent": "#07574d",
+        "canvas": "#fbfbf5",
+        "ink": "#163b34",
+        "radius": "14px",
+        "selected": "#07574d"
+      }
+    },
+    {
+      "id": "book",
+      "name": "Time ledger",
+      "rationale": "Watch open windows move against existing reservations. The hatched segment makes reset time explicit when a host needs to explain why a seemingly free table will not fit.",
+      "accent": "#2548ce",
+      "start": "book-find/ready",
+      "width": 390,
+      "height": 780,
+      "recommended": true,
+      "tokens": {
+        "accent": "#2548ce",
+        "canvas": "#f6f8fc",
+        "ink": "#101c38",
+        "radius": "9px",
+        "selected": "#2548ce"
+      }
+    },
+    {
+      "id": "match",
+      "name": "By request",
+      "rationale": "Start with a guest’s preferred atmosphere. One illustrated recommendation reduces comparisons, with a way to cycle through other available options.",
+      "accent": "#ffcbaf",
+      "start": "match-find/ready",
+      "width": 390,
+      "height": 780,
+      "recommended": false,
+      "tokens": {
+        "accent": "#ffcbaf",
+        "canvas": "#321e38",
+        "ink": "#fff6f0",
+        "radius": "28px",
+        "selected": "#632e46"
+      }
+    }
+  ],
+  "screens": [
+    {
+      "id": "room-find",
+      "name": "Floor plan",
+      "direction": "room",
+      "flow": "Seat a party of four",
+      "components": [
+        "spatial-plan",
+        "arrival",
+        "duration",
+        "table-review"
+      ],
+      "requiredStates": [
+        "ready"
+      ],
+      "states": [
+        {
+          "id": "ready",
+          "name": "Table selection",
+          "goal": "Find a table for four, including time to reset it.",
+          "next": [
+            {
+              "to": "room-review/ready",
+              "action": "Review table",
+              "when": "The entire visit and reset fit",
+              "outcome": "Verify time and guest details."
+            }
+          ],
+          "steps": [
+            {
+              "click": "[data-id=\"table-3\"]"
+            },
+            {
+              "click": "[data-id=\"review\"]"
+            },
+            {
+              "fill": "[data-id=\"guest\"]",
+              "value": "Jude"
+            },
+            {
+              "click": "[data-id=\"confirm\"]"
+            },
+            {
+              "expect": "[data-id=\"conflict\"]"
+            },
+            {
+              "click": "[data-id=\"alternative-0\"]"
+            },
+            {
+              "expect": "[data-id=\"guest\"]",
+              "value": "Jude"
+            },
+            {
+              "click": "[data-id=\"confirm\"]"
+            },
+            {
+              "expect": "[data-id=\"done\"]"
+            },
+            {
+              "expect": "[data-id=\"name\"]",
+              "value": "Jude"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "room-review",
+      "name": "Party details",
+      "direction": "room",
+      "flow": "Seat a party of four",
+      "components": [
+        "guest-field",
+        "visit-summary",
+        "confirm-table"
+      ],
+      "requiredStates": [
+        "ready"
+      ],
+      "states": [
+        {
+          "id": "ready",
+          "name": "Review",
+          "goal": "Keep the visit length and check the departure before confirming.",
+          "next": [
+            {
+              "to": "room-find/ready",
+              "action": "Change table"
+            },
+            {
+              "to": "room-conflict/ready",
+              "action": "Reserve first choice",
+              "when": "Another host has just claimed it",
+              "outcome": "Keep the party details and offer alternatives."
+            },
+            {
+              "to": "room-done/ready",
+              "action": "Reserve alternative",
+              "when": "Replacement remains available",
+              "outcome": "Confirm one sample booking."
+            }
+          ],
+          "steps": [
+            {
+              "fill": "[data-id=\"guest\"]",
+              "value": "Jude"
+            },
+            {
+              "click": "[data-id=\"confirm\"]"
+            },
+            {
+              "expect": "[data-id=\"conflict\"]"
+            },
+            {
+              "click": "[data-id=\"alternative-0\"]"
+            },
+            {
+              "expect": "[data-id=\"guest\"]",
+              "value": "Jude"
+            },
+            {
+              "click": "[data-id=\"confirm\"]"
+            },
+            {
+              "expect": "[data-id=\"done\"]"
+            },
+            {
+              "expect": "[data-id=\"name\"]",
+              "value": "Jude"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "room-conflict",
+      "name": "New booking",
+      "direction": "room",
+      "flow": "Seat a party of four",
+      "components": [
+        "visit-summary",
+        "available-tables"
+      ],
+      "requiredStates": [
+        "ready"
+      ],
+      "states": [
+        {
+          "id": "ready",
+          "name": "Reservation conflict",
+          "goal": "Resolve a collision without retyping the guest name or changing the visit length.",
+          "next": [
+            {
+              "to": "room-review/ready",
+              "action": "Choose a replacement"
+            },
+            {
+              "to": "room-find/ready",
+              "action": "Return to availability"
+            }
+          ],
+          "steps": [
+            {
+              "click": "[data-id=\"alternative-0\"]"
+            },
+            {
+              "expect": "[data-id=\"guest\"]",
+              "value": "Mira"
+            },
+            {
+              "click": "[data-id=\"confirm\"]"
+            },
+            {
+              "expect": "[data-id=\"done\"]"
+            },
+            {
+              "expect": "[data-id=\"name\"]",
+              "value": "Mira"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "room-done",
+      "name": "Table reserved",
+      "direction": "room",
+      "flow": "Seat a party of four",
+      "components": [
+        "visit-summary",
+        "restart"
+      ],
+      "requiredStates": [
+        "ready"
+      ],
+      "states": [
+        {
+          "id": "ready",
+          "name": "Confirmed",
+          "goal": "Give the party a table and confirm time to reset before the next reservation.",
+          "next": [
+            {
+              "to": "room-find/ready",
+              "action": "Start over"
+            }
+          ],
+          "steps": [
+            {
+              "click": "[data-id=\"restart\"]"
+            },
+            {
+              "expect": "[data-id=\"review\"]"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "book-find",
+      "name": "Time ledger",
+      "direction": "book",
+      "flow": "Seat a party of four",
+      "components": [
+        "booking-ledger",
+        "arrival",
+        "duration",
+        "table-review"
+      ],
+      "requiredStates": [
+        "ready"
+      ],
+      "states": [
+        {
+          "id": "ready",
+          "name": "Table selection",
+          "goal": "Find a table for four, including time to reset it.",
+          "next": [
+            {
+              "to": "book-review/ready",
+              "action": "Review table",
+              "when": "The entire visit and reset fit",
+              "outcome": "Verify time and guest details."
+            }
+          ],
+          "steps": [
+            {
+              "click": "[data-id=\"table-3\"]"
+            },
+            {
+              "click": "[data-id=\"review\"]"
+            },
+            {
+              "fill": "[data-id=\"guest\"]",
+              "value": "Jude"
+            },
+            {
+              "click": "[data-id=\"confirm\"]"
+            },
+            {
+              "expect": "[data-id=\"conflict\"]"
+            },
+            {
+              "click": "[data-id=\"alternative-0\"]"
+            },
+            {
+              "expect": "[data-id=\"guest\"]",
+              "value": "Jude"
+            },
+            {
+              "click": "[data-id=\"confirm\"]"
+            },
+            {
+              "expect": "[data-id=\"done\"]"
+            },
+            {
+              "expect": "[data-id=\"name\"]",
+              "value": "Jude"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "book-review",
+      "name": "Party details",
+      "direction": "book",
+      "flow": "Seat a party of four",
+      "components": [
+        "guest-field",
+        "visit-summary",
+        "confirm-table"
+      ],
+      "requiredStates": [
+        "ready"
+      ],
+      "states": [
+        {
+          "id": "ready",
+          "name": "Review",
+          "goal": "Keep the visit length and check the departure before confirming.",
+          "next": [
+            {
+              "to": "book-find/ready",
+              "action": "Change table"
+            },
+            {
+              "to": "book-conflict/ready",
+              "action": "Reserve first choice",
+              "when": "Another host has just claimed it",
+              "outcome": "Keep the party details and offer alternatives."
+            },
+            {
+              "to": "book-done/ready",
+              "action": "Reserve alternative",
+              "when": "Replacement remains available",
+              "outcome": "Confirm one sample booking."
+            }
+          ],
+          "steps": [
+            {
+              "fill": "[data-id=\"guest\"]",
+              "value": "Jude"
+            },
+            {
+              "click": "[data-id=\"confirm\"]"
+            },
+            {
+              "expect": "[data-id=\"conflict\"]"
+            },
+            {
+              "click": "[data-id=\"alternative-0\"]"
+            },
+            {
+              "expect": "[data-id=\"guest\"]",
+              "value": "Jude"
+            },
+            {
+              "click": "[data-id=\"confirm\"]"
+            },
+            {
+              "expect": "[data-id=\"done\"]"
+            },
+            {
+              "expect": "[data-id=\"name\"]",
+              "value": "Jude"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "book-conflict",
+      "name": "New booking",
+      "direction": "book",
+      "flow": "Seat a party of four",
+      "components": [
+        "visit-summary",
+        "available-tables"
+      ],
+      "requiredStates": [
+        "ready"
+      ],
+      "states": [
+        {
+          "id": "ready",
+          "name": "Reservation conflict",
+          "goal": "Resolve a collision without retyping the guest name or changing the visit length.",
+          "next": [
+            {
+              "to": "book-review/ready",
+              "action": "Choose a replacement"
+            },
+            {
+              "to": "book-find/ready",
+              "action": "Return to availability"
+            }
+          ],
+          "steps": [
+            {
+              "click": "[data-id=\"alternative-0\"]"
+            },
+            {
+              "expect": "[data-id=\"guest\"]",
+              "value": "Mira"
+            },
+            {
+              "click": "[data-id=\"confirm\"]"
+            },
+            {
+              "expect": "[data-id=\"done\"]"
+            },
+            {
+              "expect": "[data-id=\"name\"]",
+              "value": "Mira"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "book-done",
+      "name": "Table reserved",
+      "direction": "book",
+      "flow": "Seat a party of four",
+      "components": [
+        "visit-summary",
+        "restart"
+      ],
+      "requiredStates": [
+        "ready"
+      ],
+      "states": [
+        {
+          "id": "ready",
+          "name": "Confirmed",
+          "goal": "Give the party a table and confirm time to reset before the next reservation.",
+          "next": [
+            {
+              "to": "book-find/ready",
+              "action": "Start over"
+            }
+          ],
+          "steps": [
+            {
+              "click": "[data-id=\"restart\"]"
+            },
+            {
+              "expect": "[data-id=\"review\"]"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "match-find",
+      "name": "By request",
+      "direction": "match",
+      "flow": "Seat a party of four",
+      "components": [
+        "atmosphere",
+        "arrival",
+        "duration",
+        "table-review"
+      ],
+      "requiredStates": [
+        "ready"
+      ],
+      "states": [
+        {
+          "id": "ready",
+          "name": "Table selection",
+          "goal": "Find a table for four, including time to reset it.",
+          "next": [
+            {
+              "to": "match-review/ready",
+              "action": "Review table",
+              "when": "The entire visit and reset fit",
+              "outcome": "Verify time and guest details."
+            }
+          ],
+          "steps": [
+            {
+              "click": "[data-id=\"area-garden\"]"
+            },
+            {
+              "click": "[data-id=\"review\"]"
+            },
+            {
+              "fill": "[data-id=\"guest\"]",
+              "value": "Jude"
+            },
+            {
+              "click": "[data-id=\"confirm\"]"
+            },
+            {
+              "expect": "[data-id=\"conflict\"]"
+            },
+            {
+              "click": "[data-id=\"alternative-0\"]"
+            },
+            {
+              "expect": "[data-id=\"guest\"]",
+              "value": "Jude"
+            },
+            {
+              "click": "[data-id=\"confirm\"]"
+            },
+            {
+              "expect": "[data-id=\"done\"]"
+            },
+            {
+              "expect": "[data-id=\"name\"]",
+              "value": "Jude"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "match-review",
+      "name": "Party details",
+      "direction": "match",
+      "flow": "Seat a party of four",
+      "components": [
+        "guest-field",
+        "visit-summary",
+        "confirm-table"
+      ],
+      "requiredStates": [
+        "ready"
+      ],
+      "states": [
+        {
+          "id": "ready",
+          "name": "Review",
+          "goal": "Keep the visit length and check the departure before confirming.",
+          "next": [
+            {
+              "to": "match-find/ready",
+              "action": "Change table"
+            },
+            {
+              "to": "match-conflict/ready",
+              "action": "Reserve first choice",
+              "when": "Another host has just claimed it",
+              "outcome": "Keep the party details and offer alternatives."
+            },
+            {
+              "to": "match-done/ready",
+              "action": "Reserve alternative",
+              "when": "Replacement remains available",
+              "outcome": "Confirm one sample booking."
+            }
+          ],
+          "steps": [
+            {
+              "fill": "[data-id=\"guest\"]",
+              "value": "Jude"
+            },
+            {
+              "click": "[data-id=\"confirm\"]"
+            },
+            {
+              "expect": "[data-id=\"conflict\"]"
+            },
+            {
+              "click": "[data-id=\"alternative-0\"]"
+            },
+            {
+              "expect": "[data-id=\"guest\"]",
+              "value": "Jude"
+            },
+            {
+              "click": "[data-id=\"confirm\"]"
+            },
+            {
+              "expect": "[data-id=\"done\"]"
+            },
+            {
+              "expect": "[data-id=\"name\"]",
+              "value": "Jude"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "match-conflict",
+      "name": "New booking",
+      "direction": "match",
+      "flow": "Seat a party of four",
+      "components": [
+        "visit-summary",
+        "available-tables"
+      ],
+      "requiredStates": [
+        "ready"
+      ],
+      "states": [
+        {
+          "id": "ready",
+          "name": "Reservation conflict",
+          "goal": "Resolve a collision without retyping the guest name or changing the visit length.",
+          "next": [
+            {
+              "to": "match-review/ready",
+              "action": "Choose a replacement"
+            },
+            {
+              "to": "match-find/ready",
+              "action": "Return to availability"
+            }
+          ],
+          "steps": [
+            {
+              "click": "[data-id=\"alternative-0\"]"
+            },
+            {
+              "expect": "[data-id=\"guest\"]",
+              "value": "Mira"
+            },
+            {
+              "click": "[data-id=\"confirm\"]"
+            },
+            {
+              "expect": "[data-id=\"done\"]"
+            },
+            {
+              "expect": "[data-id=\"name\"]",
+              "value": "Mira"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "match-done",
+      "name": "Table reserved",
+      "direction": "match",
+      "flow": "Seat a party of four",
+      "components": [
+        "visit-summary",
+        "restart"
+      ],
+      "requiredStates": [
+        "ready"
+      ],
+      "states": [
+        {
+          "id": "ready",
+          "name": "Confirmed",
+          "goal": "Give the party a table and confirm time to reset before the next reservation.",
+          "next": [
+            {
+              "to": "match-find/ready",
+              "action": "Start over"
+            }
+          ],
+          "steps": [
+            {
+              "click": "[data-id=\"restart\"]"
+            },
+            {
+              "expect": "[data-id=\"review\"]"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "system": {
+    "House mark": "Ten petals frame the Sera wordmark. Only the plan uses them as a visual reference for round tables.",
+    "Type": "Fraunces for the house name and guest-facing questions. Manrope for schedules, figures and actions. Vazirmatn for Arabic.",
+    "Reading order": "Mirror the host controls for Arabic. Keep the actual room geometry and time axis in place.",
+    "Selection": "A dashed ring, a checkmark or the selected preference names the active choice. Time changes move the availability window.",
+    "Motion": "Change the scene when a guest changes their preference. Use instantaneous transitions under reduced motion."
+  },
+  "decisions": [
+    "All tables seat four. Every displayed opening accounts for a 15-minute reset before the next party.",
+    "An online booking always takes the first table on confirmation in this exercise. Keep it unavailable throughout recovery.",
+    "These are fictional shifts and no booking leaves the preview."
+  ],
+  "scenarios": [
+    "Try a 19:15 arrival. Compare available tables for 45 and 60 minutes.",
+    "Review a table, type a name and attempt to reserve it. The first choice will be taken.",
+    "Try a replacement. Check that the time, length and name survived. Confirm and start over."
+  ],
+  "product": {
+    "mode": "new",
+    "audience": "A restaurant host working the dinner rush, often one-handed at the door.",
+    "outcome": "Reserve a table for four that fits before the next booking, even after a late online reservation.",
+    "thesis": "Give hosts the right way to see a narrow opening. Compare space, available minutes and a guest’s preferred atmosphere.",
+    "preserve": [
+      "The next party’s booking",
+      "The guest’s name, arrival and visit length during a conflict",
+      "The same inventory in each direction"
+    ],
+    "platforms": {
+      "web": "Keyboard operation of time, table and recovery controls.",
+      "ios": "Keep actions reachable below the room plan. Test large text and safe areas in a native build.",
+      "android": "Maintain selection across back navigation and check font scaling in a native build."
+    },
+    "references": [
+      {
+        "id": "service-rush",
+        "kind": "assumption",
+        "insight": "Hosts need to explain why a visually empty table may still be unavailable."
+      },
+      {
+        "id": "guest-trust",
+        "kind": "assumption",
+        "insight": "Asking a guest to repeat details after a reservation conflict can undermine trust."
+      }
+    ],
+    "requirements": [
+      {
+        "id": "reset",
+        "statement": "Exclude any table whose next party would interrupt the visit or its 15-minute reset.",
+        "acceptance": "At 19:15 table 4 fits 45 minutes and a reset before 20:15. Increasing to 60 minutes removes it.",
+        "sources": [
+          "service-rush"
+        ],
+        "targets": [
+          "room-find/ready",
+          "book-find/ready",
+          "match-find/ready"
+        ]
+      },
+      {
+        "id": "preserve",
+        "statement": "Carry the guest’s details through a new reservation conflict.",
+        "acceptance": "After typing a name, confirm, pick an alternative and verify the name, arrival and length remain unchanged.",
+        "sources": [
+          "guest-trust"
+        ],
+        "targets": [
+          "room-review/ready",
+          "room-conflict/ready",
+          "room-done/ready",
+          "book-review/ready",
+          "book-conflict/ready",
+          "book-done/ready",
+          "match-review/ready",
+          "match-conflict/ready",
+          "match-done/ready"
+        ]
+      }
+    ],
+    "decisions": [
+      {
+        "id": "ledger",
+        "choice": "Recommend the booking ledger for a time-critical dinner shift.",
+        "reason": "The existing reservations and the required reset are visible together. The host can spot half-hour gaps that cannot accommodate the request.",
+        "rejected": "A single recommended table hides the next gap. Keep it for preference-led exploration.",
+        "requirements": [
+          "reset"
+        ],
+        "targets": [
+          "book-find/ready"
+        ]
+      },
+      {
+        "id": "alternative",
+        "choice": "Offer available replacements directly in the conflict screen.",
+        "reason": "The host can preserve the guest conversation without returning to the opening screen.",
+        "rejected": "Resetting to the floor plan after a failure.",
+        "requirements": [
+          "preserve"
+        ],
+        "targets": [
+          "room-conflict/ready",
+          "book-conflict/ready",
+          "match-conflict/ready"
+        ]
+      }
+    ]
+  }
+}

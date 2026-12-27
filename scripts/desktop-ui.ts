@@ -1,0 +1,27 @@
+import { build } from 'esbuild'
+import { copyFileSync, mkdirSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+const base = fileURLToPath(new URL('..', import.meta.url))
+const dist = join(base, 'dist')
+mkdirSync(dist, { recursive: true })
+await build({
+  entryPoints: [join(base, 'ui/main.tsx')],
+  bundle: true,
+  outdir: dist,
+  target: 'safari16',
+  jsx: 'automatic',
+  define: { 'process.env.NODE_ENV': '"production"' },
+  minify: true,
+  loader: { '.woff2': 'dataurl' },
+  legalComments: 'eof',
+})
+copyFileSync(join(base, 'ui/mark.svg'), join(dist, 'mark.svg'))
+writeFileSync(
+  join(dist, 'index.html'),
+  `<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Forma</title><link rel="stylesheet" href="/main.css"><script defer src="/main.js"></script>
+</head><body><div id="root"></div></body></html>`,
+)

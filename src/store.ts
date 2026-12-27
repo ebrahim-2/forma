@@ -1,5 +1,6 @@
 import { existsSync, mkdirSync, readdirSync } from 'node:fs'
 import { join, resolve } from 'node:path'
+import { libraryRoot } from './desktop.ts'
 import { DatabaseSync } from 'node:sqlite'
 import { anchorSchema } from './validate.ts'
 import type { Anchor, Source } from './types.ts'
@@ -126,7 +127,7 @@ function fingerprints(db: DatabaseSync, revision: string): Map<string, string> |
 
 export class Store {
   readonly root: string
-  constructor(root = process.env.FORMA_HOME || '.forma') {
+  constructor(root = libraryRoot(resolve(import.meta.dirname, '..'))) {
     this.root = resolve(root)
     mkdirSync(this.root, { recursive: true, mode: 0o700 })
     regular(this.root, true)

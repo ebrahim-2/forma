@@ -37,16 +37,17 @@ async function main() {
     }
     const val = args.shift()
     if (val === undefined) throw Error('Missing ' + arg + ' value')
-    if (['rows', 'files', 'targets'].includes(k))
+    if (['rows', 'files', 'targets', 'edits'].includes(k))
       input[k] = JSON.parse(val[0] === '@' ? readFileSync(val.slice(1), 'utf8') : val)
-    else if (['offset', 'limit', 'index', 'port'].includes(k)) input[k] = Number(val)
+    else if (['offset', 'limit', 'index', 'port', 'steps', 'width', 'height', 'fontScale'].includes(k))
+      input[k] = Number(val)
     else input[k] = val
   }
   if (cmd === 'mcp') return mcp(store)
   if (cmd === 'seed' || cmd === 'serve') {
     const added: string[] = []
     if (cmd === 'seed' || (!input.empty && !store.list().length)) {
-      for (const id of ['wayfare', 'roster'])
+      for (const id of ['wayfare', 'roster', 'service'])
         if (!store.list().some((p) => p.id === id)) {
           added.push(id)
           await execute(store, 'create', { from: join(base, 'examples', id), request: 'example-' + id })

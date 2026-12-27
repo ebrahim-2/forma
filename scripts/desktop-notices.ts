@@ -1,0 +1,65 @@
+// Rebuild the bundled dependency index after a lockfile or sample asset change.
+import { execFileSync } from 'node:child_process'
+import { readFileSync, readdirSync, writeFileSync } from 'node:fs'
+import { join, dirname } from 'node:path'
+
+const root = join(import.meta.dirname, '..')
+const text = (file: string) => readFileSync(file, 'utf8').trim()
+const inventory: string[] = []
+const licenses = new Map<string, Set<string>>()
+function collect(name: string, path: string, pattern = /^(license|copying|notice|copyright|ofl|unlicense)/i) {
+  for (const file of readdirSync(path, { withFileTypes: true }).sort((a, b) =>
+    a.name.localeCompare(b.name),
+  )) {
+    if (!file.isFile() || !pattern.test(file.name)) continue
+    const content = text(join(path, file.name))
+    const projects = licenses.get(content) ?? new Set<string>()
+    projects.add(name)
+    licenses.set(content, projects)
+  }
+}
+const meta = JSON.parse(
+  execFileSync(
+    'cargo',
+    ['metadata', '--locked', '--format-version', '1', '--filter-platform', 'aarch64-apple-darwin'],
+    { encoding: 'utf8', cwd: join(root, 'src-tauri'), maxBuffer: 32 * 1024 * 1024 },
+  ),
+)
+for (const pkg of meta.packages) {
+  if (!pkg.source) continue
+  const id = pkg.name + ' ' + pkg.version
+  inventory.push([id, pkg.license, 'https://crates.io/crates/' + pkg.name + '/' + pkg.version].join('    '))
+  collect(id, dirname(pkg.manifest_path))
+}
+for (const pkg of [
+  '@tauri-apps/api',
+  '@fontsource-variable/dm-sans',
+  '@fontsource-variable/manrope',
+  'lucide-react',
+  'react',
+  'react-dom',
+  'scheduler',
+]) {
+  const dir = join(root, 'node_modules', pkg)
+  const { version, license } = JSON.parse(text(join(dir, 'package.json')))
+  inventory.push(
+    [pkg + ' ' + version, license, 'https://www.npmjs.com/package/' + pkg + '/v/' + version].join('    '),
+  )
+  collect(pkg, dir)
+}
+for (const pkg of ['wayfare', 'roster', 'service'])
+  collect(pkg, join(root, 'examples', pkg), /CREDITS.md$|-OFL.txt$/)
+const texts = Array.from(licenses, ([body, names]) => [Array.from(names).join(', '), body].join('\n\n'))
+const result = [
+  'Forma for macOS · Third-party materials',
+  'Includes the macOS build dependency graph. Refer to the source packages linked below for full terms and source files.',
+  inventory.sort().join('\n'),
+  ...texts,
+].join('\n\n------------------------------------\n\n')
+writeFileSync(
+  join(root, 'src-tauri', 'Third-Party.txt'),
+  result
+    .split('\n')
+    .map((line) => line.trimEnd())
+    .join('\n') + '\n',
+)

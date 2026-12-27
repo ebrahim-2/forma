@@ -1,0 +1,35 @@
+# Reviewing designs in Forma
+
+## Start a project
+
+Open the project menu and choose **New project**. Give the agent a product name, the audience, a task, target platforms and the kind of change. For redesigns, describe what people already depend on and what should stay intact. Save the brief, then use **Copy for Codex** in a Codex conversation. Use **Saved briefs** to return to any earlier prompt. Saving creates an item in the local inbox. It does not start an agent or send the brief anywhere.
+
+## Check the goal
+
+**Product** connects the brief to the design. A discovery draft opens here. Read the audience, intended outcome and art direction, then expand a requirement to see its acceptance criteria, sources and related screens. Use **Discuss this requirement** to attach its statement to the first linked state. Expand a decision to see why it was made and any recorded alternative.
+
+The review column flags missing context and lists the latest preview evidence. A complete brief still needs design judgment and user testing. Projects without structured product notes show the underlying brief and identify missing context.
+
+## Try the alternatives
+
+**Directions** runs up to three interactive designs at once. In Wayfare, open **Compare a task** and choose the sold-out state. Follow the recovery flow independently in each design. Use **Reset prototypes** to return to the start. On wide desktop layouts, **Enlarge** switches which design gets the most room.
+
+**Blind comparison** shuffles the visible directions, hides the recommendation and shows lettered options. You can still pin a comment. **Reveal** restores the original order and names before you choose. Both actions restart the prototypes. This is a way to reduce first-impression bias. Prototype content, existing comments and history can still identify a direction.
+
+For agents, matching depends on stable screen and state IDs. If every visible direction has a screen named `<direction-id>-checkout` and a state named `sold-out`, the shared task is `checkout/sold-out`. Start states and tasks missing from any visible direction stay out of the list.
+
+Use **Explore** to open a live state. **Why this state?** shows the task, linked requirements, evidence, decisions and incoming paths. Try a different preview size, theme, language or text scale. The prototype determines how each setting affects its layout and content.
+
+## Trace a journey
+
+**Flow map** groups states by direction and flow. Search by screen or state ID, name, task goal or component. When a direction has already been selected, switch to **All directions** to see the alternatives.
+
+- Drag the background to pan, or scroll. Use the zoom controls or hold Control or Command while scrolling.
+- With the board focused, `+` and `-` zoom, `0` fits the width and `1` restores 100%.
+- Hover or focus a tile to highlight its connections. Dashed arrows run back through the layout. The fork button lists incoming and outgoing actions even if a filter hides the other state.
+- Choose an action to jump to the connected tile. A target outside the current filter opens in the interactive viewer.
+- Select a tile to open the live design. Tiles use snapshots from the latest checks when available. At dense zoom levels or without a snapshot, they show task goals. The map only mounts nearby tiles and runs no live prototypes.
+
+## Review a change
+
+**Pin comment** identifies an element in the design. **Comments** reopens the saved state and version. Use **Version history** to compare a shared state against another revision. Check **System** for components and tokens, **Coverage** for implementation records, and the checks control in the footer for preview findings. Choosing a direction and approving handoff are separate decisions.

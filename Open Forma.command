@@ -1,6 +1,9 @@
 #!/bin/zsh
 set -euo pipefail
 cd "${0:A:h}"
+if [[ -d "../Forma.app" && -z "${FORMA_PORT:-}" && -z "${FORMA_HOME:-}" ]]; then
+  exec open "../Forma.app"
+fi
 port="${FORMA_PORT:-4318}"
 url="http://127.0.0.1:$port/"
 is_ready() {

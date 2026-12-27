@@ -1,14 +1,30 @@
+import { creative, creativeInput } from './creative.ts'
 import { readFileSync, writeFileSync, copyFileSync, mkdirSync, existsSync, renameSync } from 'node:fs'
 import { resolve, join, relative } from 'node:path'
-import { randomUUID } from 'node:crypto'
+import { randomUUID, createHash } from 'node:crypto'
 import { z } from 'zod'
 import type { Source, Target, Project } from './types.ts'
 import type { Summary, Coverage } from './store-types.ts'
 import type { Store } from './store.ts'
-import { readSource, slug, revision, exportSource, schema, sourceFrom, targetSchema } from './validate.ts'
+import {
+  readSource,
+  slug,
+  revision,
+  exportSource,
+  schema,
+  sourceFrom,
+  targetSchema,
+  stateKey,
+} from './validate.ts'
 
+import { focusInput, context, why, impact, critique } from './intelligence-query.ts'
+import { readiness } from './intelligence.ts'
+import { editsSchema, patchSource } from './language.ts'
+import { briefInput, workingBrief } from './language-brief.ts'
+
+import { libraryRoot, desktopRevision, desktopSync, inbox, inboxId } from './desktop.ts'
 export const base = resolve(import.meta.dirname, '..')
-export const dataRoot = resolve(process.env.FORMA_HOME || join(base, '.forma'))
+export const dataRoot = libraryRoot(base)
 export const keyOf = (screen: string, state: string) => screen + '/' + state
 export function describe(p: Project, key: string) {
   const [sid, st] = key.split('/')
@@ -55,7 +71,9 @@ export function resume(r: Summary) {
       : open.length
         ? 'Read pending comments before revising.'
         : !selected
-          ? 'Present directions for a creative decision.'
+          ? p.directions.length === 1 && p.directions[0].id === 'discovery'
+            ? 'Resolve discovery questions, then replace the working brief with testable directions.'
+            : 'Present directions for a creative decision.'
           : handoffApproved
             ? 'Approved for handoff. Inspect implementation gaps.'
             : review
@@ -65,6 +83,15 @@ export function resume(r: Summary) {
     id: p.id,
     name: p.name,
     brief: p.brief,
+    product: p.product && {
+      mode: p.product.mode,
+      audience: p.product.audience,
+      outcome: p.product.outcome,
+      thesis: p.product.thesis,
+      questions: p.product.questions,
+      requirements: p.product.requirements?.length ?? 0,
+      briefReady: readiness(p).ready,
+    },
     revision,
     latest,
     selected,
@@ -94,7 +121,22 @@ export function resume(r: Summary) {
 export async function preflight(src: Source) {
   const { compile } = await import('./render.ts')
   const { signatures } = await import('./qa-graph.ts')
-  return signatures(src, await compile(src))
+  const result = signatures(src, await compile(src))
+  // Acceptance criteria can change independently of the pixels. Preserve
+  // unrelated app evidence when only one behavior has been redefined.
+  for (const rule of [...(src.project.product?.requirements ?? [])].sort((a, b) =>
+    a.id < b.id ? -1 : a.id > b.id ? 1 : 0,
+  )) {
+    for (const key of rule.targets) {
+      result.set(
+        key,
+        createHash('sha256')
+          .update(JSON.stringify([result.get(key), rule.id, rule.statement, rule.acceptance]))
+          .digest('hex'),
+      )
+    }
+  }
+  return result
 }
 export async function runCheck(
   store: Store,
@@ -147,8 +189,50 @@ const request = z
   .regex(/^[a-zA-Z0-9_-]{1,100}$/)
   .optional()
 export const ops = {
+  generate: ['Create a local palette, type scale, motion, SVG icon or illustration.', creativeInput],
+  inbox: [
+    'List saved human briefs or retrieve a specific brief by --ticket.',
+    { ticket: inboxId.optional(), ...page },
+  ],
+  begin: [
+    'Start a versioned discovery project from a saved brief. The brief stays in the inbox.',
+    { id: slug, ticket: inboxId },
+  ],
+  'desktop-sync': ['Rebuild local desktop previews for a project or all projects.', { id: slug.optional() }],
   list: ['List local projects and current revisions.', {}],
   schema: ['Get the manifest JSON schema and authoring contract.', {}],
+  brief: [
+    'Create a working discovery brief. Separate platform names with commas.',
+    { ...briefInput, request },
+  ],
+  context: [
+    'Get a compact page of task context, rationale, feedback and coverage. Filters intersect.',
+    { ...common, ...focusInput, ...page },
+  ],
+  why: [
+    'Trace the documented decisions, assumptions, feedback and history behind one state.',
+    { ...common, key: stateKey },
+  ],
+  impact: [
+    'Count states and neighboring transitions affected by a proposed component, requirement or token change.',
+    { ...common, ...focusInput, ...page },
+  ],
+  critique: [
+    'Check planning gaps, latest preview coverage and unresolved feedback before review.',
+    { ...common, ...page },
+  ],
+  patch: [
+    'Apply typed design edits to this exact revision, with optional code files. Use preview mode for a dry run.',
+    {
+      ...write,
+      message: note,
+      request,
+      edits: editsSchema,
+      files: z.record(z.string(), z.string()).optional(),
+      mode: z.enum(['preview', 'apply']).optional(),
+      reopen: z.boolean().optional(),
+    },
+  ],
   resume: ['Get a compact brief, coverage, open feedback and next creative checkpoint.', common],
   inspect: [
     'Read one state and its context or a filtered page of the screen catalog.',
@@ -208,6 +292,16 @@ export const ops = {
       force: z.boolean().optional(),
     },
   ],
+  observe: [
+    'Measure the live prototype after a prefix of its scripted steps. Focus on an element by data-id or CSS selector.',
+    {
+      ...common,
+      ...targetSchema.shape,
+      steps: z.number().int().min(0).max(100).optional(),
+      element: z.string().trim().min(1).max(500).optional(),
+      limit: page.limit,
+    },
+  ],
   snapshot: [
     'Get a checked preview image for a screen/state, optionally a pixel comparison.',
     {
@@ -257,6 +351,31 @@ export async function execute(
   input: unknown,
   access: (s: string) => string = resolve,
 ) {
+  const result = await executeOperation(store, op, input, access)
+  if (
+    result &&
+    typeof result === 'object' &&
+    'id' in result &&
+    'revision' in result &&
+    typeof result.id === 'string' &&
+    typeof result.revision === 'string'
+  ) {
+    try {
+      if (op === 'recover') await desktopSync(store, result.id)
+      else if (['begin', 'brief', 'create', 'propose', 'restore', 'patch'].includes(op))
+        await desktopRevision(store, result.id, result.revision)
+    } catch (e) {
+      return { ...result, desktopWarning: 'Design saved. Run desktop-sync to repair previews. ' + String(e) }
+    }
+  }
+  return result
+}
+async function executeOperation(
+  store: Store,
+  op: Operation,
+  input: unknown,
+  access: (s: string) => string = resolve,
+) {
   if (!Object.hasOwn(ops, op)) throw Error('Unknown operation ' + op)
   const a: any = z.strictObject(ops[op][1]).parse(input)
   const { id, revision: rev } = a
@@ -266,15 +385,53 @@ export async function execute(
     items: items.slice(a.offset ?? 0, (a.offset ?? 0) + (a.limit ?? 24)),
   })
   switch (op) {
+    case 'generate':
+      return creative(a)
+    case 'inbox':
+      return select(inbox(store, a.ticket))
+    case 'desktop-sync':
+      return desktopSync(store, id)
+    case 'begin': {
+      const ticket = inbox(store, a.ticket)[0]
+      if (!ticket) throw Error('Unknown brief')
+      const args = z
+        .strictObject(briefInput)
+        .parse({
+          id,
+          role: ticket.role,
+          task: ticket.task,
+          name: ticket.name,
+          platforms: ticket.platforms.join(','),
+          mode: ticket.mode,
+        })
+      const draft = workingBrief(args)
+      return store.create(draft, 'intake-' + ticket.id, await preflight(draft))
+    }
     case 'list':
       return store.list()
     case 'schema':
       return {
         manifest: z.toJSONSchema(schema),
+        edits: z.toJSONSchema(editsSchema),
         props: readFileSync(join(base, 'src/types.ts'), 'utf8'),
         entry:
           'App.tsx default React export. Use data-id for anchors. Screen/state keys have the form screen-id/state-id.',
       }
+    case 'brief': {
+      const draft = workingBrief(a)
+      return store.create(draft, a.request ?? randomUUID(), await preflight(draft))
+    }
+    case 'patch': {
+      const original = store.source(id, rev)
+      const draft = patchSource(original, a.edits, a.files)
+      const signatures = await preflight(draft)
+      if (a.mode === 'preview') {
+        const before = await preflight(original)
+        const affected = [...signatures].filter(([key, hash]) => before.get(key) !== hash).map(([key]) => key)
+        return { id, base: rev, preview: true, affected, readiness: readiness(draft.project) }
+      }
+      return store.propose(id, rev, draft, a.message, a.request ?? randomUUID(), signatures, a.reopen)
+    }
     case 'create':
     case 'propose': {
       if (!!a.from === !!a.files) throw Error('Provide one of --from or --files')
@@ -324,6 +481,14 @@ export async function execute(
   const s = store.summary(id, rev)
   const p = s.project
   switch (op) {
+    case 'context':
+      return context(s, a, reportFor(store, id, s.revision))
+    case 'impact':
+      return impact(s, a)
+    case 'why':
+      return why(s, a.key)
+    case 'critique':
+      return critique(s, a, reportFor(store, id, s.revision))
     case 'resume':
       return resume(s)
     case 'history':
@@ -339,6 +504,16 @@ export async function execute(
             (!a.status || a.status === c.status),
         ),
       )
+    case 'observe': {
+      const { id, revision, steps, element, limit, ...target } = a
+      const { observe } = await import('./perception.ts')
+      const observation = await observe(store.source(id, revision ?? s.revision), target, {
+        steps,
+        element,
+        limit,
+      })
+      return { revision: s.revision, ...observation }
+    }
     case 'snapshot': {
       describe(p, a.key)
       const saved = reportFor(store, id, s.revision)

@@ -1,6 +1,6 @@
 # Project history and app evidence
 
-Forma keeps each project's runnable design in a separate bare Git repository. SQLite stores the catalog, feedback, approval history and app evidence. The studio uses `.forma` by default. Set `FORMA_HOME` to use a different private directory.
+Forma keeps each project's runnable design in a separate bare Git repository. SQLite stores the catalog, feedback, approval history and app evidence. Desktop, CLI, MCP and browser review share `~/Library/Application Support/dev.forma.studio/Library` on macOS. Other systems default to `.forma` under the source tree. The inbox holds unsent project briefs separately from revision history. Include the inbox when backing up the entire library. Derived HTML in `previews` can be rebuilt with `desktop-sync`. Set `FORMA_HOME` to use a different private directory.
 
 ## Work with a specific revision
 

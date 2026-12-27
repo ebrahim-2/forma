@@ -28,10 +28,44 @@ export type Direction = {
   height: number
   recommended?: boolean
 }
+export type Insight = {
+  id: string
+  kind: 'observation' | 'assumption' | 'reference'
+  insight: string
+  source?: string
+}
+export type Requirement = {
+  id: string
+  statement: string
+  acceptance: string
+  targets: string[]
+  sources?: string[]
+}
+export type DesignDecision = {
+  id: string
+  choice: string
+  reason: string
+  rejected?: string
+  requirements?: string[]
+  targets: string[]
+}
+export type ProductIntent = {
+  mode: 'new' | 'redesign' | 'enhance'
+  audience: string
+  outcome: string
+  thesis: string
+  preserve?: string[]
+  questions?: string[]
+  platforms?: Record<string, string>
+  references?: Insight[]
+  requirements?: Requirement[]
+  decisions?: DesignDecision[]
+}
 export type Project = {
   id: string
   name: string
   brief: string
+  product?: ProductIntent
   platforms: string[]
   directions: Direction[]
   screens: Screen[]

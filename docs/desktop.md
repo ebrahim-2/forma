@@ -1,0 +1,59 @@
+# Forma desktop for macOS
+
+## Open a brief
+
+Double-click **Forma.app**. Choose the project name in the upper left and select **New project**. Save the brief and send the generated prompt to Codex. To recover it, expand **Saved briefs** in the same menu.
+
+The active agent reads the ticket, saves a working brief and records its assumptions, product decisions and requirements. A reviewable discovery draft is visible under **Product**. Once the agent publishes the first concepts, select the project and try them under **Directions**. Check **Flow map** for missing journeys. Use **Blind comparison** for an initial review without direction names or recommendations. Reveal the options to choose one. Approving a later handoff is a separate choice.
+
+The desktop app and the authoring tools use a common local library. An agent only sees what it reads through the library and what you provide in chat. A transient selection or text field in a live prototype is not shared back automatically. Pin a comment to identify the control and describe what happened. The CLI can reproduce a named state and inspect the DOM after recorded interaction steps.
+
+## Runtime
+
+- Rust opens the shared database and serves project snapshots, images and reviewer operations on worker threads. The review window runs the local React bundle in Apple WebKit. It requires no listening server, shell or Node process.
+- Each revision's interactive HTML is compiled by the authoring tools before review. The window uses a separate sandboxed frame per active direction. A preview receives its own route, display settings and local assets. The top-level window owns the review session. No general filesystem, shell or OS plugin is enabled.
+- A revision has a Git snapshot and a SQLite catalog entry. Approvals, comments, replies and implementation evidence have separate event records. Save conflicts use the exact revision. The viewer checks the current revision every three seconds when visible and refreshes on focus. The project list refreshes every ten seconds and on focus.
+- Flow map tiles use saved images. The viewport drives which tiles mount. Only the active concepts run as live previews. HTML generation and browser QA occur outside the desktop process.
+- The CLI and MCP share validated operations. The agent owns drafting, rendering and checking. Human direction and handoff approval are studio actions. Use trusted local project sources and test data.
+
+## Data and migration
+
+By default macOS stores the library in `~/Library/Application Support/dev.forma.studio/Library`. New installations copy the three example projects on first launch into a missing library. If a CLI session creates the library first, run `./skills/forma/scripts/forma seed` to add missing examples and `check` for each to populate its report.
+
+```sh
+F=./skills/forma/scripts/forma
+"$F" list
+"$F" inbox
+"$F" desktop-sync
+"$F" check service
+```
+
+`desktop-sync` repairs derived HTML across revisions. `check` refreshes the state images and QA report on the named revision. `npm run desktop:import -- /path/to/old/.forma` copies projects with verified backups and skips occupied IDs. The old directory remains intact. See [storage and recovery](storage.md).
+
+To use an isolated library, set an absolute `FORMA_HOME` for every process. Launch the executable directly from the same environment. A custom library starts without built-in projects. Shell variables set in Terminal may be absent when opening through Finder.
+
+## Build, verify and distribute locally
+
+Use the Mac prerequisites in the [README](../README.md). Run from the source folder.
+
+```sh
+npm ci
+npm run check
+npm test
+npm run desktop:seed
+npm run desktop:ui
+cargo fmt --manifest-path src-tauri/Cargo.toml --check
+cargo clippy --manifest-path src-tauri/Cargo.toml --release --all-targets -- -D warnings
+cargo test --manifest-path src-tauri/Cargo.toml --release
+npm run desktop:check
+npm run desktop:build
+codesign --verify --deep --strict src-tauri/target/release/bundle/macos/Forma.app
+```
+
+`desktop:seed` stages checked-in samples and checks every default state. Real projects stay outside the package. Rebuild the notices after dependency or asset changes with `node --import tsx scripts/desktop-notices.ts`.
+
+`desktop:check` compiles a test-only WebKit probe. It uses a private copy of the packaged resources and refuses to run without a marked test library. This command and the release build use the same target folder. Run the normal `desktop:build` last before copying the app. Only the local ad hoc signing path was exercised. Public distribution, notarization and updating are outside this build.
+
+## Scope
+
+The tool supports web, iOS, Android and macOS in a project brief, platform notes and per-state evidence. A prototype is a browser execution. It cannot confirm native gestures, VoiceOver or TalkBack behavior, safe areas or device performance. The creative helpers generate local SVG, palettes, type scales and CSS motion. Original font binaries and Rive authoring are outside this release. Human design evaluation and real device checks remain separate.

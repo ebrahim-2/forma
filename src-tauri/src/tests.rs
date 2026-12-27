@@ -1,0 +1,228 @@
+use crate::{authorize, preview_response, Library, Request};
+use anyhow::Result;
+use rusqlite::{params, Connection};
+use serde_json::{json, Value};
+use sha2::{Digest, Sha256};
+use std::{fs, path::PathBuf};
+use uuid::Uuid;
+
+const FIRST: &str = "1111111111111111111111111111111111111111";
+const SECOND: &str = "2222222222222222222222222222222222222222";
+
+struct Scratch(PathBuf);
+impl Drop for Scratch {
+    fn drop(&mut self) {
+        let _ = fs::remove_dir_all(&self.0);
+    }
+}
+
+fn fixture() -> Result<(Scratch, Library, Connection)> {
+    let root = Scratch(std::env::temp_dir().join(format!("forma-test-{}", Uuid::new_v4())));
+    let lib = Library::open(root.0.join("library"), None)?;
+    let dir = lib.root.join("projects/atlas");
+    fs::create_dir(&dir)?;
+    let db = Connection::open(dir.join("records.sqlite"))?;
+    db.execute_batch("
+        CREATE TABLE revisions(seq INTEGER PRIMARY KEY,revision TEXT,project TEXT,parent TEXT,message TEXT,at TEXT,changed TEXT);
+        CREATE TABLE events(seq INTEGER PRIMARY KEY,id TEXT,kind TEXT,revision TEXT,data TEXT);
+        CREATE TABLE assets(hash TEXT PRIMARY KEY,bytes BLOB);")?;
+    let project = json!({"id":"atlas","name":"Atlas","directions":[{"id":"map"}],
+        "screens":[{"id":"trip","states":[{"id":"ready"}]}]});
+    db.execute(
+        "INSERT INTO revisions VALUES(1,?,?,NULL,'Start','now','[]')",
+        params![FIRST, project.to_string()],
+    )?;
+    Ok((root, lib, db))
+}
+
+fn request(action: &str, rev: &str, payload: Value) -> Request {
+    serde_json::from_value(json!({"action":action,"id":"atlas","revision":rev,"payload":payload}))
+        .unwrap()
+}
+
+#[test]
+fn fresh_library_seeds_once_and_queues_only_valid_briefs() -> Result<()> {
+    let (scratch, seed, _db) = fixture()?;
+    let root = scratch.0.join("new");
+    assert!(Library::open(root.clone(), Some(scratch.0.join("absent"))).is_err());
+    let lib = Library::open(root.clone(), Some(seed.root))?;
+    assert_eq!(
+        lib.request(request("projects", FIRST, Value::Null))?["data"][0]["id"],
+        "atlas"
+    );
+    let mut brief = json!({"name":" City walks ","mode":"new","platforms":["ios"],"role":"Visitors","task":"اختر مسارًا"});
+    for (field, value) in [
+        ("name", json!(" ")),
+        ("mode", json!("other")),
+        ("platforms", json!([])),
+        ("platforms", json!(["watch"])),
+    ] {
+        let mut invalid = brief.clone();
+        invalid[field] = value;
+        assert!(lib.request(request("intake", FIRST, invalid)).is_err());
+    }
+    let posted = lib.request(request("intake", FIRST, brief.take()))?;
+    let id = posted["data"]["id"].as_str().unwrap();
+    let reopened = Library::open(root, Some(scratch.0.join("absent")))?;
+    let inbox = reopened.root.join("inbox");
+    assert_eq!(fs::read_dir(&inbox)?.count(), 1);
+    let saved: Value = serde_json::from_slice(&fs::read(inbox.join(format!("{id}.json")))?)?;
+    let retrieved = reopened.request(request("briefs", FIRST, Value::Null))?;
+    assert_eq!(retrieved["data"][0], saved);
+    assert_eq!(saved["name"], "City walks");
+    assert_eq!(saved["task"], "اختر مسارًا");
+    Ok(())
+}
+
+#[test]
+fn approvals_follow_revision_and_reopened_creative_checkpoint() -> Result<()> {
+    let (_scratch, lib, db) = fixture()?;
+    let approve = |rev, scope: &str| {
+        lib.request(request(
+            "approve",
+            rev,
+            json!({"scope":scope,"note":" Select "}),
+        ))
+    };
+    assert!(approve(FIRST, "handoff").is_err());
+    assert!(approve(FIRST, "direction:missing").is_err());
+    let choice = approve(FIRST, "direction:map")?;
+    assert_eq!(choice["data"]["note"], "Select");
+    approve(FIRST, "handoff")?;
+    let old = lib.request(request("project", FIRST, Value::Null))?;
+    let mut poll = request("project", FIRST, Value::Null);
+    poll.etag = old["etag"].as_str().map(String::from);
+    assert!(lib.request(poll)?.is_null());
+    db.execute("INSERT INTO revisions SELECT 2,?,project,revision,'Retry','later','[]' FROM revisions WHERE seq=1",[SECOND])?;
+    assert!(approve(FIRST, "handoff").is_err());
+    db.execute(
+        "INSERT INTO events(id,kind,revision,data) VALUES('reset','checkpoint',?,'{}')",
+        [SECOND],
+    )?;
+    assert!(approve(SECOND, "handoff").is_err());
+    let current = lib.request(request("project", SECOND, Value::Null))?;
+    assert!(current["data"]["choice"].is_null());
+    assert_eq!(current["data"]["approvals"].as_array().unwrap().len(), 2);
+    let historical = lib.request(request("project", FIRST, Value::Null))?;
+    assert_eq!(historical["data"]["choice"], choice["data"]);
+    assert_eq!(historical["data"]["latest"], SECOND);
+    approve(SECOND, "direction:map")?;
+    approve(SECOND, "handoff")?;
+    let thread = lib.request(request(
+        "comment",
+        FIRST,
+        json!({"body":"Older version","anchor":{"key":"trip/ready"}}),
+    ))?;
+    let reply = json!({"id":thread["data"]["id"],"body":"Seen"});
+    assert!(lib.request(request("reply", FIRST, reply.clone())).is_err());
+    assert_eq!(
+        lib.request(request("reply", SECOND, reply))?["data"]["resolved"],
+        false
+    );
+    assert!(lib
+        .request(request(
+            "reply",
+            SECOND,
+            json!({"id":"missing","body":"Test"})
+        ))
+        .is_err());
+    assert!(lib.request(request("propose", SECOND, json!({}))).is_err());
+    Ok(())
+}
+
+#[test]
+fn feedback_validates_coordinates_and_matches_the_exact_render() -> Result<()> {
+    let (_scratch, lib, _db) = fixture()?;
+    let base = json!({"key":"trip/ready","locale":"ar","theme":"dark","width":360,"height":760});
+    let mut large = base.clone();
+    large["fontScale"] = json!(1.5);
+    let dir = lib.root.join("reports/atlas").join(FIRST);
+    fs::create_dir_all(&dir)?;
+    let report = json!({"cases":[{"target":base,"screenshot":"default.png"},{"target":large,"screenshot":"large.png"}]});
+    fs::write(dir.join("report.json"), report.to_string())?;
+    let comment = |anchor: Value| {
+        lib.request(request(
+            "comment",
+            FIRST,
+            json!({"body":"Room for the name","anchor":anchor}),
+        ))
+    };
+    for (field, value) in [
+        ("key", json!("trip/missing")),
+        ("x", json!(-0.1)),
+        ("y", json!(1.1)),
+        ("fontScale", json!(2.5)),
+        ("width", json!(330.2)),
+        ("locale", json!("?")),
+        ("theme", json!("other")),
+    ] {
+        let mut bad = base.clone();
+        bad[field] = value;
+        assert!(comment(bad).is_err());
+    }
+    assert_eq!(
+        comment(base.clone())?["data"]["anchor"]["reference"],
+        "default.png"
+    );
+    assert_eq!(comment(large)?["data"]["anchor"]["reference"], "large.png");
+    let mut unrendered = base;
+    unrendered["locale"] = json!("en");
+    unrendered["reference"] = json!("fake.png");
+    assert!(comment(unrendered)?["data"]["anchor"]["reference"].is_null());
+    let snapshot = lib.request(request("project", FIRST, Value::Null))?;
+    assert_eq!(snapshot["data"]["pending"].as_array().unwrap().len(), 3);
+    Ok(())
+}
+
+#[test]
+fn session_previews_reports_and_evidence_are_scoped_and_checked() -> Result<()> {
+    let (_scratch, lib, db) = fixture()?;
+    let next = Library::open(lib.root.clone(), None)?;
+    assert!(authorize(&lib, &lib.session).is_ok());
+    assert!(authorize(&lib, &next.session).is_err());
+    let initial = lib.request(request("project", FIRST, Value::Null))?;
+    assert_eq!(initial["data"]["previewVersion"], "0");
+    let dir = lib.root.join("previews/atlas").join(FIRST);
+    fs::create_dir_all(&dir)?;
+    let markup = b"<main>Route</main>";
+    fs::write(dir.join("map.html"), markup)?;
+    let path = format!("/{}/atlas/{FIRST}/map", lib.token("atlas", FIRST));
+    let mut refresh = request("project", FIRST, Value::Null);
+    refresh.etag = initial["etag"].as_str().map(String::from);
+    let rendered = lib.request(refresh)?;
+    assert_ne!(rendered["data"]["previewVersion"], "0");
+    assert!(rendered["data"]["previewVersion"].is_string());
+    let response = preview_response(lib.html(&path));
+    assert_eq!(response.status(), 200);
+    assert_eq!(response.body(), markup);
+    assert_eq!(response.headers()["cache-control"], "no-store");
+    assert_eq!(preview_response(next.html(&path)).status(), 404);
+    assert!(lib.html(&path.replace(FIRST, SECOND)).is_err());
+    let mut img = request("png", FIRST, Value::Null);
+    img.file = Some("../bad.png".into());
+    assert!(lib.image(img).is_err());
+    let reports = lib.root.join("reports/atlas").join(FIRST);
+    fs::create_dir_all(&reports)?;
+    let bytes = b"sample image";
+    fs::write(reports.join("trip.png"), bytes)?;
+    let mut img = request("png", FIRST, Value::Null);
+    img.file = Some("trip.png".into());
+    assert_eq!(lib.image(img)?, bytes);
+    let digest: String = Sha256::digest(bytes)
+        .iter()
+        .map(|b| format!("{b:02x}"))
+        .collect();
+    db.execute(
+        "INSERT INTO assets VALUES(?,?)",
+        params![digest, bytes.as_slice()],
+    )?;
+    let evidence = || {
+        let mut req = request("evidence", FIRST, Value::Null);
+        req.hash = Some(digest.clone());
+        req
+    };
+    assert_eq!(lib.image(evidence())?, bytes);
+    db.execute("UPDATE assets SET bytes=X'00'", [])?;
+    assert!(lib.image(evidence()).is_err());
+    Ok(())
+}

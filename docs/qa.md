@@ -84,9 +84,9 @@ A recorded local run used an Apple M4 with 10 cores and 24 GiB of memory, Darwin
 
 | Run | Rendered | Reused | Elapsed |
 | --- | ---: | ---: | ---: |
-| Baseline | 300 | 0 | 40.357 s |
-| Affected states | 72 | 228 | 13.637 s |
-| Full redraw | 300 | 0 | 42.494 s |
+| Baseline | 300 | 0 | 38.098 s |
+| Affected states | 72 | 228 | 10.759 s |
+| Full redraw | 300 | 0 | 31.790 s |
 
 The two resulting sets of PNGs matched byte for byte. Of the 72 candidates, 52 looked unchanged, 18 had the same badge change and two were distinct. Both exceptions remained individually accessible.
 
@@ -104,8 +104,8 @@ A local run on the same M4 and Chrome version used a 1440 × 900 browser viewpor
 
 | Interaction | Median | 95th percentile | Slowest |
 | --- | ---: | ---: | ---: |
-| Open the warm flow map | 48.3 ms | 50.0 ms | 50.0 ms |
-| Filter to 30 states | 30.1 ms | 46.1 ms | 46.3 ms |
-| Search within that flow for three states | 29.1 ms | 30.0 ms | 30.4 ms |
+| Open the warm flow map | 48.0 ms | 50.0 ms | 63.2 ms |
+| Filter to 30 states | 30.4 ms | 32.2 ms | 32.4 ms |
+| Search within that flow for three states | 29.4 ms | 30.5 ms | 31.7 ms |
 
-At most 15 of 300 tiles were mounted. Scrolling to the end showed Team 100 and removed Team 1 from the page. The map had no live previews. A separate four-direction fixture reached three live previews at once, then one after switching groups. The benchmark fails if a warm visit takes over two seconds, either filter or search exceeds 200 ms at the 95th percentile, more than 30 tiles mount at this viewport or more than three previews mount.
+At most 10 of 300 tiles were mounted. Scrolling to the end showed Team 100 and removed Team 1 from the page. The map had no live previews. A separate four-direction fixture reached three live previews at once, then one after switching groups. The benchmark fails if a warm visit takes over two seconds, either filter or search exceeds 200 ms at the 95th percentile, more than 30 tiles mount at this viewport or more than three previews mount.

@@ -1,0 +1,35 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Forma",
+  "version": "1.1.0",
+  "identifier": "dev.forma.studio",
+  "build": {
+    "frontendDist": "../dist",
+    "beforeBuildCommand": "npm run desktop:ui"
+  },
+  "app": {
+    "windows": [],
+    "security": {
+      "csp": "default-src 'self'; connect-src 'self' ipc: http://ipc.localhost; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src data: 'self'; frame-src forma-preview:; object-src 'none'; form-action 'none'; base-uri 'none'"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": [
+      "app"
+    ],
+    "icon": [
+      "icons/icon.png",
+      "icons/icon.icns"
+    ],
+    "resources": {
+      "../.desktop-build/seed/": "seed/",
+      "Third-Party.txt": "Third-Party.txt",
+      "../LICENSE": "LICENSE"
+    },
+    "macOS": {
+      "minimumSystemVersion": "13.0",
+      "signingIdentity": "-"
+    }
+  }
+}

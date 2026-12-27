@@ -1,0 +1,34 @@
+{
+  "elapsedMs": 4433,
+  "result": {
+    "engine": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko)",
+    "errors": [],
+    "ok": true,
+    "readyMessages": 11,
+    "timings": {
+      "filter": {
+        "max": 43,
+        "median": 33,
+        "p95": 35,
+        "trials": 30
+      },
+      "firstBoard": 221,
+      "interactive": 198,
+      "overview": {
+        "max": 47,
+        "median": 33,
+        "p95": 35,
+        "trials": 30
+      },
+      "search": {
+        "max": 35,
+        "median": 34,
+        "p95": 35,
+        "trials": 30
+      },
+      "shell": 82
+    }
+  },
+  "roundTrip": "passed",
+  "sampleStates": 300
+}

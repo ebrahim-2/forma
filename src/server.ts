@@ -1,3 +1,4 @@
+import { inbox, queueBrief } from './desktop.ts'
 import { createServer, type Server, type ServerResponse, type IncomingMessage } from 'node:http'
 import { randomBytes, createHmac } from 'node:crypto'
 import { join } from 'node:path'
@@ -147,6 +148,8 @@ export async function serve(store: Store, port = 4318) {
       )
         return json(res, { error: 'Refresh this local session.' }, 403)
       if (get && path === '/api/projects') return json(res, store.list())
+      if (get && path === '/api/briefs') return json(res, inbox(store))
+      if (!get && path === '/api/intake') return json(res, queueBrief(store, await body(req)))
       const id = slug.parse(url.searchParams.get('id'))
       const rev = revision.optional().parse(url.searchParams.get('revision') || undefined)
       if (get && path === '/api/project') {

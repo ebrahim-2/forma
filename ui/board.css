@@ -1,0 +1,219 @@
+.viewport {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+.catalog .bar {
+  background: #fff;
+  border-bottom: 1px solid var(--rule);
+}
+.flowScroll {
+  position: absolute;
+  inset: 0;
+  overflow: auto;
+  cursor: grab;
+  overscroll-behavior: contain;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.flowScroll:focus-visible {
+  outline-offset: -3px;
+}
+.flowScroll[data-panning] {
+  cursor: grabbing;
+}
+.mapWorld {
+  position: absolute;
+  top: 0;
+  transform-origin: top left;
+  contain: layout paint;
+}
+.lane {
+  position: absolute;
+  left: 52px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-weight: 660;
+  font-size: 16px;
+  letter-spacing: -0.34px;
+}
+.lane i {
+  display: block;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 3px white,
+    0 0 0 4px #1f26401a;
+}
+.connections {
+  overflow: visible;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+}
+.wire {
+  fill: none;
+  stroke: #9299b0;
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.wire.returning {
+  stroke-dasharray: 4 6;
+}
+.wire.dim {
+  opacity: 0.28;
+}
+.wire.traced {
+  stroke: #5341db;
+  stroke-width: 2.5;
+}
+.tile {
+  position: absolute;
+}
+.tileBody {
+  width: 100%;
+  height: 100%;
+  border: 1px solid #ced2df;
+  box-shadow:
+    0 3px 7px #22254208,
+    0 8px 24px #22254206;
+  background: white;
+  align-items: stretch;
+  gap: 0;
+  flex-direction: column;
+  text-align: left;
+  padding: 0;
+  white-space: normal;
+  overflow: hidden;
+  border-radius: 13px;
+}
+.tile:hover .tileBody,
+.tile:focus-within .tileBody {
+  border-color: #8474eb;
+  box-shadow:
+    0 0 0 2px #6855e52e,
+    0 8px 24px #2225420c;
+}
+.tileBody:hover:not(:disabled) {
+  background: #fff;
+}
+.tileName {
+  display: grid;
+  gap: 2px;
+  padding: 11px 54px 11px 14px;
+}
+.tileName > * {
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+  min-width: 0;
+}
+.tileName strong {
+  font-size: 14px;
+}
+.tileName > span {
+  font-weight: 480;
+  color: #596177;
+  font-size: 12px;
+}
+.crop {
+  display: flex;
+  flex: auto;
+  min-height: 0;
+  justify-content: center;
+  background: #eaecf4;
+  align-items: center;
+  overflow: hidden;
+  padding: 10px;
+}
+.crop img {
+  object-fit: contain;
+  max-width: 100%;
+  max-height: 100%;
+  box-shadow: 0 4px 8px #11182d15;
+}
+.goal {
+  color: #4c5364;
+  line-height: 1.55;
+  font-size: 14px;
+  padding: 12px;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 6;
+}
+.tile .paths,
+.nodeComments {
+  position: absolute;
+  right: 10px;
+  bottom: 18px;
+  padding: 5px 7px;
+  font-size: 12px;
+  color: #3c3995;
+  background: #efedff;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  border-radius: 6px;
+}
+.paths svg,
+.nodeComments svg {
+  width: 13px;
+  height: 13px;
+}
+.tile .paths:hover:not(:disabled) {
+  color: #3427ba;
+  background: #dcd6ff;
+}
+.nodeComments {
+  bottom: auto;
+  top: 10px;
+  pointer-events: none;
+}
+.boardControls {
+  position: absolute;
+  left: 50%;
+  bottom: 15px;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  padding: 4px;
+  background: white;
+  border: 1px solid #d8dce7;
+  border-radius: 13px;
+  box-shadow:
+    0 5px 28px #21284c13,
+    0 1px 2px #151a2909;
+}
+.boardControls button {
+  font-variant-numeric: tabular-nums;
+}
+.boardControls span {
+  padding: 0 16px 0 11px;
+  border-right: 1px solid var(--rule);
+  font-size: 12px;
+  white-space: nowrap;
+  color: #5a637a;
+}
+@media (max-width: 540px) {
+  .boardControls span {
+    display: none;
+  }
+  .catalog .tools {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .catalog .search {
+    grid-column: span 2;
+  }
+  .catalog .tools select {
+    min-width: 0;
+  }
+}

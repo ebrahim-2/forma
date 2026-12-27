@@ -742,79 +742,6 @@ code {
   font-size: 13px;
   min-width: 0;
 }
-.flowScroll {
-  min-height: 0;
-  overflow: auto;
-  flex: 1;
-}
-.catalog .bar {
-  background: white;
-  border-bottom: 1px solid var(--rule);
-}
-.tile {
-  position: absolute;
-  padding: 10px;
-}
-.tileBody {
-  width: 100%;
-  border: 1px solid var(--rule);
-  background: white;
-  display: block;
-  text-align: left;
-  padding: 0;
-  white-space: normal;
-  overflow: hidden;
-}
-.tileName {
-  display: grid;
-  gap: 2px;
-  padding: 10px 14px;
-}
-.tileName > * {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.tileName strong {
-  font-size: 15px;
-}
-.crop {
-  display: flex;
-  justify-content: center;
-  background: #e9ebf3;
-  align-items: center;
-  overflow: hidden;
-  padding: 10px;
-}
-.crop img {
-  object-fit: contain;
-  max-width: 100%;
-  max-height: 100%;
-  box-shadow: 0 4px 8px #11182d15;
-}
-.goal {
-  color: #4c5364;
-  line-height: 1.55;
-  font-size: 14px;
-  padding: 12px;
-  overflow: hidden;
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 4;
-}
-.edges {
-  display: flex;
-  overflow-x: auto;
-  scrollbar-width: thin;
-}
-.edges button {
-  font-size: 12px;
-  padding: 6px;
-  gap: 4px;
-}
-.edges svg {
-  width: 13px;
-}
 .empty {
   padding: 45px 5px;
   text-align: center;
@@ -1008,9 +935,7 @@ code {
   .guide b {
     flex: 0 0 95px;
   }
-  .flowScroll {
-    padding-bottom: 24px;
-  }
+
   .status > span:first-child:has(~ .textAction) {
     display: none;
   }
@@ -1075,22 +1000,6 @@ code {
 }
 .slideNav {
   display: none;
-}
-.edges select {
-  margin-block: 4px;
-  padding: 3px 8px;
-  background: transparent;
-  box-shadow: none;
-  color: #484c63;
-  border: none;
-  font-size: 12px;
-  font-weight: 575;
-}
-.edges button {
-  white-space: normal;
-  text-align: left;
-  max-height: 45px;
-  overflow: hidden;
 }
 @media (max-width: 800px) {
   .slideNav {
@@ -1165,6 +1074,136 @@ code {
 }
 @media (max-width: 670px) {
   .status .reviewLink {
+    display: none;
+  }
+}
+.sharedStage {
+  max-width: 175px;
+  padding: 7px 10px;
+}
+.blindOn {
+  color: #3c30a1;
+  background: #e9e6ff;
+}
+.switchHero {
+  display: none;
+}
+@media (min-width: 801px) {
+  .landscape {
+    max-width: 1600px;
+  }
+  .landscape[style*='--count: 3'] {
+    grid-template-columns: minmax(0, 1fr) minmax(245px, 27%);
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+    column-gap: 32px;
+    row-gap: 16px;
+    padding-inline: clamp(22px, 3.2vw, 54px);
+  }
+  .landscape .heroPreview {
+    grid-column: 1;
+    grid-row: 1/-1;
+  }
+  .landscape .design:not(.heroPreview) {
+    gap: 2px;
+  }
+  .landscape .design:not(.heroPreview) .recommend span {
+    display: none;
+  }
+  .landscape .switchHero {
+    display: flex;
+    padding-inline: 6px;
+    color: var(--blue);
+  }
+  .landscape .designHead {
+    gap: 6px;
+  }
+  .landscape .design .deviceArea {
+    position: relative;
+  }
+  .top .project {
+    max-width: 13vw;
+  }
+}
+@media (min-width: 801px) and (max-width: 1199px) {
+  .top {
+    gap: 6px;
+    padding-inline: 16px;
+  }
+  .top nav {
+    position: static;
+    transform: none;
+  }
+  .top nav button {
+    padding: 8px;
+    font-size: 13px;
+  }
+  .identity {
+    gap: 8px;
+  }
+  .top .project {
+    max-width: 12vw;
+  }
+  .actions button span {
+    display: none;
+  }
+  .actions button {
+    padding: 8px;
+  }
+}
+@media (min-width: 801px) and (max-width: 945px) {
+  .top nav button svg {
+    display: none;
+  }
+  .top .project {
+    max-width: 115px;
+  }
+  .desk .bar {
+    gap: 8px;
+  }
+  .desk .tools {
+    gap: 0;
+  }
+  .desk .tools button {
+    padding-inline: 7px;
+  }
+}
+@media (max-width: 800px) {
+  .sharedStage {
+    max-width: 130px;
+    padding: 6px 5px;
+    font-size: 12px;
+  }
+}
+@media (max-width: 550px) {
+  .top nav button {
+    font-size: 11px;
+    padding-inline: 4px;
+  }
+  .desk .tools button {
+    padding-inline: 5px;
+  }
+  .sharedStage {
+    max-width: 114px;
+  }
+  .desk .divider {
+    display: none;
+  }
+}
+@media (max-width: 375px) {
+  .top nav button {
+    font-size: 10px;
+    padding-inline: 3px;
+  }
+  .desk .tools {
+    column-gap: 0;
+  }
+  .sharedStage {
+    max-width: 85px;
+  }
+}
+
+@media (max-width: 480px) {
+  .pinLabel {
     display: none;
   }
 }

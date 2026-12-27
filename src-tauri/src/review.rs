@@ -1,0 +1,188 @@
+//! Trusted reviewer writes. The prototype never owns a database handle.
+use crate::library::{active_choice, Library};
+use anyhow::{bail, ensure, Context, Result};
+use rusqlite::{params, Transaction};
+use serde_json::{json, Value};
+use std::{fs, io::Write};
+use time::{format_description::well_known::Rfc3339, OffsetDateTime};
+use uuid::Uuid;
+
+fn now() -> Result<String> {
+    Ok(OffsetDateTime::now_utc().format(&Rfc3339)?)
+}
+fn text<'a>(v: &'a Value, field: &str, max: usize) -> Result<&'a str> {
+    let s = v[field]
+        .as_str()
+        .context("Enter the required fields")?
+        .trim();
+    ensure!(!s.is_empty() && s.chars().count() <= max, "Invalid {field}");
+    Ok(s)
+}
+pub fn queue(lib: &Library, body: &Value) -> Result<Value> {
+    let id = Uuid::new_v4().to_string();
+    let platforms = body["platforms"].as_array().context("Choose a platform")?;
+    ensure!(
+        !platforms.is_empty()
+            && platforms.len() <= 4
+            && platforms
+                .iter()
+                .all(|p| matches!(p.as_str(), Some("web" | "ios" | "android" | "macos"))),
+        "Choose at least one platform"
+    );
+    let mode = text(body, "mode", 12)?;
+    ensure!(
+        matches!(mode, "new" | "enhance" | "redesign"),
+        "Invalid project type"
+    );
+    let brief = json!({"id":id,"at":now()?,"name":text(body,"name",100)?,"role":text(body,"role",240)?,"task":text(body,"task",6000)?,"mode":mode,"platforms":platforms});
+    let dir = lib.root.join("inbox");
+    let tmp = dir.join(format!("{id}.part"));
+    let mut f = fs::File::create_new(&tmp)?;
+    f.write_all(&serde_json::to_vec(&brief)?)?;
+    f.sync_all()?;
+    fs::rename(tmp, dir.join(format!("{id}.json")))?;
+    Ok(json!({"data":brief}))
+}
+fn valid_direction(project: &Value, scope: &str) -> bool {
+    project["directions"].as_array().is_some_and(|dirs| {
+        dirs.iter()
+            .any(|d| d["id"].as_str() == scope.strip_prefix("direction:"))
+    })
+}
+fn anchor(lib: &Library, project: &Value, id: &str, rev: &str, input: &Value) -> Result<Value> {
+    let key = text(input, "key", 161)?;
+    let (screen, state) = key.split_once('/').context("Invalid state")?;
+    ensure!(
+        project["screens"]
+            .as_array()
+            .is_some_and(|screens| screens.iter().any(|s| s["id"] == screen
+                && s["states"]
+                    .as_array()
+                    .is_some_and(|states| states.iter().any(|t| t["id"] == state)))),
+        "Unknown state"
+    );
+    let mut out = json!({"key":key});
+    for (f, low, high) in [
+        ("width", 200., 2400.),
+        ("height", 200., 2600.),
+        ("x", 0., 1.),
+        ("y", 0., 1.),
+        ("fontScale", 1., 2.),
+    ] {
+        if let Some(v) = input.get(f) {
+            ensure!(
+                v.as_f64().is_some_and(|n| (low..=high).contains(&n)),
+                "Invalid {f}"
+            );
+            if f == "width" || f == "height" {
+                ensure!(v.is_u64(), "Invalid dimensions")
+            }
+            out[f] = v.clone()
+        }
+    }
+    for (f, limit) in [
+        ("element", 300),
+        ("excerpt", 500),
+        ("locale", 32),
+        ("theme", 5),
+    ] {
+        if let Some(v) = input.get(f) {
+            let s = v.as_str().context("Invalid pin")?;
+            ensure!(s.chars().count() <= limit, "Invalid pin");
+            if f == "locale" {
+                ensure!(
+                    s.len() > 1 && s.bytes().all(|c| c == b'-' || c.is_ascii_alphabetic()),
+                    "Invalid locale"
+                )
+            }
+            if f == "theme" {
+                ensure!(matches!(s, "light" | "dark"), "Invalid theme")
+            }
+            out[f] = v.clone()
+        }
+    }
+    if let Some(cases) = lib.report(id, rev)?["cases"].as_array() {
+        if let Some(c) = cases.iter().find(|c| {
+            ["key", "width", "height", "theme", "locale"]
+                .iter()
+                .all(|f| c["target"][*f] == out[*f])
+                && c["target"]["fontScale"].as_f64().unwrap_or(1.)
+                    == out["fontScale"].as_f64().unwrap_or(1.)
+        }) {
+            if c["screenshot"].is_string() {
+                out["reference"] = c["screenshot"].clone()
+            }
+        }
+    }
+    Ok(out)
+}
+pub fn append(
+    lib: &Library,
+    tx: &Transaction<'_>,
+    id: &str,
+    rev: &str,
+    action: &str,
+    payload: Value,
+) -> Result<Value> {
+    let (seq, raw, current): (i64, String, bool) = tx.query_row(
+        "SELECT seq,project,seq=(SELECT max(seq) FROM revisions) FROM revisions WHERE revision=?",
+        [rev],
+        |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
+    )?;
+    ensure!(
+        current || action == "comment",
+        "This revision changed. Review the latest version first."
+    );
+    let project: Value = serde_json::from_str(&raw)?;
+    let (kind, mut data) = match action {
+        "comment" => (
+            "comment",
+            json!({"anchor":anchor(lib,&project,id,rev,&payload["anchor"])?,"body":text(&payload,"body",6000)?}),
+        ),
+        "reply" => {
+            let thread = text(&payload, "id", 100)?;
+            ensure!(
+                tx.query_row(
+                    "SELECT EXISTS(SELECT 1 FROM events WHERE id=? AND kind='comment')",
+                    [thread],
+                    |r| r.get::<_, bool>(0)
+                )?,
+                "Unknown comment"
+            );
+            (
+                "reply",
+                json!({"commentId":thread,"body":text(&payload,"body",6000)?,"resolved":false}),
+            )
+        }
+        "approve" => {
+            let scope = text(&payload, "scope", 100)?;
+            if scope == "handoff" {
+                ensure!(
+                    active_choice(tx, seq)?.is_some_and(|a| valid_direction(
+                        &project,
+                        a["scope"].as_str().unwrap_or("")
+                    )),
+                    "Select a direction first"
+                )
+            } else {
+                ensure!(valid_direction(&project, scope), "Unknown direction")
+            }
+            let note = payload["note"].as_str().unwrap_or("").trim();
+            ensure!(note.chars().count() <= 6000, "Note too long");
+            (
+                "approval",
+                json!({"scope":scope,"reviewer":"Local reviewer","note":note}),
+            )
+        }
+        _ => bail!("Unknown review operation"),
+    };
+    let event_id = Uuid::new_v4().to_string();
+    data["id"] = json!(event_id);
+    data["at"] = json!(now()?);
+    data["revision"] = json!(rev);
+    tx.execute(
+        "INSERT INTO events(id,kind,revision,data) VALUES(?,?,?,?)",
+        params![event_id, kind, rev, data.to_string()],
+    )?;
+    Ok(data)
+}

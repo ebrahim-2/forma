@@ -124,7 +124,28 @@ export function resolveTarget(source: Source, target: Target) {
 
 const safe = (value: unknown) => JSON.stringify(value).replace(/</g, '\\u003c')
 
-export function documentFor(source: Source, input: Target, bundle: Bundle): string {
+// This bootstrap is serialized only into the precompiled, sandboxed desktop frame.
+// It accepts presentation settings. Project code and routes come from the signed revision.
+function desktopSettings(config: Config) {
+  const q = new URLSearchParams(location.search)
+  const initial = config.initial
+  const key = q.get('key') || initial.key
+  const [screen, state] = key.split('/')
+  if (config.routes[screen]?.states.includes(state)) initial.key = key
+  const locale = q.get('locale') || 'en'
+  initial.locale = /^[a-zA-Z-]{2,32}$/.test(locale) ? locale : 'en'
+  initial.theme = q.get('theme') === 'dark' ? 'dark' : 'light'
+  initial.width = innerWidth
+  initial.height = innerHeight
+  initial.fontScale = Math.min(2, Math.max(1, Number(q.get('fontScale')) || 1))
+  const doc = document.documentElement
+  doc.lang = initial.locale
+  doc.dir = /^(ar|fa|he|ur|ps)(-|_|$)/i.test(initial.locale) ? 'rtl' : 'ltr'
+  doc.dataset.theme = initial.theme
+  return config
+}
+
+export function documentFor(source: Source, input: Target, bundle: Bundle, portable = false): string {
   const { direction, target } = resolveTarget(source, input)
   const screens = source.project.screens.filter((s) => s.direction === direction.id)
   const entries = [...new Set(screens.map((s) => s.entry ?? 'App.tsx'))]
@@ -138,6 +159,7 @@ export function documentFor(source: Source, input: Target, bundle: Bundle): stri
       ]),
     ),
   }
+  const settings = portable ? '(' + desktopSettings.toString() + ')(' + safe(config) + ')' : safe(config)
   const modules = entries.map((entry) => bundle.get(entry)!)
   const factories = modules
     .map((asset) => 'function(){' + asset.js.replace(/<\/script/gi, '<\\/script') + ';return __FormaDesign}')
@@ -150,7 +172,7 @@ export function documentFor(source: Source, input: Target, bundle: Bundle): stri
 <meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Interactive preview</title><style>body{margin:0}html[data-forma-picking] *{cursor:crosshair!important}</style>
 <style id="forma-style"></style></head><body><div id="forma-root"></div>
-<script nonce="${nonce}">${runtime};FormaRuntime.mountPreview(${safe(config)},[${factories}],${safe(modules.map((m) => m.css))});</script></body></html>`
+<script nonce="${nonce}">${runtime};FormaRuntime.mountPreview(${settings},[${factories}],${safe(modules.map((m) => m.css))});</script></body></html>`
 }
 
 export async function render(source: Source, target: Target): Promise<string> {

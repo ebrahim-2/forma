@@ -15,6 +15,7 @@ export type Case = {
 }
 export type Snapshot = Summary & {
   preview: string
+  previewVersion?: string
   report?: {
     cases: Case[]
     scope: string
@@ -27,24 +28,10 @@ export type Snapshot = Summary & {
   }
 }
 export type Pick = { key: string; revision?: string; anchor?: Anchor }
-export const auth = 'Bearer ' + document.querySelector('meta[name="forma"]')!.getAttribute('content')
+import { desktop, picture } from './transport'
+export { api, auth } from './transport'
 export const params = (id: string, rev?: string) =>
   '?id=' + encodeURIComponent(id) + (rev ? '&revision=' + encodeURIComponent(rev) : '')
-export async function api(url: string, payload?: unknown, etag?: string) {
-  const r = await fetch('/api/' + url, {
-    headers: {
-      Authorization: auth,
-      ...(payload ? { 'Content-Type': 'application/json' } : {}),
-      ...(etag ? { 'If-None-Match': etag } : {}),
-    },
-    method: payload ? 'POST' : 'GET',
-    body: payload ? JSON.stringify(payload) : undefined,
-  })
-  if (r.status === 304) return null
-  const data = await r.json()
-  if (!r.ok) throw Error(data.error || 'Could not read the project.')
-  return { data, etag: r.headers.get('ETag') || '' }
-}
 export const when = (d: string) =>
   new Date(d).toLocaleString(undefined, {
     day: 'numeric',
@@ -92,17 +79,11 @@ export function Picture({
     setFailed(false)
     setUrl('')
     if (file || hash)
-      fetch(
-        '/api/' +
-          (hash ? 'evidence' : 'png') +
+      picture(
+        (hash ? 'evidence' : 'png') +
           params(s.project.id, revision) +
           (hash ? '&hash=' + encodeURIComponent(hash) : '&file=' + encodeURIComponent(file!)),
-        { headers: { Authorization: auth } },
       )
-        .then((r) => {
-          if (!r.ok) throw Error()
-          return r.blob()
-        })
         .then((blob) => {
           if (current) {
             src = URL.createObjectURL(blob)
@@ -202,8 +183,10 @@ export function Device({
     h = view.height || dir.height
   const url =
     s.preview +
+    (desktop ? '/' + dir.id : '') +
     '?' +
     new URLSearchParams({
+      ...(s.previewVersion ? { generation: s.previewVersion } : {}),
       key: route,
       locale: view.locale,
       theme: view.theme,
@@ -245,9 +228,17 @@ export function Device({
   }, [choosing, ready])
   useEffect(() => {
     const receive = (event: MessageEvent) => {
-      if (event.origin !== 'null' || event.source !== frame.current?.contentWindow) return
+      if (
+        event.source !== frame.current?.contentWindow ||
+        (event.origin !== 'null' && !(desktop && event.origin === 'forma-preview://localhost'))
+      )
+        return
       const msg = event.data
       if (!msg || typeof msg !== 'object') return
+      if (msg.type === 'forma:missing') {
+        fail('This version needs a preview. Ask Codex to run desktop-sync.')
+        return
+      }
       if (msg.type === 'forma:error' && typeof msg.message === 'string') {
         fail(msg.message.slice(0, 300))
         return

@@ -25,33 +25,29 @@ import {
   ChevronLeft,
   CheckCircle2,
   Boxes,
+  Compass,
   Maximize2,
   ArrowRight,
+  EyeOff,
+  Eye,
   LoaderCircle,
 } from 'lucide-react'
-import {
-  api,
-  params,
-  when,
-  locate,
-  label,
-  Device,
-  Layer,
-  Badge,
-  Picture,
-  type Snapshot,
-  type Viewer,
-  type Pick,
-} from './shared'
-import { Catalog, System, Coverage, Checks } from './panels'
+import { api, params, locate, label, Device, Badge, type Snapshot, type Viewer, type Pick } from './shared'
+import { Catalog } from './Board'
+import { NewBrief } from './NewBrief'
+import { System, Coverage, Checks } from './panels'
 import type { Anchor, Direction } from '../src/types'
-import type { Comment } from '../src/store-types'
+import { ReviewSheet, type Panel, type ReviewDialog } from './ReviewSheet'
+import { Product, Why } from './Product'
+import { sharedTasks } from './comparison'
 import '@fontsource-variable/dm-sans/index.css'
 import './style.css'
+import './board.css'
 
 const tabs = [
   ['Directions', LayoutGrid],
   ['Flow map', GitFork],
+  ['Product', Compass],
   ['System', Boxes],
   ['Coverage', ShieldCheck],
 ] as const
@@ -81,9 +77,13 @@ function Main() {
       }
     }
     load()
-    const t = setInterval(load, 10000)
+    window.addEventListener('focus', load)
+    const t = setInterval(() => {
+      if (!document.hidden) load()
+    }, 10000)
     return () => {
       keep = false
+      window.removeEventListener('focus', load)
       clearInterval(t)
     }
   }, [project])
@@ -109,11 +109,13 @@ function Main() {
     }
     refresh.current = load
     load()
+    window.addEventListener('focus', load)
     const t = setInterval(() => {
       if (!document.hidden) load()
     }, 3000)
     return () => {
       keep = false
+      window.removeEventListener('focus', load)
       clearInterval(t)
     }
   }, [project, past])
@@ -122,7 +124,11 @@ function Main() {
       <main className="center">
         {error ||
           (empty ? (
-            'No projects yet. Ask Codex to start a Forma project.'
+            <div className="emptyStudio">
+              <h1>Start a Forma project</h1>
+              <p>Save a brief for your agent or open an existing design through the CLI.</p>
+              <NewBrief />
+            </div>
           ) : (
             <LoaderCircle className="spin" />
           ))}
@@ -160,26 +166,25 @@ function Studio({
   refresh: () => Promise<void>
 }) {
   const p = s.project
-  const [tab, openTab] = useState('Directions'),
-    [dialog, show] = useState(''),
+  const discovery = p.directions.length === 1 && p.directions[0].id === 'discovery'
+  const [dialog, setDialog] = useState<ReviewDialog>()
+  const show = (kind: Panel) => setDialog({ kind })
+  const [tab, openTab] = useState(discovery ? 'Product' : 'Directions'),
     [pick, focus] = useState<Pick>(),
     [compare, against] = useState<Snapshot>(),
     [comparisonKey, setComparisonKey] = useState('')
   const [view, display] = useState<Viewer>(defaults),
     [zoom, setZoom] = useState(false),
-    [pinning, pin] = useState(false),
-    [anchor, mark] = useState<Anchor>()
-  const [msg, say] = useState(''),
-    [issue, warn] = useState(''),
-    [content, write] = useState(''),
-    [waiting, wait] = useState(false)
-  const [scope, scopeFor] = useState(''),
-    [active, track] = useState<Record<string, string>>({}),
-    [thread, replyTo] = useState<Comment>()
+    [pinning, pin] = useState(false)
+  const [msg, say] = useState('')
+  const [active, track] = useState<Record<string, string>>({})
+  const [taskId, chooseTask] = useState('')
+  const [featured, setFeatured] = useState('')
+  const [order, setOrder] = useState<string[]>([])
+  const blind = order.length > 0
   const [offset, turn] = useState(0)
   const canvas = useRef<HTMLDivElement>(null)
   const [slide, highlight] = useState(0)
-  const [reviewRevision, reviewAt] = useState(s.revision)
   const [previousLive, previousTrack] = useState('')
   const scrollToSlide = (index: number) => {
     const container = canvas.current
@@ -196,15 +201,31 @@ function Studio({
   const open = s.comments.filter((c) => !c.resolved)
   const revisionNo = s.history.length - s.history.findIndex((h) => h.revision === s.revision)
   const single = pick && locate(p, pick.key).state ? locate(p, pick.key).dir : undefined
-  const directionList = single ? [single] : p.directions.slice(offset, offset + 3)
-  const hide = () => {
-    show('')
-    write('')
-    warn('')
-    mark(undefined)
-    replyTo(undefined)
+  const available = single ? [single] : p.directions.slice(offset, offset + 3)
+  const directionList = blind
+    ? [...available].sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id))
+    : available
+  const spotlight = directionList.find((d) => d.id === featured) ?? directionList[0]
+  const landscape = !single && directionList.some((d) => d.width > d.height)
+  const changeMask = () => {
+    if (blind) setOrder([])
+    else {
+      const shuffled = available.map((d) => d.id)
+      for (let i = shuffled.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1))
+        ;[shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]]
+      }
+      setOrder(shuffled)
+    }
+    display((v) => ({ ...v, reset: v.reset + 1 }))
+    track({})
+    pin(false)
+    setFeatured('')
+    scrollToSlide(0)
   }
+  const hide = () => setDialog(undefined)
   const reset = () => {
+    chooseTask('')
     display((v) => ({ ...v, reset: v.reset + 1 }))
     track({})
     pin(false)
@@ -212,6 +233,8 @@ function Studio({
   function changeTab(name: string) {
     track({})
     openTab(name)
+    chooseTask('')
+    setOrder([])
     focus(undefined)
     against(undefined)
     setZoom(false)
@@ -231,7 +254,7 @@ function Studio({
   }, [s.revision])
   useEffect(() => {
     function key(e: KeyboardEvent) {
-      if (e.key === 'Escape' && !dialog) {
+      if (e.key === 'Escape' && !dialog && !document.querySelector('dialog[open]')) {
         if (pinning) pin(false)
         else if (compare) against(undefined)
         else if (single) changeTab('Directions')
@@ -254,54 +277,33 @@ function Studio({
         fontScale: point.anchor?.fontScale,
       }))
   }
-  const submit = async (path: string, values: unknown, success: string) => {
-    if (waiting) return
-    wait(true)
-    warn('')
-    try {
-      await api(path + params(p.id, reviewRevision), values)
-      await refresh()
-      hide()
-      say(success)
-    } catch (e: any) {
-      warn(e.message)
-    } finally {
-      wait(false)
-    }
-  }
-  const begin = (a: Anchor) => {
-    reviewAt(s.revision)
+  const begin = (anchor: Anchor) => {
     pin(false)
-    mark(a)
-    show('write')
+    const option = directionList.findIndex((d) => d.id === locate(p, anchor.key).dir?.id)
+    const mask = blind && option >= 0 ? 'Option ' + String.fromCharCode(65 + option + offset) : undefined
+    setDialog({ kind: 'write', revision: s.revision, anchor, mask })
   }
-  const approve = (d?: Direction) => {
-    reviewAt(s.revision)
-    scopeFor(d ? 'direction:' + d.id : 'handoff')
-    show('approve')
-  }
-  const scopeDir = p.directions.find((d) => 'direction:' + d.id === scope)
-  const keyFor = (d: Direction) => (single && pick ? pick.key : d.start)
+  const approve = (dir?: Direction) =>
+    setDialog({ kind: 'approve', revision: s.revision, scope: dir ? 'direction:' + dir.id : 'handoff' })
+  const shared = sharedTasks(p, directionList)
+  const task = shared.find((t) => t.id === taskId)
+  const keyFor = (d: Direction) => (single && pick ? pick.key : (task?.routes[d.id] ?? d.start))
   const currentKey = (d: Direction) =>
     active[d.id] && locate(p, active[d.id]).state ? active[d.id] : keyFor(d)
   const retrieve = async (rev: string) => {
-    try {
-      const result: Snapshot = (await api('project' + params(p.id, rev)))!.data
-      const preferred = single
-        ? currentKey(single)
-        : p.directions.find((d) => d.id === s.selected)?.start || p.directions[0].start
-      const found = locate(result.project, preferred).state
-        ? preferred
-        : p.screens
-            .flatMap((x) => x.states.map((st) => x.id + '/' + st.id))
-            .find((k) => locate(result.project, k).state)
-      if (!found) throw Error('These versions have no shared screen states.')
-      present({ key: found })
-      setComparisonKey(found)
-      against(result)
-    } catch (e: any) {
-      warn(e.message)
-    }
+    const result: Snapshot = (await api('project' + params(p.id, rev)))!.data
+    const preferred = single
+      ? currentKey(single)
+      : p.directions.find((d) => d.id === s.selected)?.start || p.directions[0].start
+    const found = locate(result.project, preferred).state
+      ? preferred
+      : p.screens
+          .flatMap((x) => x.states.map((st) => x.id + '/' + st.id))
+          .find((k) => locate(result.project, k).state)
+    if (!found) throw Error('These versions have no shared screen states.')
+    present({ key: found })
+    setComparisonKey(found)
+    against(result)
   }
   const live = single ? currentKey(single) : ''
   const updateView = (settings: Partial<Viewer>) => {
@@ -314,6 +316,7 @@ function Studio({
   const isDark = view.theme === 'dark'
   const slides = single ? 2 : directionList.length
   const cta = (d: Direction) => {
+    if (discovery || blind) return null
     const picked = d.id === s.selected
     return (
       <button disabled={old || picked} className={picked ? 'chosen' : 'selectDir'} onClick={() => approve(d)}>
@@ -330,17 +333,6 @@ function Studio({
         )}
       </button>
     )
-  }
-  const viewInfo = (a: Anchor) => {
-    const { width, height, theme, locale, fontScale } = a
-    return [
-      width && height ? width + ' × ' + height : '',
-      locale,
-      theme,
-      fontScale && fontScale > 1 ? Math.round(fontScale * 100) + '% text' : '',
-    ]
-      .filter(Boolean)
-      .join(' · ')
   }
   return (
     <div className="studio">
@@ -438,12 +430,22 @@ function Studio({
                   </button>
                 </div>
               )}
-              <button className="quiet" onClick={() => show('brief')}>
-                <BookOpen />
-                Brief
-              </button>
+              {!blind && (
+                <button className="quiet" onClick={() => show('brief')}>
+                  <BookOpen />
+                  Brief
+                </button>
+              )}
               {!single && p.directions.length > 3 && (
-                <select aria-label="Directions group" value={offset} onChange={(e) => turn(+e.target.value)}>
+                <select
+                  aria-label="Directions group"
+                  value={offset}
+                  onChange={(e) => {
+                    turn(+e.target.value)
+                    chooseTask('')
+                    setOrder([])
+                  }}
+                >
                   {Array.from({ length: Math.ceil(p.directions.length / 3) }, (_, i) => (
                     <option key={i} value={i * 3}>
                       {i * 3 + 1}–{Math.min(i * 3 + 3, p.directions.length)}
@@ -453,6 +455,47 @@ function Studio({
               )}
             </div>
             <div className="tools">
+              {!single && directionList.length > 1 && (
+                <button
+                  aria-label="Blind comparison"
+                  title={
+                    blind
+                      ? 'Reveal names and reset the prototypes'
+                      : 'Shuffle and restart without recommendations'
+                  }
+                  aria-pressed={blind}
+                  onClick={changeMask}
+                  className={blind ? 'blindOn' : ''}
+                >
+                  {blind ? (
+                    <>
+                      <Eye />
+                      Reveal
+                    </>
+                  ) : (
+                    <EyeOff />
+                  )}
+                </button>
+              )}
+              {!single && shared.length > 0 && (
+                <select
+                  className="sharedStage"
+                  aria-label="Compare the same task"
+                  title="Start every direction at the same task"
+                  value={task?.id ?? ''}
+                  onChange={(e) => {
+                    reset()
+                    chooseTask(e.target.value)
+                  }}
+                >
+                  <option value="">Compare a task</option>
+                  {shared.map((t) => (
+                    <option key={t.id} value={t.id}>
+                      {t.name}
+                    </option>
+                  ))}
+                </select>
+              )}
               {single && (
                 <button
                   title={zoom ? 'Fit to screen' : 'Actual size'}
@@ -484,11 +527,12 @@ function Studio({
               <i className="divider" />
               <button
                 aria-pressed={pinning}
+                aria-label={pinning ? 'Cancel' : 'Pin comment'}
                 className={pinning ? 'primary' : 'border'}
                 onClick={() => pin(!pinning)}
               >
                 <MessageSquarePlus />
-                {pinning ? 'Cancel' : 'Pin comment'}
+                <span className="pinLabel">{pinning ? 'Cancel' : 'Pin comment'}</span>
               </button>
             </div>
           </div>
@@ -506,7 +550,12 @@ function Studio({
                 ),
               )
             }}
-            className={'canvas' + (single ? ' focused' : '') + (compare ? ' comparing' : '')}
+            className={
+              'canvas' +
+              (single ? ' focused' : '') +
+              (compare ? ' comparing' : '') +
+              (landscape ? ' landscape' : '')
+            }
             style={{ '--count': directionList.length } as React.CSSProperties}
           >
             {compare && oldDir && (
@@ -536,26 +585,33 @@ function Studio({
               </div>
             )}
             {directionList.map((d, i) => (
-              <div className="design" key={d.id}>
+              <div className={'design' + (spotlight === d ? ' heroPreview' : '')} key={d.id}>
                 <div className="designHead">
                   {!single ? (
                     <>
-                      <span className="letter">{String.fromCharCode(65 + i + offset)}</span>
-                      <h2>{d.name}</h2>
-                      {d.recommended && (
+                      {!blind && <span className="letter">{String.fromCharCode(65 + i + offset)}</span>}
+                      <h2>{blind ? 'Option ' + String.fromCharCode(65 + i + offset) : d.name}</h2>
+                      {!blind && d.recommended && (
                         <span className="recommend" title="Recommended">
                           <Star size={12} fill="currentColor" />
                           <span>Recommended</span>
                         </span>
                       )}
-                      <button
-                        className="icon end"
-                        aria-label={'Expand ' + d.name}
-                        title="Expand preview"
-                        onClick={() => present({ key: currentKey(d) })}
-                      >
-                        <Maximize2 />
-                      </button>
+                      {landscape && d !== spotlight && (
+                        <button className="switchHero" onClick={() => setFeatured(d.id)}>
+                          Enlarge
+                        </button>
+                      )}
+                      {!blind && (
+                        <button
+                          className="icon end"
+                          aria-label={'Expand ' + d.name}
+                          title="Expand preview"
+                          onClick={() => present({ key: currentKey(d) })}
+                        >
+                          <Maximize2 />
+                        </button>
+                      )}
                     </>
                   ) : (
                     <>
@@ -590,7 +646,7 @@ function Studio({
                 </div>
                 <Device
                   s={s}
-                  dir={d}
+                  dir={blind ? { ...d, name: 'Option ' + String.fromCharCode(65 + i + offset) } : d}
                   view={view}
                   route={keyFor(d)}
                   choosing={pinning}
@@ -601,7 +657,22 @@ function Studio({
                   pin={pick?.anchor?.key === live ? pick.anchor : undefined}
                 />
                 <div className="foot">
-                  {single ? (
+                  {blind ? (
+                    <button
+                      onClick={() =>
+                        begin({
+                          key: currentKey(d),
+                          locale: view.locale,
+                          theme: view.theme,
+                          width: d.width,
+                          height: d.height,
+                        })
+                      }
+                    >
+                      <MessageSquarePlus />
+                      Comment
+                    </button>
+                  ) : single ? (
                     <>
                       <button
                         onClick={() =>
@@ -631,9 +702,10 @@ function Studio({
             {single && !compare && now && (
               <aside>
                 <h2>{single.name}</h2>
-                <p>{single.rationale}</p>
+                {single.rationale !== now.state?.goal && <p>{single.rationale}</p>}
                 <h3>Current task</h3>
                 <p>{now.state?.goal}</p>
+                <Why s={s} live={live} present={present} comment={begin} />
                 <h3>Preview size</h3>
                 <select
                   aria-label="Preview size"
@@ -693,6 +765,8 @@ function Studio({
             )}
           </div>
         </main>
+      ) : tab === 'Product' ? (
+        <Product s={s} present={present} comment={begin} />
       ) : tab === 'Flow map' ? (
         <Catalog s={s} present={present} />
       ) : tab === 'System' ? (
@@ -705,9 +779,12 @@ function Studio({
       <footer className="status">
         <span>
           <i className="liveDot" />
-          Interactive preview<span className="muted"> · Sample data</span>
+          {blind ? 'Blind comparison' : tab === 'Directions' ? 'Interactive preview' : p.name}
+          <span className="muted">
+            {blind ? 'Recommendations hidden' : tab === 'Directions' ? ' · Sample data' : ' · ' + tab}
+          </span>
         </span>
-        {review && !old && !s.handoffApproved && (
+        {!blind && review && !old && !s.handoffApproved && (
           <button className="reviewLink" onClick={() => show('brief')}>
             <BookOpen />
             Review requested
@@ -723,7 +800,7 @@ function Studio({
               : 'Review findings'
             : 'Preview checks'}
         </button>
-        {s.selected && (
+        {!blind && s.selected && (
           <button className="textAction" disabled={old || s.handoffApproved} onClick={() => approve()}>
             {s.handoffApproved ? (
               <>
@@ -746,223 +823,18 @@ function Studio({
         </div>
       )}
       {dialog && (
-        <Layer
-          close={hide}
-          title={
-            {
-              projects: 'Projects',
-              history: 'Version history',
-              brief: 'Design brief',
-              comments: 'Comments',
-              write: 'Leave a comment',
-              reply: 'Reply to comment',
-              approve: scopeDir ? 'Choose ' + scopeDir.name + '?' : 'Approve for handoff?',
-            }[dialog] || ''
-          }
-        >
-          {dialog === 'projects' &&
-            projects.map((x) => (
-              <button
-                className="listLink"
-                key={x.id}
-                onClick={() => {
-                  hide()
-                  choose(x.id)
-                }}
-              >
-                {x.name}
-                {x.id === p.id ? <Check /> : <ChevronRight />}
-              </button>
-            ))}
-          {dialog === 'history' &&
-            s.history.map((h, i) => (
-              <article key={h.revision}>
-                <div className="row">
-                  <b>v{s.history.length - i}</b>
-                  <small>{when(h.at)}</small>
-                  {s.revision === h.revision && <Badge text="Viewing" />}
-                </div>
-                <h3>{h.message}</h3>
-                <small>
-                  {h.changed.length} changed · {h.revision.slice(0, 8)}
-                </small>
-                {h.revision !== s.revision && (
-                  <div className="row">
-                    <button
-                      className="border"
-                      onClick={() => {
-                        changeTab('Directions')
-                        setPast(h.revision === s.latest ? '' : h.revision)
-                      }}
-                    >
-                      View
-                    </button>
-                    <button className="border" onClick={() => retrieve(h.revision)}>
-                      Compare
-                    </button>
-                  </div>
-                )}
-              </article>
-            ))}
-          {dialog === 'brief' && (
-            <>
-              <h3>{p.name}</h3>
-              <p>{p.brief}</p>
-              {review && <p className="highlight">{review.note}</p>}
-              <h3>What to try</h3>
-              <ol>
-                {p.scenarios?.map((v, i) => <li key={i}>{v}</li>) || <li>Walk through the main task.</li>}
-              </ol>
-              {p.directions.map((d) => (
-                <article key={d.id}>
-                  <b>{d.name}</b> {d.recommended && <Badge text="Recommended" />}
-                  <p>{d.rationale}</p>
-                </article>
-              ))}
-            </>
-          )}
-          {dialog === 'comments' && (
-            <>
-              {!s.comments.length && (
-                <div className="empty">
-                  <MessageSquare />
-                  <h3>No comments yet</h3>
-                  <p>
-                    Pin a comment to a specific element or open a direction to comment on its current state.
-                  </p>
-                  <button
-                    className="primary"
-                    onClick={() => {
-                      changeTab('Directions')
-                      pin(true)
-                    }}
-                  >
-                    Pin comment
-                  </button>
-                </div>
-              )}
-              {s.comments.map((c) => (
-                <article key={c.id}>
-                  <div className="row">
-                    <Badge
-                      text={c.resolved ? 'Resolved' : c.stale ? 'Earlier version' : 'Queued'}
-                      positive={c.resolved}
-                    />
-                    <small>{when(c.at)}</small>
-                  </div>
-                  <button
-                    className="link"
-                    onClick={() => present({ key: c.anchor.key, revision: c.revision, anchor: c.anchor })}
-                  >
-                    {label(p, c.anchor.key)}
-                    <ArrowUpRight />
-                  </button>
-                  {c.anchor.excerpt && <small>{c.anchor.excerpt}</small>}
-                  <p className="body">{c.body}</p>
-                  {c.anchor.reference && (
-                    <details className="commentImage">
-                      <summary>Saved state preview</summary>
-                      <Picture
-                        s={s}
-                        revision={c.revision}
-                        file={c.anchor.reference}
-                        alt={label(p, c.anchor.key)}
-                      />
-                    </details>
-                  )}
-                  {c.replies.map((r) => (
-                    <p key={r.id} className="reply">
-                      {r.body}
-                      <small>
-                        {when(r.at)} · {r.revision.slice(0, 7)}
-                      </small>
-                    </p>
-                  ))}
-                  {!old && (
-                    <button
-                      className="border"
-                      onClick={() => {
-                        reviewAt(s.revision)
-                        replyTo(c)
-                        show('reply')
-                      }}
-                    >
-                      Reply
-                    </button>
-                  )}
-                </article>
-              ))}
-            </>
-          )}
-          {dialog === 'approve' && reviewRevision !== s.revision && (
-            <p className="problem" role="alert">
-              A new version arrived. Close this dialog and review it before approving.
-            </p>
-          )}
-          {dialog === 'approve' && reviewRevision === s.revision && (
-            <p>
-              {scopeDir
-                ? 'Use this direction for the rest of ' + p.name + '. The other designs stay available.'
-                : 'Approve version ' +
-                  revisionNo +
-                  ' of ' +
-                  p.name +
-                  ' for export. This records a design decision only. It does not change the app.'}
-            </p>
-          )}
-          {dialog === 'write' && anchor && (
-            <>
-              <b>{label(p, anchor.key)}</b>
-              {anchor.excerpt && <p>{anchor.excerpt}</p>}
-              <small>{viewInfo(anchor)}</small>
-            </>
-          )}
-          {dialog === 'reply' && thread && <p>{thread.body}</p>}
-          {['approve', 'reply', 'write'].includes(dialog) && (
-            <form
-              onSubmit={(e) => {
-                e.preventDefault()
-                if (dialog === 'approve') submit('approve', { scope, note: content }, 'Decision saved')
-                else if (dialog === 'reply') submit('reply', { id: thread!.id, body: content }, 'Reply saved')
-                else submit('comment', { anchor, body: content }, 'Comment queued for Codex')
-              }}
-            >
-              <textarea
-                aria-label="Feedback"
-                maxLength={6000}
-                autoFocus
-                placeholder={dialog === 'approve' ? 'Add a note for Codex (optional)' : 'What should change?'}
-                value={content}
-                onChange={(e) => write(e.target.value)}
-              />
-              {dialog !== 'approve' && <small>Codex will read this on its next project check.</small>}
-              <div className="row buttons">
-                <button type="button" onClick={hide}>
-                  Cancel
-                </button>
-                <button
-                  className="primary"
-                  disabled={
-                    waiting || (dialog === 'approve' ? reviewRevision !== s.revision : !content.trim())
-                  }
-                >
-                  {dialog === 'approve'
-                    ? scopeDir
-                      ? 'Choose direction'
-                      : 'Approve handoff'
-                    : dialog === 'reply'
-                      ? 'Send reply'
-                      : 'Save comment'}
-                </button>
-              </div>
-            </form>
-          )}
-          {issue && (
-            <p className="problem" role="alert">
-              {issue}
-            </p>
-          )}
-        </Layer>
+        <ReviewSheet
+          {...{ s, projects, choose, hide, present, retrieve, refresh, say }}
+          pane={dialog}
+          startPin={() => {
+            changeTab('Directions')
+            pin(true)
+          }}
+          loadRevision={(rev) => {
+            changeTab('Directions')
+            setPast(rev === s.latest ? '' : rev)
+          }}
+        />
       )}
     </div>
   )

@@ -7,9 +7,9 @@ import type { Target } from '../src/types.ts'
 
 const root = resolve(process.argv[2] ?? join(dataRoot, 'matrix'))
 mkdirSync(root, { recursive: true })
-for (const id of ['wayfare', 'roster']) {
+for (const id of ['wayfare', 'roster', 'service']) {
   const source = readSource(join(base, 'examples', id))
-  const narrow = id === 'wayfare' ? 320 : 1024
+  const narrow = id === 'roster' ? 1024 : 320
   const sizes: Omit<Target, 'key'>[] = [
     {},
     { fontScale: 1.5 },

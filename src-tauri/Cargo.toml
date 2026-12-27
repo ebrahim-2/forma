@@ -1,0 +1,28 @@
+[package]
+name = "forma-desktop"
+version = "1.1.0"
+edition = "2021"
+description = "Local review studio for AI-authored apps"
+license = "Apache-2.0"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+rusqlite = { version = "0.43", features = ["bundled"] }
+uuid = { version = "1", features = ["v4"] }
+sha2 = "0.11"
+anyhow = "1"
+time = { version = "0.3", features = ["formatting"] }
+
+[features]
+default = ["custom-protocol"]
+custom-protocol = ["tauri/custom-protocol"]
+acceptance = []
+
+[profile.release]
+strip = "debuginfo"
+opt-level = 2

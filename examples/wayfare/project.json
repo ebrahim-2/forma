@@ -833,5 +833,140 @@
         "primary-action"
       ]
     }
-  ]
+  ],
+  "product": {
+    "mode": "new",
+    "audience": "Two travelers choosing a stay on a phone, comparing price, location and amenities.",
+    "outcome": "Choose an available room in Oia for two without losing trip details if a hotel sells out.",
+    "thesis": "Give each stay a sense of place. Keep location, dates and nightly cost visible when a choice gets difficult.",
+    "preserve": [
+      "June 12–15, two guests and a €200 nightly ceiling as starting inputs.",
+      "Keep dates, budget and the late arrival request through a sellout."
+    ],
+    "platforms": {
+      "web": "Expose prices and actions to keyboard users. Keep dates and currency legible on narrow screens.",
+      "ios": "Check safe areas, larger text and swipe-back behavior before shipping a native flow.",
+      "android": "Check system back, keyboard insets and resizable windows on the native implementation."
+    },
+    "references": [
+      {
+        "id": "trip-brief",
+        "kind": "reference",
+        "source": "Wayfare sample brief and sample scenarios",
+        "insight": "Use the same three fictional stays and the same sellout in every direction."
+      },
+      {
+        "id": "comparison-cost",
+        "kind": "assumption",
+        "insight": "Seeing prices together may make the budget tradeoff easier to judge."
+      },
+      {
+        "id": "recovery-cost",
+        "kind": "assumption",
+        "insight": "A traveler who has already entered trip details may abandon a booking if asked to start over."
+      }
+    ],
+    "requirements": [
+      {
+        "id": "compare",
+        "statement": "Make price, place and availability easy to compare.",
+        "acceptance": "The budget can be changed and the selected stay shows a nightly price before confirmation.",
+        "targets": [
+          "map-search/ready",
+          "map-search/filters",
+          "map-details/ready",
+          "shortlist-search/ready",
+          "shortlist-search/filters",
+          "shortlist-details/ready",
+          "guided-search/ready",
+          "guided-search/filters",
+          "guided-details/ready",
+          "shortlist-search/compare"
+        ],
+        "sources": [
+          "trip-brief",
+          "comparison-cost"
+        ]
+      },
+      {
+        "id": "recover",
+        "statement": "Offer a usable alternative after the first choice sells out.",
+        "acceptance": "The second booking keeps dates, nightly limit and late arrival preference without re-entry.",
+        "targets": [
+          "map-checkout/ready",
+          "map-checkout/sold-out",
+          "map-confirmation/ready",
+          "shortlist-checkout/ready",
+          "shortlist-checkout/sold-out",
+          "shortlist-confirmation/ready",
+          "guided-checkout/ready",
+          "guided-checkout/sold-out",
+          "guided-confirmation/ready"
+        ],
+        "sources": [
+          "trip-brief",
+          "recovery-cost"
+        ]
+      }
+    ],
+    "decisions": [
+      {
+        "id": "coastal-prices",
+        "choice": "Put interactive price markers on an illustrative map.",
+        "reason": "Travelers who prioritize location can compare the cost of staying in different parts of Oia.",
+        "rejected": "A separate map screen that hides prices.",
+        "targets": [
+          "map-search/ready"
+        ],
+        "requirements": [
+          "compare"
+        ]
+      },
+      {
+        "id": "compare-first",
+        "choice": "Recommend the shortlist for this brief.",
+        "reason": "All three rates are available in a single view, so the traveler can weigh location against the nightly limit.",
+        "rejected": "Requiring each stay to be opened to see its price.",
+        "targets": [
+          "shortlist-search/ready",
+          "shortlist-search/compare"
+        ],
+        "requirements": [
+          "compare"
+        ]
+      },
+      {
+        "id": "one-priority",
+        "choice": "Ask for one preference before recommending a stay.",
+        "reason": "Travelers who know what matters most can go straight to a match.",
+        "rejected": "A multi-step preference questionnaire.",
+        "targets": [
+          "guided-search/ready"
+        ],
+        "requirements": [
+          "compare"
+        ]
+      },
+      {
+        "id": "keep-trip",
+        "choice": "Keep trip details when switching to a different room.",
+        "reason": "The unavailable room changed. The travelers, dates and late arrival request are still valid.",
+        "rejected": "Sending the traveler back to a blank search.",
+        "targets": [
+          "map-checkout/ready",
+          "map-checkout/sold-out",
+          "map-confirmation/ready",
+          "shortlist-checkout/ready",
+          "shortlist-checkout/sold-out",
+          "shortlist-confirmation/ready",
+          "guided-checkout/ready",
+          "guided-checkout/sold-out",
+          "guided-confirmation/ready"
+        ],
+        "requirements": [
+          "recover"
+        ]
+      }
+    ]
+  }
 }

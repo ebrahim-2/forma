@@ -5,7 +5,7 @@ import type { Files, Source, Project } from './types.ts'
 
 export const slug = z.string().regex(/^[a-z0-9][a-z0-9-]{0,79}$/)
 export const revision = z.string().regex(/^[0-9a-f]{40,64}$/)
-const key = z.string().regex(/^[a-z0-9-]{1,80}\/[a-z0-9-]{1,80}$/)
+export const stateKey = z.string().regex(/^[a-z0-9-]{1,80}\/[a-z0-9-]{1,80}$/)
 export const view = {
   fontScale: z.number().min(1).max(2).optional(),
   locale: z
@@ -16,9 +16,9 @@ export const view = {
   width: z.number().int().min(200).max(2400).optional(),
   height: z.number().int().min(200).max(2600).optional(),
 }
-export const targetSchema = z.strictObject({ key, ...view })
+export const targetSchema = z.strictObject({ key: stateKey, ...view })
 export const anchorSchema = z.strictObject({
-  key,
+  key: stateKey,
   ...view,
   element: z.string().max(300).optional(),
   excerpt: z.string().max(500).optional(),
@@ -29,7 +29,7 @@ export const anchorSchema = z.strictObject({
   x: z.number().min(0).max(1).optional(),
   y: z.number().min(0).max(1).optional(),
 })
-const text = z.string().trim().min(1).max(10000)
+export const text = z.string().trim().min(1).max(10000)
 const styles = z.record(z.string().min(1).max(150), z.string().max(5000))
 const step = z.strictObject({
   click: text.optional(),
@@ -38,20 +38,54 @@ const step = z.strictObject({
   expect: text.optional(),
   press: text.optional(),
 })
-const state = z.strictObject({
+export const stateSchema = z.strictObject({
   id: slug,
   name: text,
   goal: text,
   next: z
-    .array(z.strictObject({ action: text, to: key, when: text.optional(), outcome: text.optional() }))
+    .array(z.strictObject({ action: text, to: stateKey, when: text.optional(), outcome: text.optional() }))
     .optional(),
   steps: z.array(step).max(100).optional(),
 })
 const platforms = z.array(text).min(1).max(50)
+export const insightSchema = z.strictObject({
+  id: slug,
+  kind: z.enum(['observation', 'assumption', 'reference']),
+  insight: text,
+  source: text.optional(),
+})
+export const requirementSchema = z.strictObject({
+  id: slug,
+  statement: text,
+  acceptance: text,
+  targets: z.array(stateKey),
+  sources: z.array(slug).optional(),
+})
+export const decisionSchema = z.strictObject({
+  id: slug,
+  choice: text,
+  reason: text,
+  rejected: text.optional(),
+  requirements: z.array(slug).optional(),
+  targets: z.array(stateKey),
+})
+export const intentSchema = z.strictObject({
+  mode: z.enum(['new', 'redesign', 'enhance']),
+  audience: text,
+  outcome: text,
+  thesis: text,
+  preserve: z.array(text).optional(),
+  questions: z.array(text).optional(),
+  platforms: z.record(text, text).optional(),
+  references: z.array(insightSchema).optional(),
+  requirements: z.array(requirementSchema).optional(),
+  decisions: z.array(decisionSchema).optional(),
+})
 export const schema = z.strictObject({
   id: slug,
   name: text,
   brief: text,
+  product: intentSchema.optional(),
   platforms,
   directions: z
     .array(
@@ -60,7 +94,7 @@ export const schema = z.strictObject({
         name: text,
         rationale: text,
         accent: text,
-        start: key,
+        start: stateKey,
         tokens: styles,
         width: view.width.unwrap(),
         height: view.height.unwrap(),
@@ -75,7 +109,7 @@ export const schema = z.strictObject({
         name: text,
         direction: slug,
         flow: text,
-        states: z.array(state).min(1),
+        states: z.array(stateSchema).min(1),
         entry: text.optional(),
         components: z.array(slug).optional(),
         requiredStates: z.array(slug).optional(),
@@ -137,6 +171,7 @@ export function validate({ project: p, files }: Source) {
     )
     for (const state of screen.states) keys.set(screen.id + '/' + state.id, screen.direction)
   }
+  if (p.product) validateLinks(p.product, keys, p.platforms)
   for (const d of p.directions) if (keys.get(d.start) !== d.id) throw Error('Invalid start for ' + d.id)
   for (const screen of p.screens)
     for (const state of screen.states)
@@ -144,6 +179,41 @@ export function validate({ project: p, files }: Source) {
         if (keys.get(link.to) !== screen.direction)
           throw Error('Broken transition ' + screen.id + ' to ' + link.to)
       }
+}
+function validateLinks(
+  product: NonNullable<Project['product']>,
+  keys: Map<string, string>,
+  platforms: string[],
+) {
+  const { references = [], requirements = [], decisions = [] } = product
+  const sources = references.map((r) => r.id)
+  const rules = requirements.map((r) => r.id)
+  unique(sources, 'reference ID')
+  unique(rules, 'requirement ID')
+  unique(
+    decisions.map((d) => d.id),
+    'decision ID',
+  )
+  for (const platform of Object.keys(product.platforms ?? {})) {
+    if (!platforms.includes(platform)) throw Error('Unknown platform in product intent ' + platform)
+  }
+  for (const ref of references) {
+    if (ref.kind !== 'assumption' && !ref.source)
+      throw Error('Missing source for ' + ref.id + '. Mark unverified ideas as assumptions.')
+  }
+  for (const item of [...requirements, ...decisions]) {
+    unique(item.targets, 'target on ' + item.id)
+    for (const target of item.targets)
+      if (!keys.has(target)) throw Error('Unknown target ' + target + ' on ' + item.id)
+  }
+  for (const item of requirements) {
+    for (const ref of item.sources ?? [])
+      if (!sources.includes(ref)) throw Error('Unknown source ' + ref + ' on ' + item.id)
+  }
+  for (const item of decisions) {
+    for (const rule of item.requirements ?? [])
+      if (!rules.includes(rule)) throw Error('Unknown requirement ' + rule + ' on ' + item.id)
+  }
 }
 export function sourceFrom(files: Files): Source {
   if (!Object.hasOwn(files, 'project.json')) throw Error('Expected project.json at the root')

@@ -1,0 +1,187 @@
+// Compiled only in the acceptance build. Its store must be an isolated fixture.
+;(async () => {
+  if (window !== window.top) return
+  const errors = [],
+    messages = [],
+    timings = {}
+  const all = (selector) => Array.from(document.querySelectorAll(selector))
+  const el = (selector) => document.querySelector(selector)
+  const find = (name) =>
+    all('button').find((b) => b.getAttribute('aria-label') === name || b.innerText.trim() === name)
+  const elapsed = () => Math.round(performance.now())
+  const finish = (result) => window.__TAURI_INTERNALS__.invoke('audit_result', { result })
+  addEventListener('error', (e) => errors.push(String(e.message || 'resource failed')))
+  addEventListener('unhandledrejection', (e) => errors.push(String(e.reason)))
+  addEventListener('securitypolicyviolation', (e) =>
+    errors.push('CSP ' + e.violatedDirective + ' ' + String(e.blockedURI).slice(0, 35)),
+  )
+  addEventListener('message', (e) => {
+    if (e.data?.type?.startsWith('forma:')) messages.push([e.data.type, e.origin, e.data.key])
+  })
+  const sleep = (ms) => new Promise((done) => setTimeout(done, ms))
+  const tick = () => new Promise((done) => requestAnimationFrame(done))
+  const wait = async (test, desc) => {
+    const deadline = performance.now() + 9500
+    while (!test()) {
+      if (performance.now() > deadline) throw Error('Timeout ' + desc)
+      await sleep(12)
+    }
+  }
+  const click = async (name) => {
+    await wait(() => find(name), 'button ' + name)
+    find(name).click()
+    await tick()
+  }
+  const ready = (n) => wait(() => all('[data-ready]').length === n, n + ' live designs')
+  const set = (input, value) => {
+    Object.getOwnPropertyDescriptor(Object.getPrototypeOf(input), 'value').set.call(input, value)
+    input.dispatchEvent(new Event(input.tagName === 'SELECT' ? 'change' : 'input', { bubbles: true }))
+  }
+  const boardReady = (n) =>
+    el('[data-count]')?.dataset.count === String(n) &&
+    all('.tile img').length > 0 &&
+    all('.tile img').length === all('.tile').length &&
+    all('.tile img').every((i) => i.complete && i.naturalWidth)
+  try {
+    await wait(() => el('nav'), 'studio chrome')
+    timings.shell = elapsed()
+    await ready(3)
+    timings.interactive = elapsed()
+    const session = window.__FORMA_SESSION__
+    const api = (request, key = session) =>
+      window.__TAURI_INTERNALS__.invoke('review_request', { session: key, request })
+    if (
+      await api({ action: 'projects' }, 'bad').then(
+        () => true,
+        () => false,
+      )
+    )
+      throw Error('Unauthenticated request accepted')
+    if (
+      !all('iframe').every(
+        (frame) => frame.getAttribute('sandbox') === 'allow-scripts' && !frame.contentDocument,
+      )
+    )
+      throw Error('Preview isolation failed')
+    await click('Flow map')
+    await wait(() => boardReady(19), 'thumbnails')
+    timings.firstBoard = elapsed()
+    await click('Product')
+    await click('System')
+    await click('Coverage')
+    await click('Directions')
+    await ready(3)
+    const { data: p } = await api({ action: 'project', id: 'wayfare' })
+    const event = (action, payload, revision = p.revision) =>
+      api({ action, payload, id: 'wayfare', revision })
+    const pin = await event('comment', {
+      body: 'Acceptance pin',
+      anchor: {
+        key: 'map-search/ready',
+        element: 'open-stay',
+        x: 0.4,
+        y: 0.8,
+        locale: 'en',
+        theme: 'light',
+        width: 390,
+        height: 780,
+      },
+    })
+    if (!pin.data.anchor.reference) throw Error('Missing matching reference')
+    await event('reply', { id: pin.data.id, body: 'Check this item' })
+    if (
+      await event('approve', { scope: 'handoff' }).then(
+        () => true,
+        () => false,
+      )
+    )
+      throw Error('Approved without a choice')
+    if (
+      await event('approve', { scope: 'direction:map' }, '0'.repeat(40)).then(
+        () => true,
+        () => false,
+      )
+    )
+      throw Error('Approved stale revision')
+    await event('approve', { scope: 'direction:map' })
+    await event('approve', { scope: 'handoff' })
+    await click('Project Wayfare')
+    await click('New project')
+    const form = el('.briefForm')
+    for (const [name, value] of Object.entries({
+      name: 'Studio test',
+      role: 'Volunteers',
+      task: 'Join a shift',
+    }))
+      set(form.elements[name], value)
+    await click('Save brief')
+    await wait(() => el('[aria-label="Codex request"]'), 'saved intake')
+    await click('Close')
+    await click('Project Wayfare')
+    await wait(() => el('.briefActions summary'), 'reopen inbox')
+    el('.briefActions summary').click()
+    await wait(() => el('.briefList button'), 'saved item')
+    el('.briefList button').click()
+    await wait(() => el('[aria-label="Codex request"]')?.value.includes('$forma'), 'recover saved prompt')
+    await click('Close')
+    await click('Project Wayfare')
+    await click('Sera')
+    await wait(() => find('Project Sera'), 'Sera')
+    await ready(3)
+    await click('Project Sera')
+    await click('Roster')
+    await wait(() => find('Project Roster'), 'Roster')
+    await ready(1)
+    const projects = await api({ action: 'projects' })
+    if (projects.data.some((p) => p.id === 'scale-lab')) {
+      await click('Project Roster')
+      await click('Scale Lab')
+      await wait(() => find('Project Scale Lab'), 'scale project')
+      await ready(1)
+      await click('Flow map')
+      await wait(() => boardReady(300), 'scale overview')
+      const trials = { overview: [], filter: [], search: [] }
+      const timed = async (metric, count, trigger) => {
+        const t = performance.now()
+        trigger()
+        await tick()
+        await wait(() => boardReady(count), metric)
+        await tick()
+        trials[metric].push(Math.round((performance.now() - t) * 10) / 10)
+      }
+      for (let i = 0; i < 30; i++) {
+        await click('System')
+        const dept = 1 + (i % 10)
+        await timed('overview', 300, () => find('Flow map').click())
+        await timed('filter', 30, () => set(el('[aria-label="All flows"]'), 'Department ' + dept))
+        await timed('search', 3, () =>
+          set(el('[type="search"]'), 'team-' + String((dept - 1) * 10 + 1).padStart(3, '0')),
+        )
+      }
+      for (const [name, samples] of Object.entries(trials)) {
+        samples.sort((a, b) => a - b)
+        timings[name] = { trials: samples.length, median: samples[14], p95: samples[28], max: samples[29] }
+      }
+      if (timings.overview.max > 2000 || timings.search.p95 > 200 || timings.filter.p95 > 200)
+        throw Error('Exceeded board performance budget')
+    }
+    await finish({
+      ok: errors.length === 0,
+      engine: navigator.userAgent,
+      timings,
+      errors,
+      readyMessages: messages.filter((m) => m[0] === 'forma:ready').length,
+    })
+  } catch (e) {
+    await finish({
+      ok: false,
+      message: String(e),
+      errors,
+      messages: messages.slice(-5),
+      session: !!window.__FORMA_SESSION__,
+      url: location.origin,
+      timings,
+      visible: document.body?.innerText.slice(0, 440),
+    })
+  }
+})()
