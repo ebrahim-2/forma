@@ -180,14 +180,14 @@ export function Activity({ s, present, go }: Props) {
     <main className="paper activity">
       <section>
         <header>
-          <h1>Design process</h1>
+          <h1>Codex activity</h1>
           <small>{p.name}</small>
         </header>
-        <p className="activityIntro">{p.brief}</p>
-        <h2>Work log</h2>
+        <p className="activityIntro">See what Codex researched, designed and tested for this project.</p>
+        <h2>Recent work</h2>
         {entries.length === 0 && (
           <p className="noActivity">
-            No work recorded yet. Continue in Codex to add research, decisions and visual checks here.
+            No updates yet. Continue this project in Codex to see its work here.
           </p>
         )}
         {entries.slice(0, limit).map((entry) => {
@@ -247,7 +247,9 @@ export function Activity({ s, present, go }: Props) {
             <p>{s.handoffApproved ? 'Approved for this version' : 'Pending for this version'}</p>
           </div>
         </div>
-        <small>Codex works during active conversations. This log updates when a report is saved.</small>
+        {!status.waiting && status.phase !== 'history' && (
+          <small>Paste the copied request into a Codex chat to continue.</small>
+        )}
       </aside>
     </main>
   )

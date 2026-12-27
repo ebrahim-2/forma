@@ -19,7 +19,7 @@ REV=$("$F" pages service | node -pe 'JSON.parse(require("node:fs").readFileSync(
 "$F" show service --revision "$REV" --page direction:book --key book-conflict/ready
 ```
 
-Open the studio on the same library to see the request. A page alone focuses that page. A key alone uses **All screens**. Supplying both requires the state to be on the requested page. Invalid requests and requests for an older revision leave the previous focus untouched. A focus request never records approval. A request starts queued. Use the returned nonce with `review_status` to distinguish delivery from a pending or deferred request. With **Follow Codex** off, the viewer chooses when to open the request. See [Selection and draft commands](codex-canvas.md).
+Open the studio on the same library to see the request. A page alone focuses that page. A key alone uses **All screens**. Supplying both requires the state to be on the requested page. Invalid requests and requests for an older revision leave the previous focus untouched. A focus request never records approval. A request starts queued. Use the returned nonce with `review_status` to distinguish delivery from a pending or deferred request. With **More → Follow Codex** off, the viewer chooses when to open the request. See [Selection and draft commands](codex-canvas.md).
 
 The CLI and MCP (`forma_pages` and `forma_show`) share page IDs. Use the IDs returned by the library so that translated or duplicate names remain unambiguous.
 

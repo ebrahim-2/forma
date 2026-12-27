@@ -43,7 +43,7 @@ You coordinate the work in this conversation. The desktop app is for exploring d
 
 ## Canvas and design pages
 
-The desktop studio opens projects with designs on **Canvas** and discovery briefs on **Review → Product**. Use **Canvas → Compare** for side-by-side interactive comparisons.
+The desktop studio starts on Home. Use the project name or a targeted show request to open a project. Projects with designs open on **Canvas** and discovery briefs on **More → Project brief**. Use **Compare** for side-by-side interactive comparisons. For one direction use **Preview**. The **More** menu contains Checks, Screen connections, Implementation status, Codex activity and Follow Codex.
 
 - Run `F pages PROJECT` for page IDs and the current revision. Add `--key screen/state` to locate a state or `--page PAGE_ID` to inspect artboards, goals, placements and open comment counts. Follow pagination with `--offset`.
 - Focus the studio with `F show PROJECT --revision SHA --page PAGE_ID --key screen/state`. Omit the key to show a whole page. A key alone opens **All screens**. Use the current revision and a key on the requested page. Add `--window UUID` for a specific viewer and check delivery with `F review_status PROJECT --nonce UUID`. Showing work records no approval.

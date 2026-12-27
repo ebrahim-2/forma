@@ -72,7 +72,7 @@ try {
   try {
     const page = await browser.newPage({ viewport: { width: 1200, height: 680 } })
     const button = (name: string) => page.getByRole('button', { name, exact: true })
-    await page.goto(site.origin)
+    await page.goto(site.origin + '/?id=' + id)
     const frame = page.locator('[data-frame="home/ready"]')
     await frame.locator('.frameFace').dblclick()
     await frame.locator('[data-ready]').waitFor()

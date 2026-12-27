@@ -8,8 +8,8 @@ For a redesign, include the path to a checkout you can share, a task to improve 
 
 ## What you do
 
-1. Give Codex the brief. Open **Review → Activity** in Forma to see what the team learned, what it checked and what needs a decision. Expand a report to inspect its evidence. **Review → Product** and **System** describe the current design.
-2. At the first checkpoint try each direction under **Canvas → Compare**. Use **Blind comparison** to hide the recommendation. Try the same task and the same setback in each version. Choose a direction and pin any changes.
+1. Give Codex the brief. Open **More → Codex activity** in Forma to see what the team learned, what it checked and what needs a decision. Expand a report to inspect its evidence. **More → Project brief** and **System** describe the current design.
+2. At the first checkpoint try each direction under **Compare**. Use **Blind comparison** to hide the recommendation. Try the same task and the same setback in each version. Choose a direction and pin any changes.
 3. Continue with `$forma Resume my reading app, address the pins and finish the chosen journey.` The agent can also notice a decision while actively watching. The studio never starts a new Codex conversation on its own.
 4. Review the expanded flow. Approve the exact revision for handoff when satisfied. A new design revision needs another handoff approval. Codex can export the work, bind states to an app checkout and import results from the app’s actual test runs.
 

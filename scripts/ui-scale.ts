@@ -108,8 +108,7 @@ async function benchmark(temp: string) {
         }
       `,
       })
-      const tab = (name: string) =>
-        page.locator('.top nav, .workspaceModes').getByRole('button', { name, exact: true }).click()
+      const tab = (name: string) => page.getByRole('button', { name, exact: true }).click()
       await page.goto(site.origin + '/?id=' + comparison.id)
       await page
         .locator('.designCanvas [data-frame] .canvasImage[data-preview="static"] [data-ready]')
@@ -131,7 +130,7 @@ async function benchmark(temp: string) {
       await page.goto(site.origin + '/?id=' + ref.id)
       await page.locator('.designCanvas [data-frame] .canvasImage img[data-canvas-ready]').first().waitFor()
       assert.equal(await page.locator('iframe').count(), 0)
-      await tab('Compare')
+      await tab('Preview')
       await page.locator('.device[data-ready]').first().waitFor()
       const search = page.getByRole('searchbox', { name: 'Find screen or state' })
       const flows = page.getByLabel('All flows')
@@ -154,7 +153,8 @@ async function benchmark(temp: string) {
         assert(tiles > 0 && tiles <= 30, 'Mounted an unbounded number of tiles: ' + tiles)
         return elapsed
       }
-      await measure('click', 300, 1, () => tab('Flow map'))
+      await tab('More')
+      await measure('click', 300, 1, () => tab('Screen connections'))
       assert.equal(await page.locator('iframe').count(), 0)
       await page.locator('.flowScroll').evaluate((el) => {
         el.scrollTop = el.scrollHeight
@@ -172,7 +172,8 @@ async function benchmark(temp: string) {
         await tab('System')
         await page.locator('.systemDesk').waitFor()
         await tab('Canvas')
-        overview.push(await measure('click', 300, 1, () => tab('Flow map')))
+        await tab('More')
+        overview.push(await measure('click', 300, 1, () => tab('Screen connections')))
         const dept = 1 + ((i * 7) % 10),
           first = 1 + (dept - 1) * 10
         filter.push(await measure('change', 30, first, () => flows.selectOption('Department ' + dept)))
@@ -185,7 +186,7 @@ async function benchmark(temp: string) {
         () => (window as any).stats as { frames: number; tiles: number; artboards: number },
       )
       assert(stats.artboards > 0 && stats.artboards <= 30, 'Canvas did not virtualize the 300 states')
-      assert(stats.tiles > 0 && stats.tiles <= 30, 'Flow map did not virtualize the 300 states')
+      assert(stats.tiles > 0 && stats.tiles <= 30, 'Screen connections did not virtualize the 300 states')
       assert(stats.frames <= 3)
       assert.deepEqual(errors, [])
       const result = {
@@ -235,7 +236,7 @@ try {
   if (destination) writeFileSync(join(destination, 'ui-scale-report.json'), json)
   console.log(json)
   assert(result.ms.canvas.max <= 2000, 'Warm canvas took over two seconds')
-  assert(result.ms.overview.max <= 2000, 'Warm flow map took over two seconds')
+  assert(result.ms.overview.max <= 2000, 'Warm screen connections view took over two seconds')
   assert(
     result.ms.search.p95 <= 200 && result.ms.filter.p95 <= 200,
     'Filter or search exceeded the 200 ms p95 target',

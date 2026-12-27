@@ -31,21 +31,29 @@ export function Coverage({ s, present }: Props) {
       (!filter || c.status === filter) &&
       (c.key + ' ' + map.get(c.key)?.title).toLowerCase().includes(q.toLowerCase())
   )
-  const statuses = ['unknown', 'linked', 'passed', 'failed', 'missing', 'stale', 'excluded']
-  const fmt = (value: string) =>
-    value === 'passed'
-      ? 'Verified'
-      : value === 'linked'
-      ? 'Linked'
-      : value.charAt(0).toUpperCase() + value.slice(1)
+  const statuses = {
+    unknown: 'Unchecked',
+    linked: 'Linked',
+    passed: 'Verified',
+    failed: 'Failed',
+    missing: 'Missing',
+    stale: 'Out of date',
+    excluded: 'Excluded',
+  } satisfies Record<Row['status'], string>
   return (
     <main className="paper">
       <header>
-        <h1>Implementation coverage</h1>
+        <h1>Implementation status</h1>
         <p>
-          {scope.filter((c) => c.status === 'passed').length} of{' '}
-          {scope.filter((c) => c.status !== 'excluded').length} app states verified against the required
-          checks for their platform. Current failures block verification. Preview checks are separate.
+          {s.evidence.length ? (
+            <>
+              {scope.filter((c) => c.status === 'passed').length} of{' '}
+              {scope.filter((c) => c.status !== 'excluded').length} screen states passed all required checks
+              in the built app.
+            </>
+          ) : (
+            'No app checks yet. Ask Codex to link the built app and record test results here.'
+          )}
         </p>
       </header>
       <div className="tools">
@@ -57,7 +65,7 @@ export function Coverage({ s, present }: Props) {
           values={p.directions.map((d) => [d.id, d.name])}
         />
         <Filters label="All platforms" values={p.platforms.map((k) => [k, k])} value={platform} on={plat} />
-        <Filters label="All results" values={statuses.map((k) => [k, fmt(k)])} value={filter} on={by} />
+        <Filters label="All results" values={Object.entries(statuses)} value={filter} on={by} />
       </div>
       <div className="rows">
         <div className="record appEvidence heading">
@@ -76,13 +84,13 @@ export function Coverage({ s, present }: Props) {
               <small>{c.key}</small>
             </span>
             <span>{c.platform}</span>
-            <span className={'result ' + c.status}>{fmt(c.status)}</span>
+            <span className={'result ' + c.status}>{statuses[c.status]}</span>
             {(['behavior', 'visual', 'release'] as const).map((kind) => {
               const e = c[kind]
               const status = e ? (e.stale ? 'stale' : e.status) : undefined
               return (
                 <span key={kind} className={'result ' + (status ?? '')}>
-                  {status ? fmt(status) : c.required?.includes(kind) ? 'Pending' : '—'}
+                  {status ? statuses[status] : c.required?.includes(kind) ? 'Pending' : '—'}
                 </span>
               )
             })}
@@ -97,7 +105,7 @@ export function Coverage({ s, present }: Props) {
         </button>
       )}
       {detail && (
-        <Layer title="App evidence" close={() => inspect(undefined)}>
+        <Layer title="App checks" close={() => inspect(undefined)}>
           <small>
             {detail.platform} · {detail.key}
           </small>
@@ -108,7 +116,7 @@ export function Coverage({ s, present }: Props) {
             .map((e) => (
               <article key={e.id}>
                 <b>
-                  {e.kind} · {e.stale ? 'Stale' : e.status}
+                  {e.kind} · {statuses[e.stale ? 'stale' : e.status]}
                 </b>
                 <p>
                   {e.build} · {when(e.at)}
@@ -123,7 +131,7 @@ export function Coverage({ s, present }: Props) {
               </article>
             ))}
           {![detail.link, detail.behavior, detail.visual, detail.release].some(Boolean) && (
-            <p>There is no app evidence for this state yet. A playthrough here checks the design only.</p>
+            <p>There is no app evidence for this state yet. Playing the prototype checks the design only.</p>
           )}
           <button className="primary" onClick={() => present({ key: detail.key })}>
             Open design <ArrowUpRight />

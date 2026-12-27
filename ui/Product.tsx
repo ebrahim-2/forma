@@ -39,11 +39,13 @@ function ProjectNotes({ s, present, comment }: Props) {
   const p = s.project,
     info = p.product
   const references = info?.references ?? []
+  const discovery = p.directions.length === 1 && p.directions[0].id === 'discovery'
+  const badge = discovery ? 'Project brief' : info && modes[info.mode]
   return (
     <section className="explanation">
       <header>
-        <h1>{p.name}</h1>
-        <span className="badge">{info ? modes[info.mode] : 'Design brief'}</span>
+        <h1 dir="auto">{discovery ? p.name : 'Project brief'}</h1>
+        {badge && <span className="badge">{badge}</span>}
       </header>
       <p className="summary">{p.brief}</p>
       {info && (
@@ -70,7 +72,7 @@ function ProjectNotes({ s, present, comment }: Props) {
       )}
       {info?.preserve?.length ? (
         <>
-          <h2>Keep intact</h2>
+          <h2>Keep unchanged</h2>
           <ul>
             {info.preserve.map((v) => (
               <li key={v}>{v}</li>
@@ -154,7 +156,7 @@ function ProjectNotes({ s, present, comment }: Props) {
       )}
       {!!info?.platforms && (
         <>
-          <h2>Platform intent</h2>
+          <h2>Platform guidelines</h2>
           <dl className="productDetails">
             {Object.entries(info.platforms).map(([platform, note]) => (
               <div key={platform}>
@@ -193,7 +195,7 @@ function Readiness({ s, present }: PickProps) {
           <b>{open.length}</b> open comments
         </span>
       </div>
-      <h3>Brief completeness</h3>
+      <h3>Brief review</h3>
       {audit.ready && (
         <p className="finished">
           <Check />
@@ -217,9 +219,9 @@ function Readiness({ s, present }: PickProps) {
           </div>
         )
       })}
-      <h3>Preview evidence</h3>
+      <h3>Preview checks</h3>
       <p>
-        {checked.size} of {graph.nodes.size} states checked in the latest run.{' '}
+        {checked.size} of {graph.nodes.size} states checked.{' '}
         {previewProblems.length ? previewProblems.length + ' findings.' : ''}
       </p>
       {previewProblems.slice(0, 5).map((f, i) => (

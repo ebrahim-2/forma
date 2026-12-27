@@ -1,6 +1,6 @@
 # The design canvas
 
-Open **Forma.app**, pick **Sera** in the project menu and select **Canvas**. Projects with published designs open here. A discovery draft opens in **Review → Product** so you can check the brief first.
+Open **Forma.app**, pick **Sera** on Home and select **Canvas**. Projects with published designs open here. A discovery draft opens in **More → Project brief** so you can check the brief first.
 
 ![Sera on the design canvas](canvas.png)
 
@@ -8,7 +8,7 @@ Open **Forma.app**, pick **Sera** in the project menu and select **Canvas**. Pro
 
 1. **All screens** contains one artboard for every named screen state. The first view shows the first few artboards at a readable size. Press **⌘0** to see the entire page. Select a direction in **Pages** to focus on one alternative.
 2. **⌘F** searches the current page by title, flow, direction or stable state key. Enter locates the first result. Select an artboard to read its goal, design decisions, interaction links, components, implementation status and open comments. **Copy for Codex** includes its project, page, state and revision.
-3. Double-click an artboard or use **Play** to interact with the prototype in place. **Restart** returns to its initial state. **Stop** restores the artboard. **Explore** opens the larger viewer with display settings. Use **Canvas → Compare** for a simultaneous or blind comparison.
+3. Double-click an artboard or use **Play** to interact with the prototype in place. **Restart** returns to its initial state. **Stop** restores the artboard. **Explore** opens the larger viewer with display settings. Use **Compare** for a simultaneous or blind comparison.
 4. Press **C** and click anywhere on a screen to pin feedback. During playback use the comment tool to pick a live element. Open **Comments** to follow the thread. In Codex ask `$forma Read my pinned feedback, update the affected states, run the checks and show me the revised page.`
 
 ## Ask for a change

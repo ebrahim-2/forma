@@ -7,7 +7,8 @@ import {
   MessageSquare,
   MessageSquarePlus,
   History,
-  ListChecks,
+  Columns2,
+  Play,
   ArrowLeft,
   RotateCcw,
   ArrowUpRight,
@@ -40,7 +41,9 @@ import { useFollow } from './use-follow'
 import type { Focus } from '../src/bridge-store'
 import { Canvas } from './Canvas'
 import { Catalog } from './Board'
-import { NewBrief } from './NewBrief'
+import { Home } from './Home'
+import type { HomeProject } from '../src/home'
+import { ProjectMenu, titleFor } from './ProjectMenu'
 import { Coverage, Checks } from './panels'
 import { System } from './System'
 import type { Anchor, Direction } from '../src/types'
@@ -53,20 +56,9 @@ import './board.css'
 import { Activity } from './Activity'
 
 const tabs = [
-  ['Canvas', PanelsTopLeft],
-  ['System', Boxes],
-  ['Review', ListChecks],
-] as const
-const canvasModes = [
-  ['Canvas', 'Board'],
-  ['Directions', 'Compare'],
-  ['Flow map', 'Flow map'],
-] as const
-const reviewModes = [
-  ['Product', 'Product'],
-  ['Process', 'Activity'],
-  ['Coverage', 'Coverage'],
-  ['Checks', 'Checks'],
+  ['Canvas', 'Canvas', PanelsTopLeft],
+  ['Directions', 'Compare', Columns2],
+  ['System', 'System', Boxes],
 ] as const
 const defaults = { locale: 'en', theme: 'light', reset: 0 }
 const projectID = new URLSearchParams(location.search).get('id')
@@ -76,30 +68,41 @@ function Main() {
     [project, select] = useState(projectID || ''),
     [past, setPast] = useState(''),
     [snap, set] = useState<Snapshot>()
-  const [error, fail] = useState(''),
-    [empty, showEmpty] = useState(false)
+  const [error, fail] = useState('')
+  const [gallery, setGallery] = useState<HomeProject[]>()
+  const [attempt, retry] = useState(0)
   const [visit, setVisit] = useState<Focus>()
-  const incoming = useFollow(projects, (item) => {
-    setPast('')
-    select(item.id)
-    setVisit(item)
-    window.history.replaceState(null, '', params(item.id))
-  })
   const current = useRef<Snapshot | undefined>(undefined)
   const [newer, waiting] = useState(false)
+  const choose = (id: string, target?: Focus) => {
+    if (id !== project) {
+      set(undefined)
+      current.current = undefined
+      waiting(false)
+    }
+    fail('')
+    setVisit(target)
+    setPast('')
+    select(id)
+    window.history.replaceState(null, '', id ? params(id) : location.pathname)
+  }
+  const incoming = useFollow(projects, (item) => choose(item.id, item))
   const refresh = useRef<() => Promise<void>>(async () => {})
   useEffect(() => {
-    let keep = true
+    let keep = true,
+      sequence = 0
     const load = async () => {
+      const request = ++sequence
       try {
-        const list: Ref[] = (await api('projects'))!.data
-        if (!keep) return
+        const list = (await api(project ? 'projects' : 'home'))!.data
+        if (!keep || request !== sequence) return
         setProjects(list)
-        showEmpty(!list.length)
-        if (list.length && !list.some((p) => p.id === project))
-          select(list.find((p) => p.id === 'wayfare')?.id || list[0].id)
+        if (!project) {
+          setGallery(list)
+          fail('')
+        }
       } catch (e: any) {
-        if (keep) fail(e.message)
+        if (keep && request === sequence) fail(e.message)
       }
     }
     load()
@@ -112,7 +115,7 @@ function Main() {
       window.removeEventListener('focus', load)
       clearInterval(t)
     }
-  }, [project])
+  }, [project, attempt])
   useEffect(() => {
     if (!project) return
     let keep = true,
@@ -161,27 +164,31 @@ function Main() {
       clearInterval(t)
     }
   }, [project, past])
+  if (!project)
+    return (
+      <Home
+        projects={gallery}
+        choose={choose}
+        error={error}
+        retry={() => retry((n) => n + 1)}
+        notice={<Incoming incoming={incoming} />}
+      />
+    )
   if (!snap || snap.project.id !== project)
     return (
       <main className="center">
-        {error ||
-          (empty ? (
-            <div className="emptyStudio">
-              <h1>Start a Forma project</h1>
-              <p>Save a brief for your agent or open an existing design through the CLI.</p>
-              <NewBrief />
-            </div>
-          ) : (
-            <LoaderCircle className="spin" />
-          ))}
+        {error ? (
+          <>
+            <p role="alert">{error}</p>
+            <button className="border" onClick={() => choose('')}>
+              Home
+            </button>
+          </>
+        ) : (
+          <LoaderCircle className="spin" />
+        )}
       </main>
     )
-  const choose = (id: string) => {
-    select(id)
-    setVisit(undefined)
-    setPast('')
-    window.history.replaceState(null, '', params(id))
-  }
   return (
     <Studio
       s={snap}
@@ -191,6 +198,25 @@ function Main() {
       {...{ projects, choose, past, setPast, error }}
       refresh={() => refresh.current()}
     />
+  )
+}
+function Incoming({ incoming }: { incoming: ReturnType<typeof useFollow> }) {
+  return (
+    <>
+      {incoming.pending && (
+        <div className="notice" role="status">
+          Codex has {incoming.pending.proposal ? 'a proposal' : 'a canvas view'} ready.
+          <button onClick={incoming.view}>Open {incoming.pending.proposal ? 'proposal' : 'view'}</button>
+          <button onClick={incoming.dismiss}>Dismiss</button>
+        </div>
+      )}
+      {incoming.error && (
+        <div className="notice" role="alert">
+          {incoming.error}
+          <button onClick={incoming.clear}>Dismiss</button>
+        </div>
+      )}
+    </>
   )
 }
 function Studio({
@@ -230,7 +256,6 @@ function Studio({
   const [view, display] = useState<Viewer>(defaults),
     [zoom, setZoom] = useState(false),
     [pinning, pin] = useState(false)
-  const section = tab === 'System' ? 'System' : canvasModes.some(([id]) => id === tab) ? 'Canvas' : 'Review'
   useEffect(() => {
     if (!target?.nonce) return
     if (target.proposal) panel({ kind: 'draft', proposal: target.proposal })
@@ -345,7 +370,7 @@ function Studio({
     setDialog({ kind: 'approve', revision: s.revision, scope: dir ? 'direction:' + dir.id : 'handoff' })
   const shared = sharedTasks(p, directionList)
   const task = shared.find((t) => t.id === taskId)
-  const keyFor = (d: Direction) => (single && pick ? pick.key : task?.routes[d.id] ?? d.start)
+  const keyFor = (d: Direction) => (single && pick ? pick.key : (task?.routes[d.id] ?? d.start))
   const currentKey = (d: Direction) =>
     active[d.id] && locate(p, active[d.id]).state ? active[d.id] : keyFor(d)
   const retrieve = async (rev: string) => {
@@ -378,7 +403,7 @@ function Studio({
     return (
       <button
         disabled={!allowed.direction || picked}
-        title={!allowed.direction ? 'See Review → Activity for progress' : undefined}
+        title={!allowed.direction ? 'See More → Codex activity for progress' : undefined}
         className={picked ? 'chosen' : 'selectDir'}
         onClick={() => approve(d)}
       >
@@ -400,10 +425,10 @@ function Studio({
     <div className="studio">
       <header className="top">
         <div className="row identity">
-          <div className="brand">
+          <button className="brand homeLink" title="Home" aria-label="Home" onClick={() => choose('')}>
             <img src="/mark.svg" alt="" />
-            Forma
-          </div>
+            Home
+          </button>
           <i className="slash" />
           <button
             className="project"
@@ -416,14 +441,23 @@ function Studio({
           </button>
         </div>
         <nav aria-label="Workspace">
-          {tabs.map(([name, Icon]) => (
+          {tabs.map(([name, title, Icon]) => (
             <button
               key={name}
-              aria-current={name === section ? 'page' : undefined}
-              onClick={() => changeTab(name === 'Review' ? (discovery ? 'Product' : 'Process') : name)}
+              aria-current={name === tab ? 'page' : undefined}
+              onClick={() => changeTab(name)}
             >
-              <Icon />
-              {name}
+              {name === 'Directions' && p.directions.length === 1 ? (
+                <>
+                  <Play />
+                  Preview
+                </>
+              ) : (
+                <>
+                  <Icon />
+                  {title}
+                </>
+              )}
             </button>
           ))}
         </nav>
@@ -441,55 +475,21 @@ function Studio({
             <span>Comments</span>
             {open.length > 0 && <b>{open.length}</b>}
           </button>
+          <ProjectMenu
+            tab={tab}
+            changeTab={changeTab}
+            following={incoming.following}
+            follow={incoming.follow}
+          />
         </div>
       </header>
-      {section !== 'System' && (
-        <div className="workspaceModes">
-          <span>
-            {s.project.screens.length} screens · {s.project.directions.length}{' '}
-            {s.project.directions.length === 1 ? 'direction' : 'directions'}
-          </span>
-          <div role="group" aria-label={section + ' views'}>
-            {(section === 'Canvas' ? canvasModes : reviewModes).map(([name, title]) => (
-              <button
-                key={name}
-                aria-current={name === tab ? 'page' : undefined}
-                onClick={() => changeTab(name)}
-              >
-                {title}
-              </button>
-            ))}
-          </div>
-          <button
-            className="follow"
-            aria-pressed={incoming.following}
-            onClick={() => incoming.follow(!incoming.following)}
-            title="Follow requested views while idle. Live previews pause following."
-          >
-            <i />
-            Follow Codex
-          </button>
-        </div>
-      )}
       {newer && (
         <div className="notice">
           A newer version is ready. Loading it will restart the prototype.
           <button onClick={refresh}>Load version</button>
         </div>
       )}
-      {incoming.pending && (
-        <div className="notice" role="status">
-          Codex has {incoming.pending.proposal ? 'a proposal' : 'a canvas view'} ready.
-          <button onClick={incoming.view}>Open {incoming.pending.proposal ? 'proposal' : 'view'}</button>
-          <button onClick={incoming.dismiss}>Dismiss</button>
-        </div>
-      )}
-      {incoming.error && (
-        <div className="notice" role="alert">
-          {incoming.error}
-          <button onClick={incoming.clear}>Dismiss</button>
-        </div>
-      )}
+      <Incoming incoming={incoming} />
       {(old || past) && (
         <div className="notice">
           Viewing a saved version{' '}
@@ -894,7 +894,11 @@ function Studio({
           <i className="liveDot" />
           {blind ? 'Blind comparison' : tab === 'Directions' ? 'Interactive preview' : p.name}
           <span className="muted">
-            {blind ? 'Recommendations hidden' : tab === 'Directions' ? ' · Sample data' : ' · ' + tab}
+            {blind
+              ? 'Recommendations hidden'
+              : tab === 'Directions'
+                ? ' · Sample data'
+                : ' · ' + titleFor(tab)}
           </span>
         </span>
         {!blind && review && !old && !s.handoffApproved && (
@@ -917,7 +921,7 @@ function Studio({
           <button
             className="textAction"
             disabled={!allowed.handoff || s.handoffApproved}
-            title={!allowed.handoff ? 'See Review → Activity for progress' : undefined}
+            title={!allowed.handoff ? 'See More → Codex activity for progress' : undefined}
             onClick={() => approve()}
           >
             {s.handoffApproved ? (

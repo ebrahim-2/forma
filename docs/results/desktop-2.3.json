@@ -1,0 +1,83 @@
+{
+  "elapsedMs": 89525,
+  "result": {
+    "canvasChecks": {
+      "cameraRecovery": true,
+      "lastState": "team-100/unavailable",
+      "layoutHistory": true,
+      "liveReloads": 0,
+      "overview": {
+        "buttons": 19,
+        "groups": 10,
+        "navigatorRows": 24
+      },
+      "rejectedConcurrentRename": true,
+      "verifiedRows": [
+        20,
+        100
+      ]
+    },
+    "codexBridge": {
+      "affected": [
+        "room-find/ready"
+      ],
+      "cancelled": true,
+      "changedPixels": 1157,
+      "kept": true,
+      "reviewedOutbound": true,
+      "undo": true
+    },
+    "designSystem": {
+      "primaryActionScreens": 9,
+      "sampled": "Sampled 43 visible elements · 390 × 780 · light · EN",
+      "typeStyles": 12
+    },
+    "engine": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko)",
+    "errors": [],
+    "home": {
+      "first": "scale-lab",
+      "opened": "wayfare",
+      "projects": 6
+    },
+    "ok": true,
+    "readyMessages": 23,
+    "timings": {
+      "canvas": {
+        "max": 118,
+        "median": 32,
+        "p95": 50,
+        "trials": 30
+      },
+      "filter": {
+        "max": 125,
+        "median": 44,
+        "p95": 90,
+        "trials": 30
+      },
+      "firstBoard": 660,
+      "firstCanvas": 476,
+      "firstCover": 352,
+      "home": 325,
+      "interactive": 624,
+      "overview": {
+        "max": 82,
+        "median": 59,
+        "p95": 76,
+        "trials": 30
+      },
+      "search": {
+        "max": 34,
+        "median": 20,
+        "p95": 33,
+        "trials": 30
+      },
+      "shell": 281
+    }
+  },
+  "roundTrip": "passed",
+  "reviewPage": {
+    "name": "Booking review",
+    "frames": 12
+  },
+  "sampleStates": 300
+}

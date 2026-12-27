@@ -1,3 +1,4 @@
+import { homeProject } from './home.ts'
 import { saveLayout } from './layout-store.ts'
 import type { WorkEntry } from './work-journal.ts'
 import { reportFor, publishReport, type CheckReport } from './reports.ts'
@@ -162,6 +163,12 @@ export class Store {
           existsSync(join(this.folder(d.name), dbFile))
       )
       .map(({ name }) => name)
+  }
+
+  home() {
+    return this.projectIds()
+      .sort()
+      .map((id) => withDB(this.folder(id), false, (db) => homeProject(db, this.root, id)))
   }
 
   list(): ProjectRef[] {

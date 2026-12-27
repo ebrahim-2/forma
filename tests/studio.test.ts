@@ -16,7 +16,7 @@ import { sharedTasks } from '../ui/comparison.ts'
 const all = { query: '', direction: '', flow: '' }
 const wayfare = () => readSource(join(base, 'examples/wayfare'))
 
-test('Flow map preserves state identities, inbound and outbound connections across filters', () => {
+test('Screen connections preserve state identities, inbound and outbound connections across filters', () => {
   const { project: p } = wayfare()
   const layout = arrange(p, all)
   assert.equal(layout.lanes.length, 3)
@@ -92,6 +92,10 @@ test(
       assert.deepEqual(violations, [])
     }
     await page.goto(app.origin)
+    await button('Open Wayfare').waitFor()
+    assert.equal(await page.locator('.designCanvas,iframe').count(), 0)
+    await auditStudio()
+    await button('Open Wayfare').click()
     // Unchecked projects still show actual artboards through limited live previews.
     await page
       .locator('.designCanvas [data-frame] .canvasImage[data-preview="static"] [data-ready]')
@@ -122,8 +126,8 @@ test(
     await auditStudio()
     await button('Blind comparison').click()
     await page.locator('.recommend').waitFor()
-    await button('Review').click()
-    await button('Product').click()
+    await button('More').click()
+    await button('Project brief').click()
     await auditStudio()
     await page.locator('.specLine summary').first().click()
     await page.locator('.specLine[open] .scopeLinks button').first().click()
@@ -133,7 +137,8 @@ test(
     await page.keyboard.press('Escape')
     await page.getByRole('dialog').waitFor({ state: 'hidden' })
     assert.equal(await page.locator('iframe').count(), 1)
-    await button('Flow map').click()
+    await button('More').click()
+    await button('Screen connections').click()
     await page.locator('.wire').first().waitFor({ state: 'attached' })
     assert.equal(await page.locator('iframe').count(), 0)
     await auditStudio()
@@ -159,7 +164,11 @@ test(
       await page.waitForFunction(() => document.documentElement.scrollWidth === innerWidth)
       const nav = await page.locator('.top nav').boundingBox()
       assert(nav && nav.height < 60)
-      assert.equal(await page.locator('.top nav button:visible').count(), 3)
+      assert.deepEqual(await page.locator('.top nav button:visible').allInnerTexts(), [
+        'Canvas',
+        'Compare',
+        'System',
+      ])
       assert.equal(await page.locator('.top nav svg:visible').count(), 3)
       assert(
         await page

@@ -101,7 +101,15 @@ function SavedBriefs({ select }: { select: (ticket: Ticket) => void }) {
   )
 }
 
-function BriefForm({ saved, cancel }: { saved: (ticket: Ticket) => void; cancel: () => void }) {
+function BriefForm({
+  saved,
+  cancel,
+  standalone,
+}: {
+  saved: (ticket: Ticket) => void
+  cancel: () => void
+  standalone?: boolean
+}) {
   const [busy, setBusy] = useState(false)
   const [mode, setMode] = useState<Mode>('new')
   const [sources, list] = useState<{ name: string; id: string; revision: string }[]>([])
@@ -141,12 +149,12 @@ function BriefForm({ saved, cancel }: { saved: (ticket: Ticket) => void; cancel:
   }
   return (
     <form className="briefForm" onSubmit={save} onChange={() => setError('')}>
-      <h3>New project brief</h3>
-      <label>
+      {!standalone && <h3>New project brief</h3>}
+      <label className="briefHalf">
         Product name
         <input name="name" required maxLength={100} placeholder="Field notes" />
       </label>
-      <label>
+      <label className="briefHalf">
         What are we designing?
         <select name="mode" value={mode} onChange={(e) => setMode(e.target.value as Mode)}>
           <option value="new">New product</option>
@@ -154,7 +162,15 @@ function BriefForm({ saved, cancel }: { saved: (ticket: Ticket) => void; cancel:
           <option value="enhance">Focused improvement</option>
         </select>
       </label>
-      <small className="briefRoute">{programs[mode]}</small>
+      <small className="briefRoute">
+        {
+          {
+            new: 'Codex will explore three ways to design the product.',
+            redesign: 'Codex will compare new designs with the current one.',
+            enhance: 'Codex will focus on one change and check the rest of the design.',
+          }[mode]
+        }
+      </small>
       <label>
         Who will use it?
         <input name="role" required maxLength={240} placeholder="Birdwatchers on a trail" />
@@ -226,7 +242,7 @@ function BriefForm({ saved, cancel }: { saved: (ticket: Ticket) => void; cancel:
           {error}
         </p>
       )}
-      <div className="row">
+      <div className="row saveBrief">
         <button className="primary" disabled={busy}>
           Save brief <ArrowRight />
         </button>
@@ -238,15 +254,20 @@ function BriefForm({ saved, cancel }: { saved: (ticket: Ticket) => void; cancel:
   )
 }
 
-export function NewBrief() {
-  const [creating, setCreating] = useState(false)
+export function NewBrief({ start, close }: { start?: 'create' | 'saved'; close?: () => void } = {}) {
+  const [creating, setCreating] = useState(start === 'create')
   const [ticket, setTicket] = useState<Ticket>()
   const [expanded, setExpanded] = useState(false)
-  if (ticket) return <CodexPrompt ticket={ticket} back={() => setTicket(undefined)} />
+  if (ticket)
+    return (
+      <CodexPrompt ticket={ticket} back={start === 'create' && close ? close : () => setTicket(undefined)} />
+    )
+  if (start === 'saved') return <SavedBriefs select={setTicket} />
   if (creating)
     return (
       <BriefForm
-        cancel={() => setCreating(false)}
+        standalone={start === 'create'}
+        cancel={close ?? (() => setCreating(false))}
         saved={(item) => {
           setCreating(false)
           setTicket(item)

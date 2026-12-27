@@ -52,12 +52,12 @@ export async function api(url: string, payload?: unknown, etag?: string) {
   if (!r.ok) throw Error(data.error || 'Could not read the project.')
   return { data, etag: r.headers.get('ETag') || '' }
 }
-export async function picture(url: string) {
+export async function picture(url: string, signal?: AbortSignal) {
   if (desktop) {
     const data = await invoke<ArrayBuffer>('review_image', request(url))
     return new Blob([data], { type: 'image/png' })
   }
-  const response = await fetch('/api/' + url, { headers: { Authorization: auth } })
+  const response = await fetch('/api/' + url, { signal, headers: { Authorization: auth } })
   if (!response.ok) throw new Error('Image unavailable')
   return response.blob()
 }

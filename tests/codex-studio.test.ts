@@ -153,11 +153,12 @@ test(
     page.on('pageerror', (e) => errors.push(e.message))
     page.setDefaultTimeout(12000)
     const btn = (name: string) => page.getByRole('button', { name, exact: true })
-    await page.goto(site.origin)
+    await page.goto(site.origin + '/?id=' + id)
     const frame = page.locator('[data-frame="home/ready"]')
     await frame.locator('.frameFace').dblclick()
     const live = frame.frameLocator('iframe')
     await live.locator('input').fill('Not part of the design')
+    await btn('More').click()
     await btn('Follow Codex').click()
     const show = (await execute(store, 'show', { id, revision, key })) as { nonce: string }
     await btn('Dismiss').click()

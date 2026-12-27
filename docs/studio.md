@@ -1,16 +1,30 @@
 # Reviewing designs in Forma
 
+## Open a project
+
+Home shows saved previews of current projects. Select a project to open the canvas, or type part of its name and press Enter. Choose **Home** to return. A design without a preview remains available. Projects at the planning stage open their brief.
+
+The three main tools are **Canvas**, **Compare** and **System**. A single design uses **Preview** in place of Compare. The **…** menu is labeled **More**. It keeps extra information out of your way until you need it.
+
+| When you want to know | Open in More |
+| --- | --- |
+| Who the design is for and what it should do | Project brief |
+| Whether the screen previews passed their checks | Checks |
+| Where each button takes the user | Screen connections |
+| Which screens have been built and tested in the actual app | Implementation status |
+| What Codex researched, changed or still needs from you | Codex activity |
+
 ## Start a project
 
-Begin with `$forma` in [Codex](workflow.md). Use **Review → Activity** to see the current decision, open research and critique entries, and continue a run across conversations.
+Begin with `$forma` in [Codex](workflow.md). Use **More → Codex activity** to see the current decision, open research and critique entries, and continue a run across conversations.
 
 ### Optional desktop intake
 
-Open the project menu and choose **New project**. Give the agent a product name, the audience, a task, target platforms and the kind of change. For redesigns, describe what people already depend on and what should stay intact. Save the brief, then use **Copy for Codex** in a Codex conversation. Use **Saved briefs** to return to any earlier prompt. Saving creates an item in the local inbox. It does not start an agent or send the brief anywhere.
+On Home, choose **New project**. Give the agent a product name, the audience, a task, target platforms and the kind of change. For redesigns, describe what people already depend on and what should stay intact. Save the brief, then use **Copy for Codex** in a Codex conversation. Use **Saved briefs** to return to any earlier prompt. Saving creates an item in the local inbox. It does not start an agent or send the brief anywhere.
 
 ## Check the goal
 
-**Review → Product** connects the brief to the design. A discovery draft opens here. Read the audience, intended outcome and art direction, then expand a requirement to see its acceptance criteria, sources and related screens. Use **Discuss this requirement** to attach its statement to the first linked state. Expand a decision to see why it was made and any recorded alternative.
+**More → Project brief** connects the brief to the design. A discovery draft opens here. Read the audience, intended outcome and art direction, then expand a requirement to see its acceptance criteria, sources and related screens. Use **Discuss this requirement** to attach its statement to the first linked state. Expand a decision to see why it was made and any recorded alternative.
 
 The review column flags missing context and lists the latest preview evidence. A complete brief still needs design judgment and user testing. Projects without structured product notes show the underlying brief and identify missing context.
 
@@ -24,7 +38,7 @@ Open [System](design-system.md) to compare named tokens and measured properties 
 
 ## Try the alternatives
 
-**Canvas → Compare** runs up to three interactive designs at once. In Wayfare, open **Compare a task** and choose the sold-out state. Follow the recovery flow independently in each design. Use **Reset prototypes** to return to the start. On wide desktop layouts, **Enlarge** switches which design gets the most room.
+**Compare** runs up to three interactive designs at once. In Wayfare, open **Compare a task** and choose the sold-out state. Follow the recovery flow independently in each design. Use **Reset prototypes** to return to the start. On wide desktop layouts, **Enlarge** switches which design gets the most room.
 
 **Blind comparison** shuffles the visible directions, hides the recommendation and shows lettered options. You can still pin a comment. **Reveal** restores the original order and names before you choose. Both actions restart the prototypes. This is a way to reduce first-impression bias. Prototype content, existing comments and history can still identify a direction.
 
@@ -34,7 +48,7 @@ Use **Explore** to open a live state. **Why this state?** shows the task, linked
 
 ## Trace a journey
 
-**Canvas → Flow map** groups states by direction and flow. Search by screen or state ID, name, task goal or component. When a direction has already been selected, switch to **All directions** to see the alternatives.
+**More → Screen connections** groups states by direction and flow. Search by screen or state ID, name, task goal or component. When a direction has already been selected, switch to **All directions** to see the alternatives.
 
 - Drag the background to pan, or scroll. Use the zoom controls or hold Control or Command while scrolling.
 - With the board focused, `+` and `-` zoom, `0` fits the width and `1` restores 100%.
@@ -44,4 +58,4 @@ Use **Explore** to open a live state. **Why this state?** shows the task, linked
 
 ## Review a change
 
-**Pin comment** identifies an element in the design. **Comments** reopens the saved state and version. Use **Version history** to compare a shared state against another revision. Check **System** for components and tokens, **Review → Coverage** for implementation records, and the checks control in the footer for preview findings. Choosing a direction and approving handoff are separate decisions.
+**Pin comment** identifies an element in the design. **Comments** reopens the saved state and version. Use **Version history** to compare a shared state against another revision. Check **System** for components and tokens, **More → Implementation status** for implementation records, and the checks control in the footer for preview findings. Choosing a direction and approving handoff are separate decisions.

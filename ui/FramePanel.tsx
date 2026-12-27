@@ -50,7 +50,7 @@ export function FramePanel({
   const [copy, status] = useState<'ready' | 'ok' | 'manual'>('ready')
   const { key, name, dir, screen, state, width, height } = frame
   const threads = s.comments.filter((c) => c.anchor.key === key && !c.resolved)
-  const implemented = s.coverage.filter((c) => c.key === key)
+  const implemented = s.coverage.filter((c) => c.key === key && c.status !== 'unknown')
   const decisions = s.project.product?.decisions?.filter((x) => x.targets.includes(key)) ?? []
   const selected = s.selected === dir.id
   const prompt =
@@ -114,76 +114,14 @@ export function FramePanel({
             className="directionAction"
             onClick={choose}
             disabled={selected || !canChoose}
-            title={!canChoose ? 'See Review → Activity for the current step' : undefined}
+            title={!canChoose ? 'Open More → Codex activity to see the next step' : undefined}
           >
             {selected ? <Check /> : null}
             {selected ? 'Selected direction' : 'Choose this direction'}
           </button>
         )}
         <section>
-          <h3>Design</h3>
-          <dl>
-            <dt>Flow</dt>
-            <dd dir="auto">{screen.flow}</dd>
-            <dt>Screen</dt>
-            <dd dir="auto">{screen.name}</dd>
-            <dt>State</dt>
-            <dd dir="auto">{state.name}</dd>
-          </dl>
-          <code>{key}</code>
-          <button className="contextAction" onClick={toCodex}>
-            {copy === 'ok' ? <Check /> : <Copy />}
-            {copy === 'ok' ? 'Copied' : 'Copy for Codex'}
-          </button>
-          {copy === 'manual' && (
-            <textarea readOnly aria-label="Codex context" value={prompt} onFocus={(e) => e.target.select()} />
-          )}
-        </section>
-        {!!state.next?.length && (
-          <section>
-            <h3>Interactions</h3>
-            {state.next.map((n, i) => (
-              <button className="frameLink" key={i} title={n.to} onClick={() => jump(n.to)}>
-                <bdi>{n.action}</bdi>
-                <ChevronRight />
-              </button>
-            ))}
-          </section>
-        )}
-        <section>
-          <h3>Design rationale</h3>
-          {decisions.length ? (
-            decisions.map((d) => (
-              <p dir="auto" key={d.id}>
-                <strong>{d.choice} </strong>
-                {d.reason}
-              </p>
-            ))
-          ) : (
-            <p dir="auto">{dir.rationale}</p>
-          )}
-        </section>
-        {!!screen.components?.length && (
-          <section>
-            <h3>Components</h3>
-            {screen.components.map((c) => (
-              <code key={c}>{c}</code>
-            ))}
-          </section>
-        )}
-        <section>
-          <h3>Implementation</h3>
-          <dl>
-            {implemented.map((c) => (
-              <div key={c.platform}>
-                <dt>{c.platform}</dt>
-                <dd>{c.status}</dd>
-              </div>
-            ))}
-          </dl>
-        </section>
-        <section>
-          <h3>Comments · {threads.length}</h3>
+          {threads.length > 0 && <h3>Comments · {threads.length}</h3>}
           {threads.map((t) => (
             <button className="frameLink" key={t.id} onClick={comments}>
               <bdi>{t.body}</bdi>
@@ -206,6 +144,70 @@ export function FramePanel({
             Add comment
           </button>
         </section>
+        <section>
+          <h3>Screen details</h3>
+          <dl>
+            <dt>Task</dt>
+            <dd dir="auto">{screen.flow}</dd>
+            <dt>Screen</dt>
+            <dd dir="auto">{screen.name}</dd>
+            <dt>State</dt>
+            <dd dir="auto">{state.name}</dd>
+          </dl>
+          <code>{key}</code>
+          <button className="contextAction" onClick={toCodex}>
+            {copy === 'ok' ? <Check /> : <Copy />}
+            {copy === 'ok' ? 'Copied' : 'Copy for Codex'}
+          </button>
+          {copy === 'manual' && (
+            <textarea readOnly aria-label="Codex context" value={prompt} onFocus={(e) => e.target.select()} />
+          )}
+        </section>
+        {!!state.next?.length && (
+          <section>
+            <h3>Next actions</h3>
+            {state.next.map((n, i) => (
+              <button className="frameLink" key={i} title={n.to} onClick={() => jump(n.to)}>
+                <bdi>{n.action}</bdi>
+                <ChevronRight />
+              </button>
+            ))}
+          </section>
+        )}
+        <section>
+          <h3>Why this design?</h3>
+          {decisions.length ? (
+            decisions.map((d) => (
+              <p dir="auto" key={d.id}>
+                <strong>{d.choice} </strong>
+                {d.reason}
+              </p>
+            ))
+          ) : (
+            <p dir="auto">{dir.rationale}</p>
+          )}
+        </section>
+        {!!screen.components?.length && (
+          <section>
+            <h3>Components</h3>
+            {screen.components.map((c) => (
+              <code key={c}>{c}</code>
+            ))}
+          </section>
+        )}
+        {implemented.length > 0 && (
+          <section>
+            <h3>Implementation status</h3>
+            <dl>
+              {implemented.map((c) => (
+                <div key={c.platform}>
+                  <dt>{c.platform}</dt>
+                  <dd>{c.status}</dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+        )}
         {s.latest === s.revision && (
           <button className="contextAction" onClick={collect}>
             <Plus />

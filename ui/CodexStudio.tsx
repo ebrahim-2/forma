@@ -548,7 +548,7 @@ function Compare({ s, panel, set, refresh, say }: Props) {
         set()
         say(decision === 'undo' ? 'Previous design restored' : 'Draft discarded')
       }
-      if (r?.data.verified === false) fail('Saved. Open Review → Checks to inspect the full revision.')
+      if (r?.data.verified === false) fail('Saved. Open More → Checks to inspect the full revision.')
     } catch (e) {
       fail(errorText(e))
     } finally {

@@ -474,3 +474,53 @@ fn native_viewer_only_acknowledges_matching_window_and_target() -> Result<()> {
     assert!(read(&viewer)?["data"].is_null());
     Ok(())
 }
+
+#[test]
+fn home_shows_the_current_design_even_without_cover_images() -> Result<()> {
+    let (_scratch, lib, db) = fixture()?;
+    // The minimal fixture normally omits the authoring request field.
+    db.execute_batch("ALTER TABLE revisions ADD COLUMN request TEXT")?;
+    let project = json!({"id":"atlas","name":"Atlas","platforms":["web"],"brief":"Private",
+        "directions":[{"id":"map","start":"trip/ready"},{"id":"list","start":"trips/ready"}],
+        "screens":[{"id":"trip"},{"id":"trips"}]});
+    db.execute("UPDATE revisions SET project=?", [project.to_string()])?;
+    let read = || -> Result<Value> {
+        Ok(lib.request(request("home", FIRST, Value::Null))?["data"][0].clone())
+    };
+    assert_eq!(
+        read()?,
+        json!({"id":"atlas","name":"Atlas","platforms":["web"],"revision":FIRST,
+        "updated":"now","screens":2,"example":false,"briefOnly":false,"covers":[]})
+    );
+    let folder = lib.root.join("reports/atlas").join(FIRST);
+    fs::create_dir_all(&folder)?;
+    for file in ["a.png", "b.png"] {
+        fs::write(folder.join(file), "image")?;
+    }
+    let capture = |state: &str, file: &str| {
+        json!({"key":state,"status":"passed","screenshot":file,
+        "target":{"width":390,"height":780}})
+    };
+    fs::write(
+        folder.join("report.json"),
+        json!({"revision":FIRST,"cases":[
+            capture("trips/ready","missing.png"), capture("trips/ready","b.png"),
+            capture("trip/ready","a.png"),capture("other/screen","a.png")
+        ]})
+        .to_string(),
+    )?;
+    assert_eq!(read()?["covers"][0]["file"], "a.png");
+    db.execute(
+        "INSERT INTO events(kind,revision,data) VALUES('approval',?,?)",
+        params![FIRST, json!({"scope":"direction:list"}).to_string()],
+    )?;
+    assert_eq!(
+        read()?["covers"],
+        json!([
+        {"file":"b.png","width":390,"height":780},
+        {"file":"a.png","width":390,"height":780}])
+    );
+    fs::write(folder.join("report.json"), "{")?;
+    assert_eq!(read()?["covers"], json!([]));
+    Ok(())
+}

@@ -1,4 +1,8 @@
-# Forma 2.2
+# Forma 2.3
+
+**Home** opens with your projects ordered by their latest design change. Click a preview to open it, or press **⌘K** to find a project. The included examples appear separately. Choose **Home** in the upper left to return.
+
+![Projects and examples on Home using a demonstration library](docs/home.png)
 
 Start in Codex. Describe the product, the people who will use it and the outcome you care about. Codex researches the task, coordinates the design work and tests interactive alternatives. **Forma.app** is a desktop workspace for trying the results, pinning feedback, choosing a direction and approving a revision for implementation.
 
@@ -13,19 +17,19 @@ Open the [design canvas](docs/canvas.md) to see complete screens. Use **Pages** 
 ## Try a change in a private draft
 
 1. For offline review, open **Forma.app**. For authoring, first run **Connect Forma.command** from a trusted, extracted copy of the source. Setup checks Node.js 24.13+, Git and a browser, installs missing project dependencies and registers the Forma skill. Keep the source folder in place.
-2. In the app choose **Codex → Start with the latest Sera example**. This makes a new project, preserving your earlier samples. Play the floor plan, choose **Ask about an element**, then pick the bottom button.
+2. Open a project and choose **Codex → Start with the latest Sera example**. This makes a new project, preserving your earlier samples. Play the floor plan, choose **Ask about an element**, then pick the bottom button.
 3. Try “Change this label to Review booking.” Choose **Review request → Send to Codex** with a signed-in Codex CLI, **Use existing chat** to continue in Codex, or **Edit label locally** to skip model usage. Compare both previews. Try **Keep change** and **Undo**.
 
 ![Comparison of Sera’s original button and a proposed label](docs/codex-draft.png)
 
-Read [What Codex receives](docs/codex-canvas.md) and [Release checks and limits](docs/release-2.2.md). The Apache-licensed app runs locally. Requests to a model can use your account allowance or incur costs.
+Read [What Codex receives](docs/codex-canvas.md) and [Release checks and limits](docs/release-2.3.md). The Apache-licensed app runs locally. Requests to a model can use your account allowance or incur costs.
 
 ## Start on this Mac
 
-Open **Forma.app** next to the source folder. The desktop window has one layout with a minimum size of 1200 × 680. The product prototypes inside can target any supported platform. The review window runs offline, even when no terminal or design agent is running. **Open Forma.command** looks for the bundle inside the adjacent **Forma Desktop** folder first, then beside the source folder. Quit an older version after saving any unfinished work before switching.
+Open **Forma Desktop → Forma.app** from the outputs folder, or launch **Open Forma.command** from the source folder. The desktop window has one layout with a minimum size of 1200 × 680. The product prototypes inside can target any supported platform. The review window runs offline, even when no terminal or design agent is running. **Open Forma.command** looks for the bundle inside the adjacent **Forma Desktop** folder first, then beside the source folder. Quit an older version after saving any unfinished work before switching.
 
-1. Open the project menu in the upper left. Choose **Sera**. Press **⌘0** to see all 12 artboards. Double-click an artboard to play it, or open **Canvas → Compare** to compare all three alternatives. Seat four guests using a floor plan, a reservation ledger or an illustrated preference picker. Try to reserve the suggested table and recover from a competing booking. Use **Blind comparison** to hide the recommendation and shuffle the alternatives.
-2. Use **Review → Activity** to inspect the research, assignment history, checks and pending decision. Use **Canvas → Flow map** to follow a journey, **Review → Product** to see acceptance criteria and tradeoffs, [**System**](docs/design-system.md) for live measurements, component usage and documented design rules and **Review → Coverage** for evidence from implemented apps. The footer opens the latest preview report. Version history lets you compare revisions.
+1. Choose **Sera** on Home. Press **⌘0** to see all 12 artboards. Double-click an artboard to play it, or open **Compare** to compare all three alternatives. Seat four guests using a floor plan, a reservation ledger or an illustrated preference picker. Try to reserve the suggested table and recover from a competing booking. Use **Blind comparison** to hide the recommendation and shuffle the alternatives.
+2. Use **Canvas** to explore the screens, **Compare** to try alternative designs or **Preview** to play a single design. [**System**](docs/design-system.md) shows reusable components and styles. The **…** menu holds optional project tools.
 3. **Pin comment** attaches a request to an element, screen, state, revision and viewport. A direction choice guides further work. **Approve handoff** records a separate decision for an exact revision.
 4. Try **Wayfare** for hotel booking, **Roster** for keyboard scheduling, **Tidelog** for an FDL field journal and **Paper Post** for an animated confirmation. All five examples use fictional data. Nothing gets booked or published.
 
@@ -121,7 +125,7 @@ A pin stores the original version, state, element ID when supplied, excerpt, pos
 | `npm run web-evidence` | An independent sample web build with a recorded behavior check and stale evidence after a design change |
 | `npm run native-evidence` | An offscreen AppKit shift editor on macOS with Swift and the macOS SDK |
 
-See [2.2 results and limits](docs/release-2.2.md), [earlier verification](docs/verification.md), [preview checks](docs/qa.md), [storage and recovery](docs/storage.md), [the independent web example](docs/web-evidence.md), [the native Mac example](docs/native-evidence.md) and [the eight-brief comparison kit](docs/benchmark.md).
+See [2.3 results and limits](docs/release-2.3.md), [earlier verification](docs/verification.md), [preview checks](docs/qa.md), [storage and recovery](docs/storage.md), [the independent web example](docs/web-evidence.md), [the native Mac example](docs/native-evidence.md) and [the eight-brief comparison kit](docs/benchmark.md).
 
 ## License
 

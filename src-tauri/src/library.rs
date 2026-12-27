@@ -119,7 +119,52 @@ impl Library {
         ensure!(valid == id, "Missing or mismatched project");
         Ok(conn)
     }
-    fn list(&self) -> Result<Value> {
+    fn home_entry(&self, db: &Connection, id: &str) -> Result<Value> {
+        let (card, starts): (String, String) =
+            db.query_row(include_str!("../../src/home.sql"), [], |r| {
+                Ok((r.get(0)?, r.get(1)?))
+            })?;
+        let mut project: Value = serde_json::from_str(&card)?;
+        ensure!(project["id"] == id, "Project ID mismatch");
+        let rev = project["revision"].as_str().context("Missing revision")?;
+        ensure!(revision(rev), "Invalid revision");
+        let mut covers = Vec::new();
+        if project["briefOnly"] != true {
+            let directory = self.root.join("reports").join(id).join(rev);
+            let report = directory.join("report.json");
+            // Previews may still be rendering, absent or only partly recovered.
+            // Keep the project visible even when no image can be displayed.
+            if let Ok(data) =
+                safe_file(&self.root, &report).and_then(|_| Ok(fs::read_to_string(&report)?))
+            {
+                let mut query = db.prepare(include_str!("../../src/home-covers.sql"))?;
+                let mut rows = query.query([data.as_str(), rev, starts.as_str()])?;
+                let mut states = Vec::new();
+                while let Ok(Some(row)) = rows.next() {
+                    let file: String = row.get(0)?;
+                    let state: String = row.get(3)?;
+                    if states.contains(&state)
+                        || covers.iter().any(|cover: &Value| cover["file"] == file)
+                        || safe_file(&self.root, &directory.join(&file)).is_err()
+                    {
+                        continue;
+                    }
+                    states.push(state);
+                    covers.push(json!({
+                        "file": file,
+                        "width": row.get::<_, i64>(1)?,
+                        "height": row.get::<_, i64>(2)?,
+                    }));
+                    if covers.len() == 3 {
+                        break;
+                    }
+                }
+            }
+        }
+        project["covers"] = Value::Array(covers);
+        Ok(project)
+    }
+    fn list(&self, home: bool) -> Result<Value> {
         let mut projects = Vec::new();
         for entry in fs::read_dir(self.root.join("projects"))? {
             let dir = entry?;
@@ -131,6 +176,10 @@ impl Library {
                 continue;
             }
             let db = self.db(&id, false)?;
+            if home {
+                projects.push(self.home_entry(&db, &id)?);
+                continue;
+            }
             projects.push(db.query_row(
                 "SELECT revision, json_extract(project, '$.name')
                  FROM revisions ORDER BY seq DESC LIMIT 1",
@@ -298,8 +347,8 @@ impl Library {
             let item: Value = serde_json::from_slice(&fs::read(path)?)?;
             return Ok(json!({"data":item}));
         }
-        if req.action == "projects" {
-            return self.list();
+        if req.action == "projects" || req.action == "home" {
+            return self.list(req.action == "home");
         }
         if req.action == "briefs" {
             return self.briefs();

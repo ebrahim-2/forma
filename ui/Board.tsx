@@ -91,7 +91,7 @@ function Node({
       <button
         className="paths"
         aria-label={'Paths from ' + label(s.project, key)}
-        title="See connected states"
+        title="See connected screens"
         onClick={showPaths}
       >
         <GitFork />
@@ -165,7 +165,7 @@ export function Catalog({ s, present }: Props) {
     <main className="catalog">
       <div className="bar">
         <div className="intro">
-          <h1>Flow map</h1>
+          <h1>Screen connections</h1>
           <small data-count={board.items.length}>
             {board.items.length} {board.items.length === 1 ? 'state' : 'states'}
           </small>
@@ -235,7 +235,7 @@ export function Catalog({ s, present }: Props) {
         </div>
         {board.items.length > 0 && (
           <div className="boardControls">
-            <span id="boardHelp">Drag to pan. Select a screen to try it.</span>
+            <span id="boardHelp">Arrows show where each action leads. Click a screen to try it.</span>
             <button
               title="Smaller previews"
               aria-label="Smaller previews"
@@ -290,7 +290,7 @@ export function Catalog({ s, present }: Props) {
               ))}
             </>
           )}
-          {!incoming.length && !outgoing.length && <p>No connections declared.</p>}
+          {!incoming.length && !outgoing.length && <p>No screens connect here yet.</p>}
         </Layer>
       )}
     </main>

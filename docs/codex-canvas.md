@@ -10,11 +10,11 @@ The optional direct workflow requires a signed-in Codex CLI supporting the flags
 
 ## Try the first revision
 
-1. Open **Codex → Start with the latest Sera example** to fork a working copy. An existing project called Sera keeps your current material, including any earlier version.
-2. In **Canvas → Board**, double-click the floor plan. Choose **Ask about an element** and select the bottom button. Ask “Change just the button label to Review booking.” Enter “Keep the table, arrival time and action” under **Keep unchanged**.
+1. From Home, open a project, then select **Codex → Start with the latest Sera example** to fork a working copy. An existing project called Sera keeps your current material, including any earlier version.
+2. In **Canvas**, double-click the floor plan. Choose **Ask about an element** and select the bottom button. Ask “Change just the button label to Review booking.” Enter “Keep the table, arrival time and action” under **Keep unchanged**.
 3. Expand the state count under **Apply to**. An element request defaults to its current instance. Multi-select artboards with Shift or ⌘. Broader scopes include selected frames, a flow or declared component uses. Confirm the keys and platforms, especially when another direction uses different markup.
 4. Choose one of the routes below. When the draft arrives, play both versions, choose affected states and use **Locate change**. Switch language, theme and text size together. A display switch is an inspection aid. The checks panel identifies the tested settings.
-5. **Discard draft** keeps the existing version. **Keep change** writes the reviewed design as a new revision and runs the full default checks. Inspect **Review → Checks** for failures. **Undo change** restores the previous source as another revision. **Codex → Undo last change** also works if that kept revision is still current. Page positioning has separate undo and redo.
+5. **Discard draft** keeps the existing version. **Keep change** writes the reviewed design as a new revision and runs the full default checks. Inspect **More → Checks** for failures. **Undo change** restores the previous source as another revision. **Codex → Undo last change** also works if that kept revision is still current. Page positioning has separate undo and redo.
 
 ![Side-by-side review of an isolated Sera edit](codex-draft.png)
 
@@ -52,6 +52,6 @@ F=./skills/forma/scripts/forma
 
 The corresponding MCP names start with `forma_`. The inspection operation returns the optional image inline over MCP and a local path over the CLI. For frame scope, use `--edits @edits.json` for state, link, unlink or token changes, or `--files @files.json` with a JSON map of in-scope paths to source text. Shared dependencies can affect more states. Review the impact before requesting wider scope. Keep other source changes separate.
 
-A request to show a canvas location or proposal enters a queue for up to 90 seconds. **Follow Codex** is opt-in. A running prototype or local input can defer a jump. Choose **Open proposal** or open a pending draft from **Codex**. Queued and deferred requests are pending. Visible means the requested target was shown, with both previews loaded for a draft. Rejected and expired requests require a fresh invitation. The active agent can use `watch` for changes and `review_status` for details. Saving a comment never starts a turn.
+A request to show a canvas location or proposal enters a queue for up to 90 seconds. **More → Follow Codex** is opt-in. A running prototype or local input can defer a jump. Choose **Open proposal** or open a pending draft from **Codex**. Queued and deferred requests are pending. Visible means the requested target was shown, with both previews loaded for a draft. Rejected and expired requests require a fresh invitation. The active agent can use `watch` for changes and `review_status` for details. Saving a comment never starts a turn.
 
 The human review surface owns the decision. `apply_proposal` can finish or replay an accepted draft using its recorded checksum and base. It cannot grant approval. A direction choice and an implementation handoff remain separate decisions. For a client use [the screenshot-only export](storage.md) and inspect the pixels before sharing. Reserve the full developer handoff for trusted engineers.

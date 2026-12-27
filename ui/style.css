@@ -180,7 +180,7 @@ small {
   flex: none;
   justify-content: space-between;
   padding: 0 24px;
-  height: 64px;
+  height: 58px;
   border-bottom: 1px solid var(--rule);
   position: relative;
 }
@@ -836,42 +836,6 @@ code {
 .landscape .design .deviceArea {
   position: relative;
 }
-.workspaceModes {
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: center;
-  padding: 0 21px;
-  border-bottom: 1px solid var(--rule);
-  flex-shrink: 0;
-  height: 36px;
-  background: #fcfcfe;
-}
-.workspaceModes > span {
-  font-size: 12px;
-  color: var(--soft);
-}
-.workspaceModes > div {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  height: 100%;
-}
-.workspaceModes button {
-  font-size: 12px;
-  padding: 4px 10px;
-  color: #5b5f72;
-  border-radius: 5px;
-}
-.workspaceModes button[aria-current] {
-  font-weight: 720;
-  color: #4836bf;
-  box-shadow: 0 2px #6453e1;
-  border-radius: 0;
-  height: 34px;
-}
-.workspaceModes .follow {
-  justify-self: end;
-}
 .follow i {
   width: 22px;
   height: 13px;
@@ -895,8 +859,57 @@ code {
 .agentButton {
   color: #4c3ec7;
 }
-.top {
-  height: 58px;
+.homeLink {
+  font-size: 15px;
+  font-weight: 620;
+  letter-spacing: -.4px;
+  margin-inline: -7px;
+  padding: 5px 7px;
+}
+.projectMenu {
+  position: relative;
+}
+.projectMenu > button svg {
+  width: 19px;
+  height: 19px;
+}
+.projectMenu > button[aria-expanded="true"] {
+  background: var(--canvas);
+}
+.moreChoices {
+  position: absolute;
+  z-index: 40;
+  right: 0;
+  top: calc(100% + 6px);
+  width: 222px;
+  padding: 6px;
+  background: #fff;
+  border: 1px solid var(--rule);
+  box-shadow: 0 10px 32px #15192d18, 0 1px 4px #15192d08;
+  border-radius: 12px;
+}
+.moreChoices button {
+  width: 100%;
+  justify-content: flex-start;
+  padding: 9px 10px;
+  gap: 10px;
+  font-weight: 520;
+  border-radius: 6px;
+}
+.moreChoices button svg {
+  color: var(--soft);
+}
+.moreChoices button[aria-current] {
+  background: var(--tint);
+  color: var(--blue);
+}
+.moreChoices button.follow {
+  border-top: 1px solid var(--rule);
+  margin-top: 5px;
+  padding-top: 12px;
+}
+.moreChoices .follow i {
+  margin-left: auto;
 }
 @media (prefers-reduced-motion: reduce) {
   *,

@@ -45,6 +45,10 @@
     find(name).click()
     await tick()
   }
+  const more = async (name) => {
+    await click('More')
+    await click(name)
+  }
   const ready = (n) => wait(() => all('[data-ready]').length === n, n + ' live designs')
   const set = (input, value) => {
     Object.getOwnPropertyDescriptor(Object.getPrototypeOf(input), 'value').set.call(input, value)
@@ -59,7 +63,7 @@
     find('Canvas')?.getAttribute('aria-current') === 'page' && canvasFrames().some(canvasImage)
   const directions = async (n) => {
     await wait(canvasReady, 'canvas artboard image')
-    await click('Compare')
+    await click(n === 1 ? 'Preview' : 'Compare')
     await ready(n)
   }
   const boardReady = (n) =>
@@ -68,11 +72,28 @@
     all('.tile img').length === all('.tile').length &&
     all('.tile img').every((i) => i.complete && i.naturalWidth)
   try {
-    await wait(() => el('nav'), 'studio chrome')
+    await wait(() => find('New project') && find('Saved briefs'), 'home actions')
     timings.shell = elapsed()
-    await wait(canvasReady, 'first canvas artboard image')
+    await wait(
+      () => el('button[data-project="wayfare"]') && el('button[data-project="scale-lab"]'),
+      'home projects',
+    )
+    timings.home = elapsed()
+    const cards = all('button[data-project]')
+    if (cards.length !== 6 || cards[0].dataset.project !== 'scale-lab')
+      throw Error('Expected the current project ahead of all five samples')
+    await wait(
+      () => all('[data-project="scale-lab"] img').some((img) => img.complete && img.naturalWidth),
+      'saved project thumbnail on Home',
+    )
+    timings.firstCover = elapsed()
+    if (el('.designCanvas') || el('iframe')) throw Error('Home started a project without an explicit choice')
+    const home = { projects: cards.length, first: cards[0].dataset.project, opened: 'wayfare' }
+    await click('Open Wayfare')
+    await wait(() => find('Project Wayfare') && canvasReady(), 'first canvas artboard image')
     timings.firstCanvas = elapsed()
-    if (all('.top nav button').length !== 3) throw Error('Missing desktop navigation')
+    const navigation = all('.top nav button').map((button) => button.innerText.trim())
+    if (navigation.join(',') !== 'Canvas,Compare,System') throw Error('Unexpected navigation: ' + navigation)
     await directions(3)
     timings.interactive = elapsed()
     const session = window.__FORMA_SESSION__
@@ -91,11 +112,10 @@
       )
     )
       throw Error('Preview isolation failed')
-    await click('Flow map')
+    await more('Screen connections')
     await wait(() => boardReady(19), 'thumbnails')
     timings.firstBoard = elapsed()
-    await click('Review')
-    await click('Product')
+    await more('Project brief')
     await click('System')
     await wait(() => el('.specSource[data-measured="true"]'), 'system sampler')
     const sampled = el('.specSource').textContent
@@ -108,9 +128,8 @@
     el('[data-component="primary-action"]').click()
     await wait(() => all('[data-component-usage]').length === 9, 'component usage')
     const designSystem = { sampled, typeStyles, primaryActionScreens: all('[data-component-usage]').length }
-    await click('Review')
-    await click('Coverage')
-    await click('Checks')
+    await more('Implementation status')
+    await more('Checks')
     await click('Client review')
     el('.clientChoices input').click()
     await click('Preview selection (1)')
@@ -188,7 +207,7 @@
       'saved review page',
     )
     await directions(3)
-    await click('Review')
+    await more('Codex activity')
     await wait(() => all('.workEntry').length === 5, 'Codex work log')
     el('.workEntry summary').click()
     await wait(() => el('.workEntry[open] section'), 'work log details')
@@ -228,7 +247,7 @@
       await click('Scale Lab')
       await wait(() => find('Project Scale Lab'), 'scale project')
       await directions(1)
-      await click('Flow map')
+      await more('Screen connections')
       await wait(() => boardReady(300), 'scale overview')
       const trials = { canvas: [], overview: [], filter: [], search: [] }
       const timed = async (metric, count, trigger) => {
@@ -255,7 +274,8 @@
         await click('System')
         const dept = 1 + (i % 10)
         await click('Canvas')
-        await timed('overview', 300, () => find('Flow map').click())
+        await click('More')
+        await timed('overview', 300, () => find('Screen connections').click())
         await timed('filter', 30, () => set(el('[aria-label="All flows"]'), 'Department ' + dept))
         await timed('search', 3, () =>
           set(el('[type="search"]'), 'team-' + String((dept - 1) * 10 + 1).padStart(3, '0')),
@@ -354,6 +374,7 @@
       undo: true,
     }
     await finish({
+      home,
       canvasChecks,
       codexBridge,
       ok: errors.length === 0,

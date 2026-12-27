@@ -176,6 +176,7 @@ export async function serve(store: Store, port = 4318) {
               .parse((await body(req)).window),
           ),
         )
+      if (get && path === '/api/home') return json(res, store.home())
       if (get && path === '/api/projects') return json(res, store.list())
       if (get && path === '/api/briefs') return json(res, inbox(store))
       if (!get && path === '/api/intake') return json(res, queueBrief(store, await body(req)))
