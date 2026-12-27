@@ -22,15 +22,21 @@ export function workspace(store: Store) {
   }
 }
 export async function mcp(store: Store) {
-  const server = new McpServer({ name: 'forma', version: '2.1.0' })
+  const server = new McpServer({ name: 'forma', version: '2.2.0' })
   const access = workspace(store)
   for (const [op, [description, inputSchema]] of Object.entries(ops)) {
     server.registerTool('forma_' + op, { description, inputSchema }, async (args: any) => {
       try {
         const data = await execute(store, op as Operation, args, access)
         const message = { type: 'text' as const, text: JSON.stringify(data ?? { ok: true }) }
-        if (op === 'snapshot') {
-          const bytes = readFileSync((data as { path: string }).path)
+        const image =
+          op === 'snapshot'
+            ? (data as { path: string }).path
+            : op === 'inspect_selection'
+            ? (data as { crop?: string }).crop
+            : undefined
+        if (image) {
+          const bytes = readFileSync(image)
           return {
             content: [
               message,

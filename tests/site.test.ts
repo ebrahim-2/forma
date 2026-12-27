@@ -69,7 +69,7 @@ test(
         ),
       ].some((image) => image.complete && image.naturalWidth > 0 && image.naturalHeight > 0),
     )
-    await button('Directions').click()
+    await button('Compare').click()
     const ready = page.locator('[data-ready]')
     await ready.nth(2).waitFor()
     assert.equal(await ready.count(), 3)
@@ -161,6 +161,7 @@ test(
     await page.locator('[data-component="primary-action"]').click()
     await page.locator('[data-component-usage]').nth(8).waitFor()
     assert.equal(await page.locator('[data-component-usage]').count(), 9)
+    await button('Review').click()
     await button('Coverage').click()
     await page.locator('.record').nth(1).click()
     await page.getByText(/no app evidence/).waitFor()
@@ -183,7 +184,7 @@ test(
       resolve: true,
     })
     await execute(session, 'review', { id, revision: draft.revision, note: 'Check the primary action.' })
-    await page.locator('.actions button').first().filter({ hasText: 'v2' }).waitFor()
+    await button('Version history').filter({ hasText: 'v2' }).waitFor()
     await page.getByText(/A new version arrived/).waitFor()
     assert.ok(await page.getByRole('dialog').getByRole('button', { name: 'Approve handoff' }).isDisabled())
     assert.equal(store.summary(id).handoffApproved, false)
@@ -221,7 +222,7 @@ test(
     await button('Project Roster').waitFor()
     await page.locator('.designCanvas [data-frame]').first().waitFor()
     assert.equal(await button('Canvas').getAttribute('aria-current'), 'page')
-    await button('Directions').click()
+    await button('Compare').click()
     await ready.first().waitFor()
     assert.equal(await ready.count(), 1)
     assert.equal(store.summary('roster').selected, null)

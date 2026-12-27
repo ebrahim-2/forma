@@ -1,0 +1,140 @@
+.askSelected {
+  width: 100%;
+  margin: 12px 0 5px;
+}
+.agentSheet input:not([type='checkbox']),
+.agentSheet select,
+.agentSheet textarea {
+  width: 100%;
+  min-width: 0;
+  border-radius: 8px;
+  border: 1px solid #d7dae6;
+  margin: 5px 0;
+  padding: 9px 10px;
+  font-weight: 450;
+  font-size: 14px;
+  background: white;
+}
+.agentSheet label,
+.agentSheet details {
+  display: block;
+  font-size: 13px;
+  font-weight: 620;
+  margin-top: 13px;
+}
+.agentSheet label.shareCrop,
+.connected,
+.codexBusy {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin: 15px 0 7px;
+}
+.agentSheet input[type='checkbox'] {
+  accent-color: var(--blue);
+}
+.agentSheet details ul {
+  max-height: 130px;
+  overflow: auto;
+}
+.agentSheet li {
+  font-size: 13px;
+}
+.agentSheet .editTabs {
+  display: flex;
+  gap: 4px;
+  margin: 16px 0;
+}
+.editTabs [aria-pressed='true'] {
+  background: var(--tint);
+  color: var(--blue);
+}
+.connected {
+  color: #11634e;
+  font-weight: 650;
+}
+.connected svg,
+.codexBusy svg {
+  width: 17px;
+}
+.connected small {
+  margin-left: auto;
+}
+.codexBusy {
+  color: var(--blue);
+}
+.sheet .codexIssue {
+  color: #a92337;
+  font-size: 13px;
+}
+.agentSheet button.listLink {
+  white-space: normal;
+  text-align: left;
+}
+.sheet.wide:has(.draftPanel) {
+  width: min(1220px, 94vw);
+  max-height: 94dvh;
+}
+.draftPanel select {
+  max-width: 52%;
+}
+.draftPanel button[aria-pressed='true'] {
+  color: var(--blue);
+  background: var(--tint);
+}
+.draftStage {
+  display: grid;
+  grid-template-columns: 1fr 1fr 254px;
+  gap: 16px;
+  background: var(--canvas);
+  height: min(65vh, 760px);
+  margin: 12px -25px;
+  padding: 14px 22px;
+}
+.draftStage .design {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  gap: 10px;
+  align-items: stretch;
+  text-align: center;
+}
+.draftStage .design > strong {
+  font-size: 13px;
+}
+.draftNotes {
+  min-width: 0;
+  overflow: auto;
+  padding: 18px;
+  border-radius: 12px;
+  background: white;
+  text-align: left;
+}
+.draftNotes p {
+  font-size: 13px;
+}
+.requestImage {
+  display: block;
+  max-width: 100%;
+  max-height: 220px;
+  margin: 12px auto;
+  border: 1px solid #dedfea;
+  border-radius: 10px;
+}
+.requestData {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 240px;
+  overflow: auto;
+  font:
+    12px/1.5 ui-monospace,
+    monospace;
+  background: var(--canvas);
+  color: #292941;
+  padding: 12px;
+}
+.connectionProject {
+  color: #555a73;
+  font-size: 13px;
+}

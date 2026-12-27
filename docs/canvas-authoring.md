@@ -19,7 +19,7 @@ REV=$("$F" pages service | node -pe 'JSON.parse(require("node:fs").readFileSync(
 "$F" show service --revision "$REV" --page direction:book --key book-conflict/ready
 ```
 
-Open the studio on the same library to see the request. A page alone focuses that page. A key alone uses **All screens**. Supplying both requires the state to be on the requested page. Invalid requests and requests for an older revision leave the previous focus untouched. A focus request never records approval.
+Open the studio on the same library to see the request. A page alone focuses that page. A key alone uses **All screens**. Supplying both requires the state to be on the requested page. Invalid requests and requests for an older revision leave the previous focus untouched. A focus request never records approval. A request starts queued. Use the returned nonce with `review_status` to distinguish delivery from a pending or deferred request. With **Follow Codex** off, the viewer chooses when to open the request. See [Selection and draft commands](codex-canvas.md).
 
 The CLI and MCP (`forma_pages` and `forma_show`) share page IDs. Use the IDs returned by the library so that translated or duplicate names remain unambiguous.
 
@@ -30,7 +30,7 @@ The CLI and MCP (`forma_pages` and `forma_show`) share page IDs. Use the IDs ret
 | `direction` | A project with several alternatives has one generated page per direction, such as `direction:book`. |
 | `review` | A reviewer can organize states in the studio. The library assigns each page a stable `review:` ID. Review organization is separate from design source. |
 
-Without a page ID, `pages` returns page summaries. With a page ID it returns frames with dimensions, direction, flow, state, goal and open comment count. A key filters the matching pages or frames. Coordinates reflect saved placements, including reviewer adjustments. Without coordinates the canvas arranges that frame automatically. Offset starts at zero. The default limit is 24 and the maximum is 100. Add `--revision SHA` to inspect an earlier version.
+Without a page ID, `pages` returns page summaries. With a page ID it returns frames with dimensions, direction, flow, state, goal and open comment count. A key filters the matching pages or frames. The canvas and query use the same geometry. Every frame has resolved x and y coordinates, placement (automatic, authored or override) and overlap information. The page includes bounds and the layout version. Offset starts at zero. The default limit is 24 and the maximum is 100. Add `--revision SHA` to inspect an earlier version.
 
 ## Author a comparison page
 

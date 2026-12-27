@@ -1,7 +1,7 @@
 import { canvasPage, type CanvasPage } from './canvas-pages.ts'
 import { workspacePages } from './review-pages.ts'
 import type { Summary } from './store-types.ts'
-import type { Screen, State } from './types.ts'
+import { geometry } from './canvas-geometry.ts'
 
 type CanvasQuery = { page?: string; key?: string; offset?: number; limit?: number }
 
@@ -20,7 +20,7 @@ function describe(page: CanvasPage) {
 export function queryCanvas(s: Summary, query: CanvasQuery) {
   const { page, key, offset = 0, limit = 24 } = query
   const pages = workspacePages(s.project, s.layout)
-  const ref = { id: s.project.id, revision: s.revision, offset }
+  const ref = { id: s.project.id, revision: s.revision, layout: s.layout?.id ?? null, offset }
   if (!page) {
     if (key) canvasPage(pages, 'all', key)
     const matching = key ? pages.filter((p) => p.frames.some((f) => f.key === key)) : pages
@@ -29,15 +29,8 @@ export function queryCanvas(s: Summary, query: CanvasQuery) {
   const target = canvasPage(pages, page, key)
   const matching = key ? target.frames.filter((f) => f.key === key) : target.frames
   const frames = matching.slice(offset, offset + limit)
-  const wanted = new Set(frames.map((frame) => frame.key))
-  const nodes = new Map<string, { screen: Screen; state: State }>()
-  for (const screen of s.project.screens) {
-    for (const state of screen.states) {
-      const key = screen.id + '/' + state.id
-      if (wanted.has(key)) nodes.set(key, { screen, state })
-    }
-  }
-  const directions = new Map(s.project.directions.map((d) => [d.id, d]))
+  const drawing = geometry(s.project, target)
+  const overrides = new Set(s.layout?.positions.filter((pos) => pos.page === page).map((pos) => pos.key))
   const comments = new Map<string, number>()
   for (const { anchor, resolved } of s.comments) {
     if (!resolved) comments.set(anchor.key, (comments.get(anchor.key) ?? 0) + 1)
@@ -45,15 +38,17 @@ export function queryCanvas(s: Summary, query: CanvasQuery) {
   return {
     ...ref,
     page: describe(target),
+    bounds: drawing.bounds,
     total: matching.length,
     items: frames.map((frame) => {
-      const { screen, state } = nodes.get(frame.key)!
-      const { width, height } = directions.get(screen.direction)!
+      const { screen, state, width, height, x, y, overlaps } = drawing.byKey.get(frame.key)!
       return {
         key: frame.key,
         name: frame.name,
-        x: frame.x,
-        y: frame.y,
+        x,
+        y,
+        placement: overrides.has(frame.key) ? 'override' : frame.x === undefined ? 'automatic' : 'authored',
+        overlaps,
         width,
         height,
         direction: screen.direction,

@@ -14,8 +14,8 @@
   display: flex;
   flex-direction: column;
   overflow: auto;
-  padding: 16px 13px 13px;
-  gap: 13px;
+  padding: 13px;
+  gap: 10px;
 }
 .systemDesk > aside select {
   margin: 0 5px;
@@ -35,7 +35,7 @@
   font-weight: 540;
   font-size: 13px;
   gap: 10px;
-  padding: 6px 10px;
+  padding: 5px 10px;
   justify-content: start;
 }
 .systemDesk > aside button[aria-current] {

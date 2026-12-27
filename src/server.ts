@@ -1,3 +1,6 @@
+import { actions, studioAction } from './studio-api.ts'
+import { nextFocus } from './bridge-store.ts'
+import { regular } from './store-history.ts'
 import { inbox, queueBrief, focusRequest } from './desktop.ts'
 import { createServer, type Server, type ServerResponse, type IncomingMessage } from 'node:http'
 import { randomBytes, createHmac } from 'node:crypto'
@@ -22,7 +25,7 @@ function send(res: ServerResponse, code: number, mime: string, body: string | Bu
 }
 const json = (res: ServerResponse, value: any, status = 200) =>
   send(res, status, 'application/json', JSON.stringify(value))
-async function body(req: IncomingMessage,limit=20_000) {
+async function body(req: IncomingMessage, limit = 20_000) {
   let text = ''
   req.setEncoding('utf-8')
   for await (const chunk of req) {
@@ -85,10 +88,11 @@ export async function serve(store: Store, port = 4318) {
       )
         return json(res, { error: 'Use the review window.' }, 403)
       const url = new URL(req.url!, previewOrigin)
-      const [, sig, id, rev] = url.pathname.split('/')
-      if (!sig || sig !== sign(slug.parse(id), revision.parse(rev)))
+      const [, sig, id, rev, draft, direction] = url.pathname.split('/')
+      if (!sig || sig !== sign(slug.parse(id), revision.parse(rev) + (draft === 'draft' ? '/draft' : '')))
         return json(res, { error: 'Unknown preview.' }, 403)
-      const measure = url.searchParams.get('measure') === '1' && url.searchParams.getAll('measure').length === 1
+      const measure =
+        url.searchParams.get('measure') === '1' && url.searchParams.getAll('measure').length === 1
       if (measure) url.searchParams.delete('measure')
       const target = targetSchema.parse(
         Object.fromEntries(
@@ -98,7 +102,12 @@ export async function serve(store: Store, port = 4318) {
           ]),
         ),
       )
-      let doc = await render(source(id, rev), target)
+      let doc: string
+      if (draft === 'draft') {
+        const path = join(store.root, 'previews', id, rev, slug.parse(direction) + '.html')
+        regular(path)
+        doc = readFileSync(path, 'utf8')
+      } else doc = await render(source(id, rev), target)
       if (measure) {
         if (!doc.endsWith(closing)) throw Error('Missing preview runtime')
         doc = doc.slice(0, -closing.length) + systemProbe + closing
@@ -156,6 +165,17 @@ export async function serve(store: Store, port = 4318) {
       )
         return json(res, { error: 'Refresh this local session.' }, 403)
       if (get && path === '/api/focus') return json(res, focusRequest(store))
+      if (!get && path === '/api/next-focus')
+        return json(
+          res,
+          nextFocus(
+            store,
+            z
+              .string()
+              .uuid()
+              .parse((await body(req)).window),
+          ),
+        )
       if (get && path === '/api/projects') return json(res, store.list())
       if (get && path === '/api/briefs') return json(res, inbox(store))
       if (!get && path === '/api/intake') return json(res, queueBrief(store, await body(req)))
@@ -192,7 +212,19 @@ export async function serve(store: Store, port = 4318) {
         return send(res, 200, 'image/png', store.asset(id, hash))
       }
       if (!get && rev) {
-        if(path==='/api/layout')return json(res,store.layout(id,rev,await body(req,4_000_000)))
+        const action = actions.find((a) => path === '/api/' + a)
+        if (action) {
+          const data = await studioAction(store, action, id, rev, await body(req, 2000000))
+          if (action === 'draft') {
+            const hash = (data as { checksum: string }).checksum.slice(0, 40)
+            return json(res, {
+              ...(data as object),
+              preview: previewOrigin + '/' + sign(id, hash + '/draft') + '/' + id + '/' + hash + '/draft',
+            })
+          }
+          return json(res, data)
+        }
+        if (path === '/api/layout') return json(res, store.layout(id, rev, await body(req, 4_000_000)))
         const a = await body(req)
         if (path === '/api/comment') {
           const anchor = anchorSchema.parse(a.anchor)

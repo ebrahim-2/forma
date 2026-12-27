@@ -21,15 +21,17 @@ jobs:
         with:
           node-version: '24'
           package-manager-cache: false
-      - name: Install locked dependencies and Chromium
+      - name: Install locked dependencies and test browsers
         run: |
           npm ci
-          ./node_modules/.bin/playwright install chromium
+          ./node_modules/.bin/playwright install chromium webkit
           echo "FORMA_HOME=$RUNNER_TEMP/forma-test-store" >> "$GITHUB_ENV"
       - name: Run application and desktop tests
         run: |
           npm run check
           npm test
+          FORMA_CANVAS_ENGINE=webkit node --import tsx --test tests/canvas-release.test.ts
+          npm run matrix -- "$RUNNER_TEMP/forma-matrix"
           node --import tsx scripts/release-fixtures.mjs > "$RUNNER_TEMP/fixture-hashes"
           grep -E '^(BRIEF|FDL_)' scripts/release.py | diff - "$RUNNER_TEMP/fixture-hashes"
           npm run desktop:seed

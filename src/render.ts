@@ -150,6 +150,11 @@ export function documentFor(source: Source, input: Target, bundle: Bundle, porta
   const screens = source.project.screens.filter((s) => s.direction === direction.id)
   const entries = [...new Set(screens.map((s) => s.entry ?? 'App.tsx'))]
   const config: Config = {
+    refinements: Object.fromEntries(
+      screens.flatMap((s) =>
+        s.states.flatMap((st) => (st.refinements?.length ? [[s.id + '/' + st.id, st.refinements]] : [])),
+      ),
+    ),
     initial: target,
     direction: { id: direction.id, tokens: direction.tokens },
     routes: Object.fromEntries(
@@ -167,12 +172,16 @@ export function documentFor(source: Source, input: Target, bundle: Bundle, porta
   const nonce = randomBytes(18).toString('base64')
   const rtl = /^(ar|fa|he|ur|ps)(-|_|$)/i.test(target.locale)
   const csp = `default-src 'none'; script-src 'nonce-${nonce}'; style-src 'unsafe-inline'; img-src data:; font-src data:; base-uri 'none'; form-action 'none'; object-src 'none'; connect-src 'none'`
-  return `<!doctype html><html lang="${target.locale}" dir="${rtl ? 'rtl' : 'ltr'}" data-theme="${target.theme}"><head>
+  return `<!doctype html><html lang="${target.locale}" dir="${rtl ? 'rtl' : 'ltr'}" data-theme="${
+    target.theme
+  }"><head>
 <meta charset="UTF-8"><meta http-equiv="Content-Security-Policy" content="${csp}">
 <meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Interactive preview</title><style>body{margin:0}html[data-forma-picking] *{cursor:crosshair!important}</style>
 <style id="forma-style"></style></head><body><div id="forma-root"></div>
-<script nonce="${nonce}">${runtime};FormaRuntime.mountPreview(${settings},[${factories}],${safe(modules.map((m) => m.css))});</script></body></html>`
+<script nonce="${nonce}">${runtime};FormaRuntime.mountPreview(${settings},[${factories}],${safe(
+    modules.map((m) => m.css),
+  )});</script></body></html>`
 }
 
 export async function render(source: Source, target: Target): Promise<string> {

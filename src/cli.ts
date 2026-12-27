@@ -39,6 +39,7 @@ async function main() {
     if (val === undefined) throw Error('Missing ' + arg + ' value')
     if (
       [
+        'changes',
         'rows',
         'files',
         'targets',

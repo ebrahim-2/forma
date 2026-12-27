@@ -59,7 +59,7 @@
     find('Canvas')?.getAttribute('aria-current') === 'page' && canvasFrames().some(canvasImage)
   const directions = async (n) => {
     await wait(canvasReady, 'canvas artboard image')
-    await click('Directions')
+    await click('Compare')
     await ready(n)
   }
   const boardReady = (n) =>
@@ -72,7 +72,7 @@
     timings.shell = elapsed()
     await wait(canvasReady, 'first canvas artboard image')
     timings.firstCanvas = elapsed()
-    if (all('.top nav button').length !== 7) throw Error('Missing desktop navigation')
+    if (all('.top nav button').length !== 3) throw Error('Missing desktop navigation')
     await directions(3)
     timings.interactive = elapsed()
     const session = window.__FORMA_SESSION__
@@ -94,6 +94,7 @@
     await click('Flow map')
     await wait(() => boardReady(19), 'thumbnails')
     timings.firstBoard = elapsed()
+    await click('Review')
     await click('Product')
     await click('System')
     await wait(() => el('.specSource[data-measured="true"]'), 'system sampler')
@@ -107,8 +108,17 @@
     el('[data-component="primary-action"]').click()
     await wait(() => all('[data-component-usage]').length === 9, 'component usage')
     const designSystem = { sampled, typeStyles, primaryActionScreens: all('[data-component-usage]').length }
+    await click('Review')
     await click('Coverage')
-    await click('Directions')
+    await click('Checks')
+    await click('Client review')
+    el('.clientChoices input').click()
+    await click('Preview selection (1)')
+    await click('Save HTML')
+    await wait(() => find('Show in Finder'), 'client export')
+    await click('Done')
+    await click('Canvas')
+    await click('Compare')
     await ready(3)
     const { data: p } = await api({ action: 'project', id: 'wayfare' })
     const event = (action, payload, revision = p.revision) =>
@@ -178,11 +188,12 @@
       'saved review page',
     )
     await directions(3)
-    await click('Process')
+    await click('Review')
     await wait(() => all('.workEntry').length === 5, 'Codex work log')
     el('.workEntry summary').click()
     await wait(() => el('.workEntry[open] section'), 'work log details')
-    await click('Directions')
+    await click('Canvas')
+    await click('Compare')
     await ready(3)
     const { data: sera } = await api({ action: 'project', id: 'service' })
     const vote = (scope) =>
@@ -243,6 +254,7 @@
         await timed('canvas', 300, () => find('Canvas').click())
         await click('System')
         const dept = 1 + (i % 10)
+        await click('Canvas')
         await timed('overview', 300, () => find('Flow map').click())
         await timed('filter', 30, () => set(el('[aria-label="All flows"]'), 'Department ' + dept))
         await timed('search', 3, () =>
@@ -261,7 +273,89 @@
       )
         throw Error('Exceeded board performance budget')
     }
+    const canvasChecks = await window.__FORMA_CANVAS_PROBE__({
+      api,
+      el,
+      all,
+      click,
+      find,
+      set,
+      wait,
+      tick,
+      canvasReady,
+    })
+    const author = (action, payload, revision = sera.revision) =>
+      api({ action, id: 'service', revision, payload }).then((r) => r.data)
+    const example = await author('fork', {
+      id: 'studio-example',
+      name: 'Practice project',
+      example: 'service',
+    })
+    const project = (action, payload, revision = example.revision) =>
+      api({ action, id: example.id, revision, payload }).then((r) => r.data)
+    const key = 'room-find/ready'
+    const selection = {
+      anchor: { key, element: 'review', locale: 'en', theme: 'light' },
+      window: crypto.randomUUID(),
+      layout: null,
+      page: 'all',
+      keys: [key],
+      intent: 'Clarify the next action',
+      preserve: 'Retain the booking.',
+      image: false,
+    }
+    const request = await project('share', { ...selection, image: true })
+    const handle = { selection: request.selection }
+    const outbound = await project('request-preview', handle)
+    if (!outbound.image.startsWith('iVBOR') || !outbound.prompt.includes(selection.intent))
+      throw Error('Missing direct request preview')
+    await project('cancel', handle)
+    const closed = await project('proposals', {})
+    if (!closed.requests.some((r) => r.token === request.selection && r.status === 'cancelled'))
+      throw Error('Cancellation not recorded')
+    const draft = await project('quick-edit', {
+      selection,
+      changes: [{ key, change: { element: 'review', locale: 'en', theme: 'light', text: 'Review booking' } }],
+    })
+    if (!draft.ok || !draft.cases[0].pixels)
+      throw Error('Native scoped preview failed: ' + JSON.stringify(draft.findings))
+    const details = await project('draft', { proposal: draft.proposal })
+    if (!details.preview.startsWith('forma-preview://')) throw Error('Missing sandbox preview')
+    window.dispatchEvent(new Event('focus'))
+    await click('Project Sera')
+    await click('Practice project')
+    await wait(() => find('Project Practice project') && canvasReady(), 'practice canvas')
+    await click('Codex')
+    await wait(() => el('dialog .listLink'), 'private draft list')
+    el('dialog .listLink').click()
+    await wait(
+      () => el('.draftPanel[data-proposal]') && all('.draftStage [data-ready]').length === 2,
+      'both native draft previews',
+    )
+    await click('Locate change')
+    await wait(() => all('.draftStage .pinmark').length === 2, 'native change anchors')
+    await click('Keep change')
+    await wait(() => find('Undo change'), 'kept draft')
+    await click('Undo change')
+    await wait(() => !el('dialog[open]'), 'undo complete')
+    const restored = (await api({ action: 'project', id: example.id })).data
+    if (
+      !restored.report.ok ||
+      restored.history.length !== 3 ||
+      restored.project.screens[0].states[0].refinements
+    )
+      throw Error('Undo did not restore the intended design')
+    const codexBridge = {
+      reviewedOutbound: true,
+      cancelled: true,
+      affected: draft.affected,
+      changedPixels: draft.cases[0].pixels,
+      kept: true,
+      undo: true,
+    }
     await finish({
+      canvasChecks,
+      codexBridge,
       ok: errors.length === 0,
       engine: navigator.userAgent,
       designSystem,

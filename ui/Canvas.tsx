@@ -7,6 +7,7 @@ import {
   Layers,
   MessageSquare,
   PanelLeftOpen,
+  MousePointer2,
   Play,
   X,
 } from 'lucide-react'
@@ -14,27 +15,39 @@ import type { Anchor, Direction } from '../src/types'
 import { layoutFor, workspacePages, type LayoutDraft } from '../src/review-pages'
 import type { CanvasPage } from '../src/canvas-pages'
 import { api, params, type Snapshot, type Pick } from './shared'
-import { CanvasSidebar, PageDialog, type PageAction } from './CanvasSidebar'
+import { CanvasSidebar, CanvasFind, PageDialog, type PageAction } from './CanvasSidebar'
 import { CanvasTools, type CanvasTool } from './CanvasTools'
 import { useCanvasCamera } from './use-canvas-camera'
-import { compose, visible, type Artboard } from './canvas-layout'
+import { compose, extent, visible, type Artboard } from './canvas-layout'
+import { layoutHistory, recordLayout } from './canvas-history'
+import { CanvasOverview } from './CanvasOverview'
 import { CanvasImage } from './CanvasImage'
 import { FramePanel } from './FramePanel'
 import './canvas.css'
 
-type Route = { page?: string; key?: string }
+type Route = { page?: string; key?: string; nonce?: string }
 type Props = {
   s: Snapshot
   target?: Route
   present: (point: Pick) => void
   begin: (a: Anchor) => void
+  ask: (page: string, anchor: Anchor, keys: string[]) => void
   comments: () => void
   refresh: () => Promise<void>
   canChoose: boolean
   approve: (dir: Direction) => void
   requestPin: number
 }
-type Move = { key: string; left: number; top: number; x: number; y: number; pointer: number; moved: boolean }
+type Move = {
+  head: string
+  key: string
+  left: number
+  top: number
+  x: number
+  y: number
+  pointer: number
+  moved: boolean
+}
 function readPage(project: string) {
   try {
     return localStorage.getItem('forma.page.' + project) ?? 'all'
@@ -73,9 +86,16 @@ function framed(f: Artboard) {
 export function Canvas({ s, target, ...props }: Props) {
   const p = s.project
   const pages = useMemo(() => workspacePages(p, s.layout), [p, s.layout])
+  const all = useMemo(() => compose(p, pages[0], s.report?.cases), [p, pages, s.report])
   const draft = useMemo(() => layoutFor(pages, s.layout), [pages, s.layout])
   const [route, go] = useState<Route>(() => (target?.page ? target : { page: readPage(p.id) }))
-  const [edit, editor] = useState<PageAction>()
+  const lastTarget = useRef(target)
+  useLayoutEffect(() => {
+    if (target && target !== lastTarget.current && (target.nonce || target.page || target.key))
+      go({ ...target, page: target.page ?? 'all' })
+    lastTarget.current = target
+  }, [target])
+  const [edit, editor] = useState<{ action: PageAction; head: string }>()
   const [saving, busy] = useState(false)
   const [error, issue] = useState('')
   const [sidebar, setSidebar] = useState(true)
@@ -83,20 +103,35 @@ export function Canvas({ s, target, ...props }: Props) {
   const readonly = s.revision !== s.latest
   const savingRef = useRef(false)
   useEffect(() => remember(p.id, page.id), [p.id, page.id])
+  const head = s.revision + ':' + (s.layout?.id ?? '')
+  const history = layoutHistory(p.id, head)
+  const stale =
+    'This canvas changed since you started editing. Close this dialog and review the latest layout.'
   function open(action: PageAction) {
     issue('')
-    editor(action)
+    editor({ action, head })
   }
-  async function save(next: LayoutDraft, id?: string) {
+  async function save(
+    next: LayoutDraft,
+    id?: string,
+    expected = head,
+    op: 'edit' | 'undo' | 'redo' = 'edit',
+  ) {
+    if (head !== expected) {
+      issue('Another edit changed this canvas. Review the latest layout before trying again.')
+      return
+    }
     if (readonly || savingRef.current) return
     savingRef.current = true
     busy(true)
     issue('')
     try {
-      await api('layout' + params(p.id, s.revision), { ...next, base: s.layout?.id ?? null })
+      const saved = await api('layout' + params(p.id, s.revision), { ...next, base: s.layout?.id ?? null })
+      if (saved?.data?.id)
+        recordLayout(p.id, history, { draft, page: page.id }, s.revision + ':' + saved.data.id, op)
       await props.refresh()
       editor(undefined)
-      if (id) go({ page: id })
+      if (id && id !== page.id) go({ page: id })
     } catch (err) {
       issue(err instanceof Error ? err.message : 'Could not save page.')
       await props.refresh()
@@ -104,6 +139,10 @@ export function Canvas({ s, target, ...props }: Props) {
       busy(false)
       savingRef.current = false
     }
+  }
+  function replay(op: 'undo' | 'redo') {
+    const step = history?.[op].at(-1)
+    if (step) void save(step.draft, step.page, head, op)
   }
   function reorder(id: string, by: number) {
     const pages = [...draft.pages],
@@ -123,6 +162,10 @@ export function Canvas({ s, target, ...props }: Props) {
         pages={pages}
         page={page}
         draft={draft}
+        all={all}
+        head={head}
+        undo={history?.undo.length ? () => replay('undo') : undefined}
+        redo={history?.redo.length ? () => replay('redo') : undefined}
         saving={saving}
         readonly={readonly}
         go={go}
@@ -134,10 +177,10 @@ export function Canvas({ s, target, ...props }: Props) {
       />
       {edit && (
         <PageDialog
-          action={edit}
-          all={pages[0]}
+          action={edit.action}
+          all={all}
           draft={draft}
-          save={save}
+          save={(next, id) => save(next, id, edit.head)}
           close={() => {
             if (!saving) {
               editor(undefined)
@@ -145,7 +188,8 @@ export function Canvas({ s, target, ...props }: Props) {
             }
           }}
           saving={saving}
-          error={error}
+          stale={edit.head !== head}
+          error={edit.head !== head ? stale : error}
         />
       )}
       {!edit && error && (
@@ -162,13 +206,17 @@ export function Canvas({ s, target, ...props }: Props) {
 
 type PageProps = Props & {
   pages: CanvasPage[]
+  all: ReturnType<typeof compose>
   page: CanvasPage
   draft: LayoutDraft
   readonly: boolean
   saving: boolean
   go: (route: Route) => void
   edit: (action: PageAction) => void
-  save: (next: LayoutDraft, id?: string) => Promise<void>
+  head: string
+  undo?: () => void
+  redo?: () => void
+  save: (next: LayoutDraft, id?: string, expected?: string) => Promise<void>
   reorder: (id: string, by: number) => void
   sidebar: boolean
   toggle: () => void
@@ -176,8 +224,13 @@ type PageProps = Props & {
 function Workspace({
   s,
   pages,
+  all,
   page,
   draft,
+  head,
+  undo,
+  redo,
+  ask,
   go,
   target,
   edit,
@@ -195,9 +248,18 @@ function Workspace({
   requestPin,
 }: PageProps) {
   const p = s.project
-  const drawing = useMemo(() => compose(p, page, s.report?.cases), [p, page, s.report])
-  const [term, search] = useState('')
-  const [selected, select] = useState(target?.key ?? '')
+  const drawing = useMemo(
+    () => (page.kind === 'all' ? all : compose(p, page, s.report?.cases)),
+    [all, p, page, s.report],
+  )
+  const [finding, find] = useState(false)
+  const [exploring, explore] = useState(false)
+  const [keys, setKeys] = useState<string[]>(target?.key ? [target.key] : [])
+  const selected = keys[0] ?? ''
+  const select = (key: string, additive = false) => {
+    if (!additive) setKeys(key ? [key] : [])
+    else setKeys((current) => (current.includes(key) ? current.filter((k) => k !== key) : [key, ...current]))
+  }
   // Highlight immediately, but avoid moving the target between two clicks.
   const [waitForDoubleClick, deferPanel] = useState(false)
   useEffect(() => {
@@ -219,6 +281,8 @@ function Workspace({
     select('')
     point('')
     play('')
+    navigate('')
+    explore(false)
     setTool('select')
   }
   const view = useCanvasCamera({
@@ -226,7 +290,8 @@ function Workspace({
     initial: drawing.initial,
     storageKey: p.id + ':' + page.id,
     hand: tool === 'hand',
-    onBlank: clear,
+    frames: drawing.frames,
+    onBlank: () => (playing ? explore(false) : clear()),
   })
   const { camera, size } = view
   const z = camera.zoom
@@ -241,6 +306,7 @@ function Workspace({
   }, [s.comments])
   const counts = useMemo(() => new Map([...pins].map(([k, v]) => [k, v.length])), [pins])
   const stop = () => {
+    explore(false)
     play('')
     navigate('')
     setTool('select')
@@ -262,6 +328,7 @@ function Workspace({
       f ?? selectedFrame ?? drawing.frames.find((f) => visible(f, camera, size)) ?? drawing.frames[0]
     if (!item) return
     setTool('select')
+    explore(false)
     select(item.key)
     point('')
     play(item.key)
@@ -269,7 +336,8 @@ function Workspace({
     view.fit(framed(item))
   }
   const fitSelection = () => {
-    if (selectedFrame) view.fit(framed(selectedFrame))
+    if (keys.length > 1) view.fit(extent(keys.map((k) => framed(drawing.byKey.get(k)!))))
+    else if (selectedFrame) view.fit(framed(selectedFrame))
   }
   const switchTool = (next: CanvasTool) => {
     point('')
@@ -282,6 +350,13 @@ function Workspace({
     },
     [begin],
   )
+  const askElement = (a: Anchor) => {
+    setTool('select')
+    // Never include text excerpts from a running prototype. A stable anchor
+    // and a clean rendered state identify the element without form values.
+    const { excerpt: _text, ...anchor } = a
+    ask(drawing.byKey.has(a.key) ? page.id : 'all', anchor, [a.key])
+  }
   const handlePin = useRef(requestPin)
   useEffect(() => {
     if (handlePin.current !== requestPin) {
@@ -291,9 +366,14 @@ function Workspace({
   }, [requestPin])
   useLayoutEffect(() => {
     const f = target?.key && drawing.byKey.get(target.key)
+    if (playing && (target?.key === current || !target?.key)) return
     if (f) {
+      stop()
       select(f.key)
       view.fit(framed(f))
+    } else if (target?.nonce) {
+      clear()
+      view.fit(drawing.initial)
     }
   }, [target])
   const wasEmpty = useRef(!drawing.frames.length)
@@ -301,16 +381,18 @@ function Workspace({
     if (wasEmpty.current && drawing.frames.length) view.fit(drawing.initial)
     wasEmpty.current = !drawing.frames.length
     if (selected && !selectedFrame) clear()
+    else if (keys.some((k) => !drawing.byKey.has(k))) setKeys(keys.filter((k) => drawing.byKey.has(k)))
   }, [drawing])
-  function applyPosition(key: string, x: number, y: number) {
+  function applyPosition({ key, x, y, head }: Move) {
     const positions = draft.positions.filter((v) => v.page !== page.id || v.key !== key)
     positions.push({ page: page.id, key, x, y })
-    void save({ ...draft, positions }).finally(() => move(undefined))
+    void save({ ...draft, positions }, undefined, head).finally(() => move(undefined))
   }
   function startMove(e: React.PointerEvent<HTMLButtonElement>, f: Artboard) {
     if (e.button !== 0 || !canEdit || tool !== 'select' || view.space || playing) return
     e.currentTarget.setPointerCapture(e.pointerId)
     moving.current = {
+      head,
       key: f.key,
       left: e.clientX,
       top: e.clientY,
@@ -336,7 +418,7 @@ function Workspace({
     if (!m || m.pointer !== e.pointerId) return
     moving.current = undefined
     suppress.current = m.moved
-    if (m.moved) applyPosition(m.key, m.x, m.y)
+    if (m.moved) applyPosition(m)
   }
   const reset = () => {
     if (!canEdit || !s.layout) return
@@ -353,9 +435,16 @@ function Workspace({
       )
         return
       const mod = e.ctrlKey || e.metaKey
-      if (e.key === 'Escape') {
+      if (mod && e.key.toLowerCase() === 'k') {
+        find(true)
+      } else if (mod && e.key.toLowerCase() === 'z') {
+        if (canEdit && !playing) (e.shiftKey ? redo : undo)?.()
+      } else if (mod && e.key.toLowerCase() === 'y') {
+        if (canEdit && !playing) redo?.()
+      } else if (e.key === 'Escape') {
         if (activePin) point('')
         else if (tool !== 'select') setTool('select')
+        else if (exploring) explore(false)
         else if (playing) stop()
         else clear()
       } else if (e.key === '+' || e.key === '=') view.zoom(1.22)
@@ -382,22 +471,52 @@ function Workspace({
     return () => window.removeEventListener('keydown', key)
   })
   const pinsShown = z > 0.14 && !drag && !playing
-  const large = drawing.frames.length > 80
+  const overview =
+    drawing.frames.length >= 48 &&
+    !playing &&
+    !drag &&
+    Math.min(drawing.frames[0].width, drawing.frames[0].height) * z < 48
   const previewing = !!playing
-  const focusFrame = playing || waitForDoubleClick ? undefined : selectedFrame
+  const focusFrame = playing
+    ? exploring
+      ? all.byKey.get(current)
+      : undefined
+    : waitForDoubleClick || keys.length > 1
+      ? undefined
+      : selectedFrame
+  const targetFrame = drawing.byKey.get(playing || target?.key || '')
+  const visited = target?.key
+    ? (playing ? current === target.key : selected === target.key) &&
+      targetFrame &&
+      visible(targetFrame, camera, size)
+    : !drawing.frames.length || drawing.frames.some((frame) => visible(frame, camera, size))
+  const locate = (next: Route) => {
+    find(false)
+    if (next.page === page.id) {
+      if (next.key) jump(next.key)
+      else {
+        clear()
+        view.fit(drawing.initial)
+      }
+    } else go(next)
+  }
+  const askFrame = (frame: Artboard, scope: string[]) => {
+    const { x: _x, y: _y, ...anchor } = pinned(frame, 0, 0)
+    ask(drawing.byKey.has(frame.key) ? page.id : 'all', anchor, scope)
+  }
   const empty = drawing.frames.length === 0
   const pin = s.comments.find((c) => c.id === activePin && !c.resolved)
   return (
     <>
+      {finding && <CanvasFind pages={pages} all={all} go={locate} close={() => find(false)} />}
       {sidebar && (
         <CanvasSidebar
-          {...{ pages, page, drawing, selected, counts, term, search, jump, edit, reorder, readonly, reset }}
-          choose={(id) => {
-            if (page.id === id) {
-              clear()
-              view.fit(drawing.initial)
-            } else go({ page: id })
-          }}
+          {...{ pages, page, drawing, selected, counts, jump, edit, reorder, readonly, reset }}
+          initial={keys}
+          undo={canEdit && !playing ? undo : undefined}
+          redo={canEdit && !playing ? redo : undefined}
+          find={() => find(true)}
+          choose={(page) => locate({ page })}
           hide={toggle}
         />
       )}
@@ -415,6 +534,8 @@ function Workspace({
                   : '')
           }
           data-page={page.id}
+          data-key={playing ? current : selected}
+          data-nonce={visited && target?.page === page.id ? target.nonce : undefined}
           tabIndex={0}
           aria-label={'Canvas · ' + page.name}
           style={{
@@ -422,114 +543,125 @@ function Workspace({
             backgroundPosition: camera.x + 'px ' + camera.y + 'px',
           }}
         >
-          {drawing.sections.map((section) => {
-            const width = section.width * z
-            const top = camera.y + section.y * z - (z >= 0.26 ? Math.min(77, 218 * z) : 40)
-            if (
-              width < 130 ||
-              (z < 0.18 && drawing.sections.length > 1 && section.y > drawing.sections[0].y) ||
-              top < -50 ||
-              top > size.height ||
-              playing
-            )
-              return null
-            return (
-              <div
-                key={section.id}
-                className="sectionTitle"
-                style={{ left: camera.x + section.x * z, top, width }}
-              >
-                {section.dir && <span className="sectionColor" style={{ background: section.dir.accent }} />}
-                <b dir="auto">{section.name}</b>
-                {section.dir && s.selected === section.dir.id && <Check />}
-                <small>
-                  {section.frames.length} {section.frames.length === 1 ? 'artboard' : 'artboards'}
-                </small>
-                <i />
-                {section.dir && width > 300 && drawing.sections.length > 1 && (
-                  <button
-                    aria-label={'Open ' + section.name + ' page'}
-                    onClick={() => go({ page: 'direction:' + section.id })}
-                  >
-                    Open page <ArrowUpRight />
-                  </button>
-                )}
-              </div>
-            )
-          })}
-          {drawing.frames.map((f) => {
-            const isLive = playing === f.key
-            const movingFrame = drag?.key === f.key
-            if (!isLive && !movingFrame && !visible(f, camera, size, 140)) return null
-            const x = camera.x + (movingFrame ? drag.x : f.x) * z
-            const y = camera.y + (movingFrame ? drag.y : f.y) * z
-            const width = f.width * z,
-              height = f.height * z
-            const tiny = width < 28 && large
-            const aim = selected === f.key
-            const notes = pins.get(f.key) ?? []
-            return (
-              <div
-                className={
-                  'artboard' +
-                  (aim ? ' activeBoard' : '') +
-                  (isLive ? ' playingBoard' : '') +
-                  (movingFrame ? ' movingBoard' : '')
-                }
-                data-frame={f.key}
-                key={f.key}
-                style={{ width, height, transform: 'translate3d(' + x + 'px,' + y + 'px,0)' }}
-              >
-                {z >= 0.26 && width >= 78 && (
-                  <div className="frameTitle">
+          {overview && (
+            <CanvasOverview
+              {...{ s, drawing, camera, size, counts }}
+              open={(section) => {
+                // An extremely wide group may span multiple viewports. Enter at
+                // its first row if fitting the whole group would keep it collapsed.
+                const tooWide = section.width / Math.max(1, size.width - 108) > section.frames[0].width / 52
+                const tooTall = section.height / Math.max(1, size.height - 108) > section.frames[0].width / 52
+                if (tooWide || tooTall) view.fit(extent(section.frames.slice(0, 4).map(framed)))
+                else view.fit(section)
+              }}
+            />
+          )}
+          {!overview &&
+            drawing.sections.map((section) => {
+              const width = section.width * z
+              const top = camera.y + section.y * z - (z >= 0.26 ? Math.min(77, 218 * z) : 26)
+              if (width < 130 || top < -50 || top > size.height || playing) return null
+              return (
+                <div
+                  key={section.id}
+                  className={'sectionTitle' + (z < 0.26 ? ' compactSection' : '')}
+                  style={{ left: camera.x + section.x * z, top, width }}
+                >
+                  {section.dir && (
+                    <span className="sectionColor" style={{ background: section.dir.accent }} />
+                  )}
+                  <b dir="auto">{section.name}</b>
+                  {section.dir && s.selected === section.dir.id && <Check />}
+                  <small>
+                    {section.frames.length} {section.frames.length === 1 ? 'artboard' : 'artboards'}
+                  </small>
+                  <i />
+                  {section.dir && width > 300 && drawing.sections.length > 1 && p.directions.length > 1 && (
                     <button
-                      className="frameLabel"
-                      title={readonly ? f.name : f.name + ' · Drag to move'}
-                      aria-label={'Select ' + f.name}
-                      onPointerDown={(e) => startMove(e, f)}
-                      onPointerMove={(e) => onMove(e, f)}
-                      onPointerUp={endMove}
-                      onPointerCancel={() => {
-                        moving.current = undefined
-                        move(undefined)
-                      }}
-                      onClick={() => {
-                        if (suppress.current) {
-                          suppress.current = false
-                          return
-                        }
-                        stop()
-                        select(f.key)
-                        point('')
-                      }}
+                      aria-label={'Open ' + section.name + ' page'}
+                      onClick={() => go({ page: 'direction:' + section.dir!.id })}
                     >
-                      <span>{pad(f.number)}</span>
-                      <bdi>{f.name}</bdi>
-                      {canEdit && <GripVertical />}
+                      Open page <ArrowUpRight />
                     </button>
-                    {width >= 140 && !isLive && (
+                  )}
+                </div>
+              )
+            })}
+          {!overview &&
+            drawing.frames.map((f) => {
+              const isLive = playing === f.key
+              const movingFrame = drag?.key === f.key
+              if (!isLive && !movingFrame && !visible(f, camera, size, 140)) return null
+              const x = camera.x + (movingFrame ? drag.x : f.x) * z
+              const y = camera.y + (movingFrame ? drag.y : f.y) * z
+              const width = f.width * z,
+                height = f.height * z
+              const aim = keys.includes(f.key)
+              const notes = pins.get(f.key) ?? []
+              return (
+                <div
+                  className={
+                    'artboard' +
+                    (aim ? ' activeBoard' : '') +
+                    (isLive ? ' playingBoard' : '') +
+                    (movingFrame ? ' movingBoard' : '')
+                  }
+                  data-frame={f.key}
+                  key={f.key}
+                  style={{ width, height, transform: 'translate3d(' + x + 'px,' + y + 'px,0)' }}
+                >
+                  {z >= 0.26 && width >= 78 && (
+                    <div className="frameTitle">
                       <button
-                        className="framePlay"
-                        title="Play prototype"
-                        aria-label={'Play ' + f.name}
-                        onClick={() => start(f)}
+                        className="frameLabel"
+                        tabIndex={aim ? 0 : -1}
+                        title={readonly ? f.name : f.name + ' · Drag to move'}
+                        aria-label={'Select ' + f.name}
+                        onPointerDown={(e) => startMove(e, f)}
+                        onPointerMove={(e) => onMove(e, f)}
+                        onPointerUp={endMove}
+                        onPointerCancel={() => {
+                          moving.current = undefined
+                          move(undefined)
+                        }}
+                        onClick={(e) => {
+                          if (suppress.current) {
+                            suppress.current = false
+                            return
+                          }
+                          stop()
+                          select(f.key, e.shiftKey || e.metaKey || e.ctrlKey)
+                          point('')
+                        }}
                       >
-                        <Play />
+                        <span>{pad(f.number)}</span>
+                        <bdi>{f.name}</bdi>
+                        {canEdit && <GripVertical />}
                       </button>
-                    )}
-                    {width >= 172 && !isLive && (
-                      <button
-                        className="frameExplore"
-                        title="Explore design and specifications"
-                        aria-label={'Explore ' + f.name}
-                        onClick={() => present({ key: f.key })}
-                      >
-                        <ArrowUpRight />
-                      </button>
-                    )}
-                  </div>
-                )}
-                {!tiny && (
+                      {width >= 140 && !isLive && (
+                        <button
+                          className="framePlay"
+                          tabIndex={aim ? 0 : -1}
+                          title="Play prototype"
+                          aria-label={'Play ' + f.name}
+                          onClick={() => start(f)}
+                        >
+                          <Play />
+                        </button>
+                      )}
+                      {width >= 172 && !isLive && (
+                        <button
+                          className="frameExplore"
+                          tabIndex={aim ? 0 : -1}
+                          title="Explore design and specifications"
+                          aria-label={'Explore ' + f.name}
+                          onClick={() => present({ key: f.key })}
+                        >
+                          <ArrowUpRight />
+                        </button>
+                      )}
+                    </div>
+                  )}
                   <div
                     className="frameContent"
                     style={{ width: f.width, height: f.height, transform: 'scale(' + z + ')' }}
@@ -546,57 +678,70 @@ function Workspace({
                       live={isLive}
                       reset={counter}
                       onNavigate={navigate}
-                      onPick={isLive && tool === 'comment' ? comment : undefined}
+                      onPick={
+                        isLive && tool === 'comment'
+                          ? comment
+                          : isLive && tool === 'ask'
+                            ? askElement
+                            : undefined
+                      }
                       onCancel={() => setTool('select')}
                     />
                   </div>
-                )}
-                {!isLive && (
-                  <button
-                    className="frameFace"
-                    aria-label={'Artboard ' + f.name}
-                    aria-pressed={aim}
-                    onDoubleClick={() => {
-                      if (tool === 'select' && !document.querySelector('dialog[open]')) start(f)
-                    }}
-                    onClick={(e) => {
-                      if (tool === 'comment') {
-                        const r = e.currentTarget.getBoundingClientRect()
-                        comment(
-                          pinned(
-                            f,
-                            e.detail ? (e.clientX - r.left) / r.width : 0.5,
-                            e.detail ? (e.clientY - r.top) / r.height : 0.5,
-                          ),
-                        )
-                      } else if (tool === 'select') {
-                        if (!focusFrame && e.detail === 1) deferPanel(true)
-                        point('')
-                        select(f.key)
-                        stop()
-                      }
-                    }}
-                  />
-                )}
-                {pinsShown &&
-                  notes.map((c, i) => (
+                  {z < 0.26 && !isLive && width > 38 && (
+                    <span className="compactTitle" dir="auto">
+                      {f.name}
+                    </span>
+                  )}
+                  {!isLive && (
                     <button
-                      key={c.id}
-                      className="artPin"
-                      style={{
-                        left: (c.anchor.x ?? 0.95) * width,
-                        top: c.anchor.y === undefined ? 15 + i * 30 : c.anchor.y * height,
+                      className="frameFace"
+                      title={f.name + ' · Shift-click to add to selection'}
+                      aria-label={'Artboard ' + f.name}
+                      tabIndex={(selected ? selected === f.key : f.number === 1) ? 0 : -1}
+                      aria-pressed={aim}
+                      onDoubleClick={() => {
+                        if (tool === 'select' && keys.length < 2 && !document.querySelector('dialog[open]'))
+                          start(f)
                       }}
-                      aria-label={'Comment on ' + f.name}
-                      title={c.body}
-                      onClick={() => point(activePin === c.id ? '' : c.id)}
-                    >
-                      {i + 1}
-                    </button>
-                  ))}
-              </div>
-            )
-          })}
+                      onClick={(e) => {
+                        if (tool === 'comment') {
+                          const r = e.currentTarget.getBoundingClientRect()
+                          comment(
+                            pinned(
+                              f,
+                              e.detail ? (e.clientX - r.left) / r.width : 0.5,
+                              e.detail ? (e.clientY - r.top) / r.height : 0.5,
+                            ),
+                          )
+                        } else if (tool === 'select') {
+                          if (!focusFrame && e.detail === 1) deferPanel(true)
+                          point('')
+                          select(f.key, e.shiftKey || e.metaKey || e.ctrlKey)
+                          stop()
+                        }
+                      }}
+                    />
+                  )}
+                  {pinsShown &&
+                    notes.map((c, i) => (
+                      <button
+                        key={c.id}
+                        className="artPin"
+                        style={{
+                          left: (c.anchor.x ?? 0.95) * width,
+                          top: c.anchor.y === undefined ? 15 + i * 30 : c.anchor.y * height,
+                        }}
+                        aria-label={'Comment on ' + f.name}
+                        title={c.body}
+                        onClick={() => point(activePin === c.id ? '' : c.id)}
+                      >
+                        {i + 1}
+                      </button>
+                    ))}
+                </div>
+              )
+            })}
         </div>
         {!sidebar && (
           <button className="railOpen" aria-label="Show sidebar" onClick={toggle}>
@@ -645,12 +790,39 @@ function Workspace({
             Click {previewing ? 'an element' : 'an artboard'} to pin a comment <kbd>Esc</kbd>
           </div>
         )}
-        {playing && current && tool !== 'comment' && (
-          <button className="liveTarget" onClick={() => present({ key: current })}>
-            Explore current screen <ArrowUpRight />
-          </button>
+        {playing && current && tool === 'select' && (
+          <div className="liveActions">
+            <button className="liveTarget" onClick={() => explore(!exploring)}>
+              {exploring ? 'Back to preview' : 'Explore current screen'} <ArrowUpRight />
+            </button>
+            {!readonly && (
+              <button onClick={() => switchTool('ask')}>
+                <MousePointer2 /> Ask about an element
+              </button>
+            )}
+          </div>
         )}
-        {page.description && !playing && tool !== 'comment' && (
+        {tool === 'ask' && (
+          <div className="canvasHint">
+            Click an element to ask Codex about it <kbd>Esc</kbd>
+          </div>
+        )}
+        {keys.length > 1 && selectedFrame && tool === 'select' && !playing && (
+          <div className="liveActions">
+            <b>{keys.length} selected</b>
+            {canEdit && (
+              <>
+                <button onClick={() => askFrame(selectedFrame, keys)}>Ask Codex</button>
+                <button onClick={() => edit({ kind: 'new', initial: keys })}>Create page</button>
+              </>
+            )}
+            <button onClick={fitSelection}>Fit</button>
+            <button onClick={clear} aria-label="Clear selection">
+              <X />
+            </button>
+          </div>
+        )}
+        {page.description && !playing && tool === 'select' && keys.length < 2 && (
           <div className="pageDescription">{page.description}</div>
         )}
         {saving && <small className="savingLayout">Saving…</small>}
@@ -660,7 +832,9 @@ function Workspace({
           key={focusFrame.key}
           {...{ s, page, comments, canChoose, jump }}
           frame={focusFrame}
-          close={clear}
+          live={previewing}
+          ask={() => askFrame(focusFrame, [focusFrame.key])}
+          close={previewing ? () => explore(false) : clear}
           play={() => start(focusFrame)}
           open={() => present({ key: focusFrame.key })}
           choose={() => approve(focusFrame.dir)}

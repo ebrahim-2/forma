@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import {
-  ChevronLeft,
   ChevronRight,
   Check,
   Hourglass,
@@ -25,6 +24,7 @@ import {
   type Table,
   type Area,
 } from './service'
+import { ArrivalStepper } from './Library-arrival'
 import './styles.css'
 
 type Props = {
@@ -54,7 +54,7 @@ type InstrumentProps = {
 
 function Floor({ t, start, duration, table, conflict, choose, blocked }: InstrumentProps) {
   return (
-    <div className="floor" dir="ltr" data-id="floor">
+    <div className="floor" dir="ltr" data-id="floor" data-component="spatial-plan">
       <Architecture />
       {tables.map((row) => {
         const ok = available(row, start, duration, conflict)
@@ -86,7 +86,7 @@ function Floor({ t, start, duration, table, conflict, choose, blocked }: Instrum
 
 function ClockStrip({ t, start, update }: { t: Translate; start: number; update: (n: number) => void }) {
   return (
-    <div className="clockStrip" data-id="arrival">
+    <div className="clockStrip" data-id="arrival" data-component="arrival">
       <div className="spread">
         <b>{t('Arrival', 'الوصول')}</b>
         <strong dir="ltr">{time(start)}</strong>
@@ -115,34 +115,6 @@ function ClockStrip({ t, start, update }: { t: Translate; start: number; update:
   )
 }
 
-function Arrows({ t, start, update }: { t: Translate; start: number; update: (n: number) => void }) {
-  return (
-    <div className="arrows" dir="ltr">
-      <button
-        className="icon"
-        type="button"
-        disabled={start === 0}
-        aria-label={t('15 minutes earlier', 'قبل ١٥ دقيقة')}
-        onClick={() => update(start - 15)}
-        data-id="earlier"
-      >
-        <ChevronLeft />
-      </button>
-      <strong data-id="arrival">{time(start)}</strong>
-      <button
-        className="icon"
-        type="button"
-        disabled={start === maxStart}
-        aria-label={t('15 minutes later', 'بعد ١٥ دقيقة')}
-        onClick={() => update(start + 15)}
-        data-id="later"
-      >
-        <ChevronRight />
-      </button>
-    </div>
-  )
-}
-
 function Ledger({ t, start, duration, conflict, table, choose, blocked }: InstrumentProps) {
   const span = 150
   const period = (a: number, b: number) => ({
@@ -151,7 +123,7 @@ function Ledger({ t, start, duration, conflict, table, choose, blocked }: Instru
   })
   return (
     <div className="ledgerViewport" dir="ltr">
-      <div className="ledger" data-id="ledger">
+      <div className="ledger" data-id="ledger" data-component="booking-ledger">
         <div className="scale" aria-hidden="true">
           {[0, 30, 60, 90, 120].map((n) => (
             <span key={n}>{time(n)}</span>
@@ -313,7 +285,7 @@ export default function App({ screen, direction, locale, theme, tokens, go }: Pr
           value={duration}
           onChange={(e) => schedule(start, +e.target.value)}
           aria-label={t('Visit length', 'مدة الزيارة')}
-          data-id="duration"
+          data-id="duration" data-component="duration"
         >
           {[45, 60].map((n) => (
             <option key={n} value={n}>
@@ -366,7 +338,7 @@ export default function App({ screen, direction, locale, theme, tokens, go }: Pr
             {title}
           </h1>
           {direction === 'match' && (
-            <div className="preferences">
+            <div className="preferences" data-id="preferences" data-component="atmosphere">
               {areas.map((area, i) => {
                 const Icon = [Sun, Sprout, Sofa][i]
                 return (
@@ -395,7 +367,7 @@ export default function App({ screen, direction, locale, theme, tokens, go }: Pr
                 {choices.length} {t('open', 'متاحة')}
               </b>
             ) : (
-              <Arrows {...clock} />
+              <ArrivalStepper {...clock} time={time} maxStart={maxStart} />
             )}
           </div>
           {room && (
@@ -470,7 +442,7 @@ export default function App({ screen, direction, locale, theme, tokens, go }: Pr
               </p>
             )}
             {direction !== 'match' && details}
-            <button className="primary" data-id="review" onClick={() => move('review')}>
+            <button className="primary" data-id="review" data-component="table-review" onClick={() => move('review')}>
               {t('Review ', 'مراجعة ') + name}
             </button>
           </div>
@@ -509,7 +481,7 @@ export default function App({ screen, direction, locale, theme, tokens, go }: Pr
             )}
           </p>
         )}
-        <dl>
+        <dl data-id="summary" data-component="visit-summary">
           <div>
             <dt>{t('Party', 'المجموعة')}</dt>
             <dd>{people}</dd>
@@ -546,7 +518,7 @@ export default function App({ screen, direction, locale, theme, tokens, go }: Pr
           )}
         </dl>
         {lost && (
-          <div className="replacements">
+          <div className="replacements" data-id="alternatives" data-component="available-tables">
             <h2>{t('Available instead', 'الطاولات البديلة')}</h2>
             {choices.map((alt, i) => (
               <button
@@ -569,7 +541,7 @@ export default function App({ screen, direction, locale, theme, tokens, go }: Pr
           <label className="field">
             {t('Guest name (optional)', 'اسم الضيف (اختياري)')}
             <input
-              data-id="guest"
+              data-id="guest" data-component="guest-field"
               dir="auto"
               autoComplete="off"
               maxLength={64}
@@ -581,12 +553,12 @@ export default function App({ screen, direction, locale, theme, tokens, go }: Pr
         )}
         <div className="bottom">
           {done ? (
-            <button className="primary" data-id="restart" onClick={reset}>
+            <button className="primary" data-id="restart" data-component="restart" onClick={reset}>
               <RotateCcw size={17} />
               {t('Start over', 'بدء من جديد')}
             </button>
           ) : lost ? null : (
-            <button className="primary" data-id="confirm" onClick={confirm}>
+            <button className="primary" data-id="confirm" data-component="confirm-table" onClick={confirm}>
               {t('Reserve ', 'حجز ') + name}
             </button>
           )}

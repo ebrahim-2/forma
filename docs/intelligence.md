@@ -19,6 +19,12 @@ The resulting project has a working brief, an audience, an outcome and questions
 
 Use `checkout` into an empty draft folder. Evolve the brief in `project.json`, replace the discovery direction and screen with real journeys, remove the temporary `Brief.tsx` and `brief.css`, and supply the actual React entry files. Publish with `propose` using the original revision and a unique request ID. Preserve review feedback. Keep exploratory concepts independent until the human chooses.
 
+## Start from an existing product
+
+Choose **Redesign** or **Focused improvement** in the desktop brief. Record the current product or revision in **Current experience**. Add each constraint on its own line under **What must stay intact?**. For a focused improvement, identify the screen, control or task under **Change only**.
+
+The CLI accepts the same context through optional `--baseline`, `--preserve` and `--focus` strings. Baseline references are text. Saving a reference does not read local folders, access a URL or grant source access. The discovery packet includes the reference, exact scope and retained constraints. Redesign explores alternative directions. A focused improvement starts with one scoped proposal.
+
 ## Model the reasoning
 
 The optional `product` section in [Wayfare](../examples/wayfare/project.json) shows the format. Existing projects without it remain usable.

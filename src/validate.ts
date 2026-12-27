@@ -1,4 +1,6 @@
+import { refinementSchema } from './refinement.ts'
 import { z } from 'zod'
+import { createHash } from 'node:crypto'
 import { lstatSync, readFileSync, readdirSync, mkdirSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import type { Files, Source, Project } from './types.ts'
@@ -39,6 +41,7 @@ const step = z.strictObject({
   press: text.optional(),
 })
 export const stateSchema = z.strictObject({
+  refinements: z.array(refinementSchema).max(200).optional(),
   id: slug,
   name: text,
   goal: text,
@@ -69,7 +72,14 @@ export const decisionSchema = z.strictObject({
   requirements: z.array(slug).optional(),
   targets: z.array(stateKey),
 })
+export const briefContext = {
+  baseline: text.max(1000).optional(),
+  focus: text.max(500).optional(),
+  preserve: text.max(2000).optional(),
+}
 export const intentSchema = z.strictObject({
+  baseline: briefContext.baseline,
+  focus: briefContext.focus,
   mode: z.enum(['new', 'redesign', 'enhance']),
   audience: text,
   outcome: text,
@@ -127,8 +137,28 @@ const pattern = z.strictObject({
   guidance,
   keys: z.array(stateKey).min(1).max(128),
 })
+export const bindingDetails = {
+  symbol: z.string().regex(/^(default|[A-Z][a-zA-Z0-9_]{0,99})$/),
+  source: text.max(500),
+  license: text.max(500),
+}
+const binding = z.strictObject({
+  ...bindingDetails,
+  file: z.string().regex(/^Library-[a-z0-9-]{1,72}\.tsx$/),
+  sha256: z.string().regex(/^[a-f0-9]{64}$/),
+})
 const librarySchema = z
   .strictObject({
+    pin: z.strictObject({
+      project: slug,
+      revision,
+      direction: slug,
+      target: slug,
+      overrides: z.array(z.string().min(1).max(170)).max(4000),
+    }).optional(),
+    bindings: z.record(slug, binding)
+      .refine((items) => Object.keys(items).length <= 100, 'At most 100 React modules')
+      .optional(),
     components: z
       .record(slug, componentGuide)
       .refine((items) => Object.keys(items).length <= 500, 'At most 500 component guides')
@@ -146,6 +176,10 @@ export const schema = z.strictObject({
   brief: text,
   product: intentSchema.optional(),
   platforms,
+  verification: z.record(
+    text,
+    z.array(z.enum(['behavior', 'visual', 'release'])).min(1).max(3),
+  ).optional(),
   directions: z
     .array(
       z.strictObject({
@@ -194,9 +228,17 @@ export function validName(path: string) {
 function unique(values: string[], what: string) {
   if (new Set(values).size !== values.length) throw Error('Duplicate ' + what)
 }
-function validateLibrary(p: Project, keys: Map<string, string>) {
+function validateLibrary(p: Project, files: Files, keys: Map<string, string>) {
   if (!p.library) return
-  const { components = {}, tokens = {}, patterns = [] } = p.library
+  const { components = {}, tokens = {}, patterns = [], bindings = {}, pin } = p.library
+  if (pin && (pin.project === p.id || !p.directions.some(d => d.id === pin.target)))
+    throw Error('Invalid library source or target')
+  for (const [id, binding] of Object.entries(bindings)) {
+    const file = files[binding.file]
+    if (binding.file !== 'Library-' + id + '.tsx' || !file ||
+      file.length > 262144 || createHash('sha256').update(file).digest('hex') !== binding.sha256)
+      throw Error('Missing or changed React module for ' + id + '. Reimport the component.')
+  }
   const uses = new Map<string, Set<string>>()
   for (const screen of p.screens) {
     for (const id of screen.components ?? []) {
@@ -207,11 +249,11 @@ function validateLibrary(p: Project, keys: Map<string, string>) {
   const names = (items: { name: string }[]) => items.map((item) => item.name.trim().toLowerCase())
   for (const [id, doc] of Object.entries(components)) {
     const screens = uses.get(id)
-    if (!screens) throw Error('Unknown library component ' + id)
+    if (!screens && !Object.hasOwn(bindings, id)) throw Error('Unknown library component ' + id)
     const variants = doc.variants ?? []
     unique(names(variants), 'variant on ' + id)
     for (const { key } of variants) {
-      if (!keys.has(key) || !screens.has(key.split('/')[0]))
+      if (!keys.has(key) || !screens?.has(key.split('/')[0]))
         throw Error('Variant must reference a state on a screen declaring ' + id + ' (' + key + ')')
     }
   }
@@ -259,6 +301,11 @@ export function validate({ project: p, files }: Source) {
       throw Error('Source size limit exceeded')
   }
   unique(p.platforms, 'platform')
+  for (const [platform, required] of Object.entries(p.verification ?? {})) {
+    if (!p.platforms.includes(platform)) throw Error('Unknown verification platform ' + platform)
+    unique(required, 'verification dimension')
+    if (!required.includes('behavior')) throw Error('Behavior verification is required')
+  }
   unique(
     p.directions.map((x) => x.id),
     'direction ID',
@@ -292,7 +339,7 @@ export function validate({ project: p, files }: Source) {
     for (const frame of page.frames)
       if (!keys.has(frame.key)) throw Error('Unknown state ' + frame.key + ' on page ' + page.id)
   }
-  validateLibrary(p, keys)
+  validateLibrary(p, files, keys)
   if (p.product) validateLinks(p.product, keys, p.platforms)
   for (const d of p.directions) if (keys.get(d.start) !== d.id) throw Error('Invalid start for ' + d.id)
   for (const screen of p.screens)

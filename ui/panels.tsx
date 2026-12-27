@@ -1,11 +1,12 @@
 import { useState } from 'react'
+import { ClientReview } from './ClientReview'
 import { ArrowUpRight, ChevronRight, Scan } from 'lucide-react'
 import { Badge, Layer, Picture, label, when, type Pick, type Snapshot, type Case } from './shared'
 import type { Coverage as Row } from '../src/store-types'
 type Props = { s: Snapshot; present: (arg: Pick) => void }
 const stateRows = (s: Snapshot) =>
   s.project.screens.flatMap((screen) =>
-    screen.states.map((st) => ({ screen, st, k: screen.id + '/' + st.id })),
+    screen.states.map((st) => ({ screen, st, k: screen.id + '/' + st.id }))
   )
 import { Empty, Filters, SearchBox } from './catalog-filters'
 export function Coverage({ s, present }: Props) {
@@ -20,31 +21,31 @@ export function Coverage({ s, present }: Props) {
     stateRows(s).map(({ k, screen, st }) => [
       k,
       { direction: screen.direction, title: screen.name + ' · ' + st.name },
-    ]),
+    ])
   )
   const scope = s.coverage.filter(
-    (c) => (!platform || c.platform === platform) && (!dir || map.get(c.key)?.direction === dir),
+    (c) => (!platform || c.platform === platform) && (!dir || map.get(c.key)?.direction === dir)
   )
   const rows = scope.filter(
     (c) =>
       (!filter || c.status === filter) &&
-      (c.key + ' ' + map.get(c.key)?.title).toLowerCase().includes(q.toLowerCase()),
+      (c.key + ' ' + map.get(c.key)?.title).toLowerCase().includes(q.toLowerCase())
   )
   const statuses = ['unknown', 'linked', 'passed', 'failed', 'missing', 'stale', 'excluded']
   const fmt = (value: string) =>
     value === 'passed'
       ? 'Verified'
       : value === 'linked'
-        ? 'Linked'
-        : value.charAt(0).toUpperCase() + value.slice(1)
+      ? 'Linked'
+      : value.charAt(0).toUpperCase() + value.slice(1)
   return (
     <main className="paper">
       <header>
         <h1>Implementation coverage</h1>
         <p>
           {scope.filter((c) => c.status === 'passed').length} of{' '}
-          {scope.filter((c) => c.status !== 'excluded').length} required app checks verified. Preview checks
-          are tracked separately.
+          {scope.filter((c) => c.status !== 'excluded').length} app states verified against the required
+          checks for their platform. Current failures block verification. Preview checks are separate.
         </p>
       </header>
       <div className="tools">
@@ -59,25 +60,32 @@ export function Coverage({ s, present }: Props) {
         <Filters label="All results" values={statuses.map((k) => [k, fmt(k)])} value={filter} on={by} />
       </div>
       <div className="rows">
-        <div className="record heading">
+        <div className="record appEvidence heading">
           <span>Screen and state</span>
           <span>Platform</span>
+          <span>Overall</span>
           <span>Behavior</span>
           <span>Visual</span>
           <span>Release</span>
           <i />
         </div>
         {rows.slice(0, limit).map((c) => (
-          <button className="record" key={c.key + c.platform} onClick={() => inspect(c)}>
+          <button className="record appEvidence" key={c.key + c.platform} onClick={() => inspect(c)}>
             <span>
               {map.get(c.key)?.title}
               <small>{c.key}</small>
             </span>
             <span>{c.platform}</span>
             <span className={'result ' + c.status}>{fmt(c.status)}</span>
-            {[c.visual, c.release].map((e, i) => (
-              <span key={i}>{e ? (e.stale ? 'Stale' : fmt(e.status)) : '—'}</span>
-            ))}
+            {(['behavior', 'visual', 'release'] as const).map((kind) => {
+              const e = c[kind]
+              const status = e ? (e.stale ? 'stale' : e.status) : undefined
+              return (
+                <span key={kind} className={'result ' + (status ?? '')}>
+                  {status ? fmt(status) : c.required?.includes(kind) ? 'Pending' : '—'}
+                </span>
+              )
+            })}
             <ChevronRight />
           </button>
         ))}
@@ -94,6 +102,7 @@ export function Coverage({ s, present }: Props) {
             {detail.platform} · {detail.key}
           </small>
           <h3>{label(p, detail.key)}</h3>
+          <p>Required checks include {detail.required?.join(', ') ?? 'behavior'}.</p>
           {s.evidence
             .filter((e) => e.key === detail.key && e.platform === detail.platform)
             .map((e) => (
@@ -142,7 +151,15 @@ export function Checks({ s, present }: Props) {
       </main>
     )
   const seen = new Set<string>()
-  const cases = report.cases.filter((c) => {
+  const extra = (report.regressions ?? []).filter(
+    (item) =>
+      !report.cases.some(
+        (c) => c.status === 'failed' && JSON.stringify(item.target) === JSON.stringify(c.target)
+      )
+  )
+  const known = new Set(report.cases.map((c) => c.screenshot))
+  const additional = (report.supplemental ?? []).filter((c) => !known.has(c.screenshot))
+  const cases = [...extra, ...report.cases, ...additional].filter((c) => {
     if (!(c.key + ' ' + label(s.project, c.key)).toLowerCase().includes(q.toLowerCase())) return false
     if (mode === 'failed') return c.findings.length
     if (mode === 'changed') return c.pixels
@@ -157,10 +174,28 @@ export function Checks({ s, present }: Props) {
       <header>
         <h1>Preview checks</h1>
         <p>
-          {report.cases.length} previews · {report.findings.length} findings · {when(report.at)} ·{' '}
-          {report.scope}
+          {report.cases.length} previews{additional.length ? ' + ' + additional.length + ' targeted' : ''} ·{' '}
+          {report.findings.length} findings · {when(report.at)} · {report.scope}
         </p>
+        <ClientReview s={s} key={s.project.id + s.revision + (report.runs?.[0]?.run ?? report.at)} />
       </header>
+      {!!report.regressions?.length && (
+        <p role="alert" className="failed">
+          {report.regressions.length} targeted checks still need repair. Recheck the same settings before
+          approval.
+        </p>
+      )}
+      {!!report.runs?.length && report.runs.length > 1 && (
+        <details>
+          <summary>Check history · {report.runs.length} runs</summary>
+          {report.runs.map((item) => (
+            <p key={item.run}>
+              {when(item.at)} · {item.scope} · {item.count} previews · {item.ok ? 'Passed' : 'Failed'}{' '}
+              <code>{item.run}</code>
+            </p>
+          ))}
+        </details>
+      )}
       {report.findings.length > 0 && (
         <details>
           <summary>Review findings</summary>

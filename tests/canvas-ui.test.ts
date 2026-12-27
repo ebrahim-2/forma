@@ -169,6 +169,7 @@ test(
 
     // Send a real revision-scoped focus command through the authoring interface.
     await execute(reopened, 'show', { id, revision, page: review.id, key })
+    await button('Open view').click()
     await current(pageName).waitFor()
     await selected(key).waitFor()
     await page.locator('.framePanel code').filter({ hasText: key }).waitFor()

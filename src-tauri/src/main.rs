@@ -1,8 +1,10 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod client_review;
 mod layout;
 mod library;
 mod review;
+mod studio;
 #[cfg(test)]
 mod tests;
 
@@ -171,7 +173,9 @@ fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
                 && matches!(url.host_str(), Some("localhost") | None)
         });
     #[cfg(feature = "acceptance")]
-    let window = window.initialization_script(include_str!("../../scripts/desktop-probe.js"));
+    let window = window
+        .initialization_script(include_str!("../../scripts/canvas-probe.js"))
+        .initialization_script(include_str!("../../scripts/desktop-probe.js"));
     window.build()?;
     Ok(())
 }

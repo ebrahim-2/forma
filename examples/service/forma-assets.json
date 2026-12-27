@@ -18,6 +18,14 @@
       "sha256": "8bd97e6bbbc1f602a8f791530eed1064c9a357d5731bbc76e3fc587fb068728f"
     },
     {
+      "path": "styles.css",
+      "kind": "style",
+      "subject": "Presentation styles",
+      "source": "Forma · service sample",
+      "license": "Apache-2.0",
+      "sha256": "b9e4523c63586468939a13728b3079cb47fb08db889cc06b0d9217c5cbf41df0"
+    },
+    {
       "path": "vazirmatn.woff2",
       "kind": "font",
       "subject": "Vazirmatn",

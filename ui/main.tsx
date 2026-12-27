@@ -35,6 +35,9 @@ import {
   LoaderCircle,
 } from 'lucide-react'
 import { api, params, locate, label, Device, Badge, type Snapshot, type Viewer, type Pick } from './shared'
+import { CodexStudio, type StudioPanel } from './CodexStudio'
+import { useFollow } from './use-follow'
+import type { Focus } from '../src/bridge-store'
 import { Canvas } from './Canvas'
 import { Catalog } from './Board'
 import { NewBrief } from './NewBrief'
@@ -51,12 +54,19 @@ import { Activity } from './Activity'
 
 const tabs = [
   ['Canvas', PanelsTopLeft],
-  ['Directions', LayoutGrid],
-  ['Flow map', GitFork],
-  ['Product', Compass],
   ['System', Boxes],
-  ['Coverage', ShieldCheck],
-  ['Process', ListChecks],
+  ['Review', ListChecks],
+] as const
+const canvasModes = [
+  ['Canvas', 'Board'],
+  ['Directions', 'Compare'],
+  ['Flow map', 'Flow map'],
+] as const
+const reviewModes = [
+  ['Product', 'Product'],
+  ['Process', 'Activity'],
+  ['Coverage', 'Coverage'],
+  ['Checks', 'Checks'],
 ] as const
 const defaults = { locale: 'en', theme: 'light', reset: 0 }
 const projectID = new URLSearchParams(location.search).get('id')
@@ -68,41 +78,15 @@ function Main() {
     [snap, set] = useState<Snapshot>()
   const [error, fail] = useState(''),
     [empty, showEmpty] = useState(false)
-  // A short-lived request is a local rendezvous with an active Codex session.
-  // Keep dialogs and in-progress comments intact, including when the app refocuses.
-  const [visit, setVisit] = useState<{ nonce: string; page?: string; key?: string }>({ nonce: '' })
-  const lastVisit = useRef('')
-  useEffect(() => {
-    let alive = true
-    const read = async () => {
-      if (document.hidden || document.querySelector('dialog[open],.briefForm,.picking')) return
-      const item = await api('focus')
-        .then((r) => r?.data)
-        .catch(() => null)
-      if (
-        !alive ||
-        !item ||
-        item.nonce === lastVisit.current ||
-        Date.now() - item.at > 90000 ||
-        document.querySelector('dialog[open],.briefForm,.picking')
-      )
-        return
-      if (!projects.some((p) => p.id === item.id && p.revision === item.revision)) return
-      lastVisit.current = item.nonce
-      setPast('')
-      select(item.id)
-      setVisit(item)
-      window.history.replaceState(null, '', params(item.id))
-    }
-    if (!projectID || lastVisit.current) read()
-    const timer = setInterval(read, 2500)
-    window.addEventListener('focus', read)
-    return () => {
-      alive = false
-      clearInterval(timer)
-      window.removeEventListener('focus', read)
-    }
-  }, [projects])
+  const [visit, setVisit] = useState<Focus>()
+  const incoming = useFollow(projects, (item) => {
+    setPast('')
+    select(item.id)
+    setVisit(item)
+    window.history.replaceState(null, '', params(item.id))
+  })
+  const current = useRef<Snapshot | undefined>(undefined)
+  const [newer, waiting] = useState(false)
   const refresh = useRef<() => Promise<void>>(async () => {})
   useEffect(() => {
     let keep = true
@@ -134,12 +118,27 @@ function Main() {
     let keep = true,
       tag = '',
       seq = 0
-    const load = async () => {
+    const load = async (explicit = false) => {
       const turn = ++seq
       try {
         const result = await api('project' + params(project, past), undefined, tag)
         if (keep && turn === seq) {
           if (result) {
+            const previous = current.current
+            if (
+              !explicit &&
+              !past &&
+              previous &&
+              previous.project.id === project &&
+              previous.revision === previous.latest &&
+              previous.revision !== result.data.revision &&
+              document.querySelector('.playingBoard,.desk iframe,.agentSheet,.draftPanel')
+            ) {
+              waiting(true)
+              return
+            }
+            waiting(false)
+            current.current = result.data
             set(result.data)
             tag = result.etag
           }
@@ -149,15 +148,16 @@ function Main() {
         if (keep) fail(e.message)
       }
     }
-    refresh.current = load
+    refresh.current = () => load(true)
+    const regular = () => load()
     load()
-    window.addEventListener('focus', load)
+    window.addEventListener('focus', regular)
     const t = setInterval(() => {
       if (!document.hidden) load()
     }, 3000)
     return () => {
       keep = false
-      window.removeEventListener('focus', load)
+      window.removeEventListener('focus', regular)
       clearInterval(t)
     }
   }, [project, past])
@@ -178,14 +178,15 @@ function Main() {
     )
   const choose = (id: string) => {
     select(id)
-    setVisit({ nonce: '' })
+    setVisit(undefined)
     setPast('')
     window.history.replaceState(null, '', params(id))
   }
   return (
     <Studio
       s={snap}
-      key={project + visit.nonce}
+      key={project}
+      {...{ incoming, newer }}
       target={visit}
       {...{ projects, choose, past, setPast, error }}
       refresh={() => refresh.current()}
@@ -195,6 +196,8 @@ function Main() {
 function Studio({
   s,
   target,
+  incoming,
+  newer,
   projects,
   choose,
   past,
@@ -203,7 +206,9 @@ function Studio({
   refresh,
 }: {
   s: Snapshot
-  target: { page?: string; key?: string }
+  target?: Focus
+  incoming: ReturnType<typeof useFollow>
+  newer: boolean
   projects: Ref[]
   choose: (v: string) => void
   past: string
@@ -213,10 +218,11 @@ function Studio({
 }) {
   const p = s.project
   const discovery = p.directions.length === 1 && p.directions[0].id === 'discovery'
+  const [agent, panel] = useState<StudioPanel>()
   const [dialog, setDialog] = useState<ReviewDialog>()
   const show = (kind: Panel) => setDialog({ kind })
   const [canvasPin, requestPin] = useState(0)
-  const [canvasTarget, aim] = useState<{ page?: string; key?: string } | undefined>(target)
+  const [canvasTarget, aim] = useState<{ page?: string; key?: string; nonce?: string } | undefined>(target)
   const [tab, openTab] = useState(discovery ? 'Product' : 'Canvas'),
     [pick, focus] = useState<Pick>(),
     [compare, against] = useState<Snapshot>(),
@@ -224,6 +230,15 @@ function Studio({
   const [view, display] = useState<Viewer>(defaults),
     [zoom, setZoom] = useState(false),
     [pinning, pin] = useState(false)
+  const section = tab === 'System' ? 'System' : canvasModes.some(([id]) => id === tab) ? 'Canvas' : 'Review'
+  useEffect(() => {
+    if (!target?.nonce) return
+    if (target.proposal) panel({ kind: 'draft', proposal: target.proposal })
+    else {
+      changeTab('Canvas')
+      aim(target)
+    }
+  }, [target])
   const [msg, say] = useState('')
   const [active, track] = useState<Record<string, string>>({})
   const [taskId, chooseTask] = useState('')
@@ -231,6 +246,7 @@ function Studio({
   const [order, setOrder] = useState<string[]>([])
   const blind = order.length > 0
   const [offset, turn] = useState(0)
+  const resumeFrame = useRef<{ page: string; key: string } | undefined>(undefined)
   const [previousLive, previousTrack] = useState('')
   const review = s.reviews.find((r) => r.revision === s.revision)
   const allowed = React.useMemo(() => permissions(s, s.report), [s])
@@ -267,6 +283,7 @@ function Studio({
     pin(false)
   }
   function changeTab(name: string) {
+    resumeFrame.current = undefined
     track({})
     if (name !== 'Canvas') aim(undefined)
     openTab(name)
@@ -294,7 +311,11 @@ function Studio({
       if (e.key === 'Escape' && !dialog && !document.querySelector('dialog[open]')) {
         if (pinning) pin(false)
         else if (compare) against(undefined)
-        else if (single) changeTab('Directions')
+        else if (single && resumeFrame.current) {
+          const last = resumeFrame.current
+          changeTab('Canvas')
+          aim(last)
+        } else if (single) changeTab('Directions')
       }
     }
     window.addEventListener('keydown', key)
@@ -324,7 +345,7 @@ function Studio({
     setDialog({ kind: 'approve', revision: s.revision, scope: dir ? 'direction:' + dir.id : 'handoff' })
   const shared = sharedTasks(p, directionList)
   const task = shared.find((t) => t.id === taskId)
-  const keyFor = (d: Direction) => (single && pick ? pick.key : (task?.routes[d.id] ?? d.start))
+  const keyFor = (d: Direction) => (single && pick ? pick.key : task?.routes[d.id] ?? d.start)
   const currentKey = (d: Direction) =>
     active[d.id] && locate(p, active[d.id]).state ? active[d.id] : keyFor(d)
   const retrieve = async (rev: string) => {
@@ -357,7 +378,7 @@ function Studio({
     return (
       <button
         disabled={!allowed.direction || picked}
-        title={!allowed.direction ? 'See Process for review progress' : undefined}
+        title={!allowed.direction ? 'See Review → Activity for progress' : undefined}
         className={picked ? 'chosen' : 'selectDir'}
         onClick={() => approve(d)}
       >
@@ -398,8 +419,8 @@ function Studio({
           {tabs.map(([name, Icon]) => (
             <button
               key={name}
-              aria-current={name === tab ? 'page' : undefined}
-              onClick={() => changeTab(name)}
+              aria-current={name === section ? 'page' : undefined}
+              onClick={() => changeTab(name === 'Review' ? (discovery ? 'Product' : 'Process') : name)}
             >
               <Icon />
               {name}
@@ -407,6 +428,10 @@ function Studio({
           ))}
         </nav>
         <div className="row actions">
+          <button className="agentButton" onClick={() => panel({ kind: 'connection' })}>
+            <Compass />
+            Codex
+          </button>
           <button title="Version history" onClick={() => show('history')} aria-label="Version history">
             <History />
             <span>v{revisionNo}</span>
@@ -418,6 +443,53 @@ function Studio({
           </button>
         </div>
       </header>
+      {section !== 'System' && (
+        <div className="workspaceModes">
+          <span>
+            {s.project.screens.length} screens · {s.project.directions.length}{' '}
+            {s.project.directions.length === 1 ? 'direction' : 'directions'}
+          </span>
+          <div role="group" aria-label={section + ' views'}>
+            {(section === 'Canvas' ? canvasModes : reviewModes).map(([name, title]) => (
+              <button
+                key={name}
+                aria-current={name === tab ? 'page' : undefined}
+                onClick={() => changeTab(name)}
+              >
+                {title}
+              </button>
+            ))}
+          </div>
+          <button
+            className="follow"
+            aria-pressed={incoming.following}
+            onClick={() => incoming.follow(!incoming.following)}
+            title="Follow requested views while idle. Live previews pause following."
+          >
+            <i />
+            Follow Codex
+          </button>
+        </div>
+      )}
+      {newer && (
+        <div className="notice">
+          A newer version is ready. Loading it will restart the prototype.
+          <button onClick={refresh}>Load version</button>
+        </div>
+      )}
+      {incoming.pending && (
+        <div className="notice" role="status">
+          Codex has {incoming.pending.proposal ? 'a proposal' : 'a canvas view'} ready.
+          <button onClick={incoming.view}>Open {incoming.pending.proposal ? 'proposal' : 'view'}</button>
+          <button onClick={incoming.dismiss}>Dismiss</button>
+        </div>
+      )}
+      {incoming.error && (
+        <div className="notice" role="alert">
+          {incoming.error}
+          <button onClick={incoming.clear}>Dismiss</button>
+        </div>
+      )}
       {(old || past) && (
         <div className="notice">
           Viewing a saved version{' '}
@@ -440,7 +512,13 @@ function Studio({
         <Canvas
           s={s}
           target={canvasTarget}
-          {...{ present, begin, refresh, approve }}
+          ask={(page, anchor, keys) => panel({ kind: 'ask', target: { page, anchor, keys } })}
+          present={(point) => {
+            const page = document.querySelector<HTMLElement>('.canvasWindow')?.dataset.page || 'all'
+            present(point)
+            resumeFrame.current = { page, key: point.key }
+          }}
+          {...{ begin, refresh, approve }}
           comments={() => show('comments')}
           canChoose={!discovery && allowed.direction}
           requestPin={canvasPin}
@@ -797,8 +875,9 @@ function Studio({
         <Catalog s={s} present={present} />
       ) : tab === 'System' ? (
         <System
-          key={s.revision}
+          key={s.project.id}
           s={s}
+          refresh={refresh}
           present={present}
           focus={(key) => {
             changeTab('Canvas')
@@ -838,7 +917,7 @@ function Studio({
           <button
             className="textAction"
             disabled={!allowed.handoff || s.handoffApproved}
-            title={!allowed.handoff ? 'See Process for review progress' : undefined}
+            title={!allowed.handoff ? 'See Review → Activity for progress' : undefined}
             onClick={() => approve()}
           >
             {s.handoffApproved ? (
@@ -861,6 +940,7 @@ function Studio({
           {msg}
         </div>
       )}
+      {agent && <CodexStudio {...{ s, choose, say, refresh }} panel={agent} set={panel} />}
       {dialog && (
         <ReviewSheet
           {...{ s, projects, choose, hide, present, retrieve, refresh, say }}

@@ -48,7 +48,11 @@ function requested(project: Project, query: Focus) {
     throw Error('Unknown platform ' + query.platform)
   if (query.token && !project.directions.some((d) => Object.hasOwn(d.tokens, query.token!)))
     throw Error('Unknown token ' + query.token)
-  if (query.component && !project.screens.some((s) => s.components?.includes(query.component!)))
+  if (
+    query.component &&
+    !Object.hasOwn(project.library?.bindings ?? {}, query.component) &&
+    !project.screens.some((s) => s.components?.includes(query.component!))
+  )
     throw Error('Unknown component ' + query.component)
   if (query.flow && !project.screens.some((s) => s.flow === query.flow))
     throw Error('Unknown flow ' + query.flow)
@@ -79,6 +83,7 @@ export function designSystem({ project, revision, selected }: Summary, query: Fo
   const directions = project.directions.filter((d) => directionIds.has(d.id))
   const tokenGuides = new Map(Object.entries(project.library?.tokens ?? {}))
   const componentGuides = new Map(Object.entries(project.library?.components ?? {}))
+  const bindings = new Map(Object.entries(project.library?.bindings ?? {}))
   const gaps: { kind: string; id: string; missing: string[]; direction?: string }[] = []
   const tokens = directions.flatMap(({ id: direction, tokens }) =>
     Object.entries(tokens)
@@ -96,6 +101,12 @@ export function designSystem({ project, revision, selected }: Summary, query: Fo
       if (!query.component || id === query.component) usage.set(id, (usage.get(id) ?? 0) + 1)
     }
   }
+  const globalScope =
+    !query.direction && !query.key && !query.platform && !query.flow && !query.token && !query.requirement
+  if (globalScope) {
+    for (const id of bindings.keys())
+      if ((!query.component || query.component === id) && !usage.has(id)) usage.set(id, 0)
+  }
   const components = [...usage].map(([id, screenCount]) => {
     const guide = componentGuides.get(id)
     const variants = guide?.variants?.filter((v) => keys.has(v.key)) ?? []
@@ -108,6 +119,7 @@ export function designSystem({ project, revision, selected }: Summary, query: Fo
     return {
       id,
       screenCount,
+      binding: bindings.get(id),
       summary: guide?.summary,
       variantCount: variants.length,
       ...(query.component && guide ? { ...guide, variants } : {}),
@@ -122,6 +134,18 @@ export function designSystem({ project, revision, selected }: Summary, query: Fo
     id: project.id,
     revision,
     selected,
+    pin: project.library?.pin,
+    modules: page(
+      [...bindings]
+        .filter(([id]) => usage.has(id))
+        .map(([id, binding]) => ({
+          id,
+          ...binding,
+          guide: componentGuides.get(id)?.summary,
+          screenCount: usage.get(id) ?? 0,
+        })),
+      query,
+    ),
     rules: page(
       Object.entries(project.system ?? {}).map(([name, text]) => ({ name, text })),
       query,
@@ -182,6 +206,8 @@ export function context(summary: Summary, query: Focus & Page, report: QAReport 
     selected,
     intent: product && {
       mode: product.mode,
+      baseline: product.baseline,
+      focus: product.focus,
       audience: product.audience,
       thesis: product.thesis,
       outcome: product.outcome,

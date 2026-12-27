@@ -119,3 +119,11 @@
 .sheet .briefForm p {
   margin: 0;
 }
+
+.briefForm .briefRoute {
+  margin-top: -6px;
+  color: #555a69;
+}
+.briefForm .briefConstraints {
+  min-height: 64px;
+}

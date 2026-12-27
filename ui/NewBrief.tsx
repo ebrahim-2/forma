@@ -3,6 +3,14 @@ import { Plus, ArrowRight, Copy, Check, ChevronRight, Inbox } from 'lucide-react
 import { api, when } from './shared'
 import './brief.css'
 
+const programs = {
+  new: 'Map the journey and compare three playable approaches with the same recovery task.',
+  redesign:
+    'Inspect the current experience and preserve the agreed behaviors. Compare alternatives with the baseline.',
+  enhance:
+    'Prepare one scoped change. Compare the affected states with the baseline and check the rest for regressions.',
+}
+type Mode = keyof typeof programs
 type SavedBrief = {
   id: string
   name: string
@@ -10,9 +18,9 @@ type SavedBrief = {
   role: string
   task: string
   platforms: string[]
-  mode: string
+  mode: Mode
 }
-type Ticket = Pick<SavedBrief, 'id' | 'name'>
+type Ticket = Pick<SavedBrief, 'id' | 'name' | 'mode'>
 const platforms = ['Web', 'iOS', 'Android', 'macOS']
 
 function CodexPrompt({ ticket, back }: { ticket: Ticket; back: () => void }) {
@@ -21,7 +29,9 @@ function CodexPrompt({ ticket, back }: { ticket: Ticket; back: () => void }) {
   const prompt =
     '$forma Start the saved local brief ' +
     ticket.id +
-    ' using the Forma inbox. Read the task, develop the requirements and design directions, then check them in Forma.'
+    ' using the Forma inbox. ' +
+    programs[ticket.mode] +
+    ' Check the result in Forma.'
   async function copy() {
     try {
       await navigator.clipboard.writeText(prompt)
@@ -93,11 +103,28 @@ function SavedBriefs({ select }: { select: (ticket: Ticket) => void }) {
 
 function BriefForm({ saved, cancel }: { saved: (ticket: Ticket) => void; cancel: () => void }) {
   const [busy, setBusy] = useState(false)
+  const [mode, setMode] = useState<Mode>('new')
+  const [sources, list] = useState<{ name: string; id: string; revision: string }[]>([])
+  useEffect(() => {
+    if (mode === 'new') return
+    let active = true
+    api('projects')
+      .then((result) => {
+        if (active && result) list(result.data)
+      })
+      .catch(() => {})
+    return () => {
+      active = false
+    }
+  }, [mode])
   const [error, setError] = useState('')
   async function save(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
     if (busy) return
     const form = new FormData(e.currentTarget)
+    for (const key of ['baseline', 'focus', 'preserve']) {
+      if (!String(form.get(key) ?? '').trim()) form.delete(key)
+    }
     const values = { ...Object.fromEntries(form), platforms: form.getAll('platforms') }
     if (['name', 'role', 'task'].some((k) => !String(form.get(k)).trim()))
       return setError('Enter a product name, audience and task.')
@@ -106,7 +133,7 @@ function BriefForm({ saved, cancel }: { saved: (ticket: Ticket) => void; cancel:
     setError('')
     try {
       const result = await api('intake', values)
-      saved({ id: result!.data.id, name: String(form.get('name')).trim() })
+      saved(result!.data)
     } catch {
       setBusy(false)
       setError('Couldn’t save this brief. Check your entries and try again.')
@@ -121,12 +148,13 @@ function BriefForm({ saved, cancel }: { saved: (ticket: Ticket) => void; cancel:
       </label>
       <label>
         What are we designing?
-        <select name="mode">
+        <select name="mode" value={mode} onChange={(e) => setMode(e.target.value as Mode)}>
           <option value="new">New product</option>
           <option value="redesign">Redesign</option>
           <option value="enhance">Focused improvement</option>
         </select>
       </label>
+      <small className="briefRoute">{programs[mode]}</small>
       <label>
         Who will use it?
         <input name="role" required maxLength={240} placeholder="Birdwatchers on a trail" />
@@ -140,6 +168,50 @@ function BriefForm({ saved, cancel }: { saved: (ticket: Ticket) => void; cancel:
           placeholder="Capture sightings quickly, even without a signal…"
         />
       </label>
+      {mode === 'enhance' && (
+        <label>
+          Change only
+          <input
+            name="focus"
+            dir="auto"
+            maxLength={500}
+            placeholder="Booking recovery · list of available tables"
+          />
+        </label>
+      )}
+      <label>
+        {mode === 'new' ? 'Reference or inspiration' : 'Current experience'}
+        <input
+          name="baseline"
+          dir="auto"
+          maxLength={1000}
+          list="briefSources"
+          placeholder={
+            mode === 'new' ? 'Optional reference for Codex' : 'Existing project, build or source reference'
+          }
+        />
+        {mode !== 'new' && (
+          <datalist id="briefSources">
+            {sources.map((p) => (
+              <option key={p.id} value={p.id + ' @ ' + p.revision}>
+                {p.name}
+              </option>
+            ))}
+          </datalist>
+        )}
+      </label>
+      {mode !== 'new' && (
+        <label>
+          What must stay intact?
+          <textarea
+            className="briefConstraints"
+            name="preserve"
+            maxLength={2000}
+            dir="auto"
+            placeholder="One per line, such as guest details or keyboard navigation"
+          />
+        </label>
+      )}
       <fieldset>
         <legend>Platforms</legend>
         {platforms.map((v) => (

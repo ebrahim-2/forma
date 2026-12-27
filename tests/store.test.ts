@@ -270,7 +270,8 @@ test('implementation status is independent by platform, kind, build, design revi
     { ...row, kind: 'visual', status: 'failed' },
   ])
   assert.equal(cell('web').visual?.status, 'failed')
-  assert.equal(cell('web').status, 'passed')
+  assert.equal(cell('web').behavior?.status, 'passed')
+  assert.equal(cell('web').status, 'failed')
   assert.equal(cell('web', 'list/search').status, 'excluded')
   assert.equal(cell('web', 'map/empty').status, 'missing')
   assert.equal(cell('android').status, 'linked')

@@ -16,7 +16,7 @@ import {
 import type { Drawing } from './canvas-layout'
 import type { useCanvasCamera } from './use-canvas-camera'
 
-export type CanvasTool = 'select' | 'hand' | 'comment'
+export type CanvasTool = 'select' | 'hand' | 'comment' | 'ask'
 type View = ReturnType<typeof useCanvasCamera>
 
 function Navigator({ drawing, view }: { drawing: Drawing; view: View }) {

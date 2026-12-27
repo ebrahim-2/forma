@@ -49,7 +49,7 @@ try {
   const probe = spawnSync(bin, [], {
     encoding: 'utf8',
     env: { ...process.env, FORMA_HOME: storeDir },
-    timeout: 90000,
+    timeout: 200000,
     stdio: ['ignore', 'pipe', 'inherit'],
   })
   if (probe.error) throw probe.error

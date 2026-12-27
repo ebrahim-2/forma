@@ -4,7 +4,7 @@
 
 Start a [design run](workflow.md) with `$forma`. The desktop window uses a single layout at 1200 × 680 or larger. Resize it to give the board more room. A browser window narrower than this scrolls the same workspace. Preview width, platform and accessibility settings apply to the product being designed.
 
-Published designs open on the [canvas](canvas.md). Use **Process** to inspect the latest steps. [Codex can list pages and focus an artboard](canvas-authoring.md) at the current revision without recording a choice. Codex can inspect feedback and poll for decisions during the active conversation.
+Published designs open on the [canvas](canvas.md). Use **Review → Activity** to inspect the latest steps. [Codex can list pages and focus an artboard](canvas-authoring.md) at the current revision without recording a choice. Codex can inspect feedback and poll for decisions during the active conversation.
 
 Use [System](design-system.md) to inspect a design direction and sample a rendered screen in light, dark, English or Arabic settings. The viewer measures the preview locally. The [Codex query](system-authoring.md) reads the published library, including documented variants and patterns.
 
@@ -12,13 +12,13 @@ Use [System](design-system.md) to inspect a design direction and sample a render
 
 Double-click **Forma.app**. Choose the project name in the upper left and select **New project**. Save the brief and send the generated prompt to Codex. To recover it, expand **Saved briefs** in the same menu.
 
-The active agent reads the ticket, saves a working brief and records its assumptions, product decisions and requirements. A reviewable discovery draft is visible under **Product**. Once the agent publishes the first concepts, select the project and double-click a screen in **Canvas**. Compare alternatives under **Directions**. Check **Flow map** for missing journeys. Use **Blind comparison** for an initial review without direction names or recommendations. Reveal the options to choose one. Approving a later handoff is a separate choice.
+The active agent reads the ticket, saves a working brief and records its assumptions, product decisions and requirements. A reviewable discovery draft is visible under **Review → Product**. Once the agent publishes the first concepts, select the project and double-click a screen in **Canvas**. Compare alternatives under **Canvas → Compare**. Check **Canvas → Flow map** for missing journeys. Use **Blind comparison** for an initial review without direction names or recommendations. Reveal the options to choose one. Approving a later handoff is a separate choice.
 
 The desktop app and the authoring tools use a common local library. An agent only sees what it reads through the library and what you provide in chat. A transient selection or text field in a live prototype is not shared back automatically. Pin a comment to identify the control and describe what happened. The CLI can reproduce a named state and inspect the DOM after recorded interaction steps.
 
 ## Runtime
 
-- Rust opens the shared database and serves project snapshots, images and reviewer operations on worker threads. The review window runs the local React bundle in Apple WebKit. It requires no listening server, shell or Node process.
+- Rust opens the shared database and serves project snapshots, images and reviewer operations on worker threads. The review window runs the local React bundle in Apple WebKit. Offline review needs no listening server, shell or Node process. Explicit authoring actions invoke a fixed Node worker in the locally installed skill. [Connection and draft workflow](codex-canvas.md).
 - Each revision's interactive HTML is compiled by the authoring tools before review. The window uses a separate sandboxed frame per active direction. A preview receives its own route, display settings and local assets. The top-level window owns the review session. No general filesystem, shell or OS plugin is enabled.
 - A revision has a Git snapshot and a SQLite catalog entry. Approvals, comments, replies and implementation evidence have separate event records. Save conflicts use the exact revision. The viewer checks the current revision every three seconds when visible and refreshes on focus. The project list refreshes every ten seconds and on focus.
 - Flow map tiles use saved images. The viewport drives which tiles mount. Only the active concepts run as live previews. HTML generation and browser QA occur outside the desktop process.

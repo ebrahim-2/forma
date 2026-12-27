@@ -1,8 +1,9 @@
 import { z } from 'zod'
-import { intentSchema, slug, sourceFrom, text } from './validate.ts'
+import { briefContext, intentSchema, slug, sourceFrom, text } from './validate.ts'
 import type { Project } from './types.ts'
 
 export const briefInput = {
+  ...briefContext,
   id: slug,
   name: text,
   role: text,
@@ -21,6 +22,10 @@ export default function Brief(){
     <header>{project.name} · Working brief</header>
     <h1 data-id="task">{project.brief}</h1>
     <p>For {audience}</p>
+    {project.product.baseline && <p>Starting point · <bdi>{project.product.baseline}</bdi></p>}
+    {project.product.focus && <p>Change only · <bdi>{project.product.focus}</bdi></p>}
+    {project.product.preserve?.length > 0 && <section><h2>Keep intact</h2>
+      <ul>{project.product.preserve.map(item => <li key={item} dir="auto">{item}</li>)}</ul></section>}
     <h2>Before drawing</h2>
     <ol>{questions.map((q,i)=><li key={i} data-id={'question-'+i}>{q}</li>)}</ol>
     <footer>Proposed for {project.platforms.join(' · ')}</footer>
@@ -41,13 +46,23 @@ footer{margin-top:2rem;border-top:1px solid currentColor;padding-top:1rem}
 
 const briefSchema = z.strictObject(briefInput)
 export function workingBrief(input: z.infer<typeof briefSchema>) {
-  const { id, name, task, role } = input
+  const { id, name, task, role, baseline, focus } = input
+  const preserve = input.preserve && [
+    ...new Set(
+      input.preserve
+        .split(/\r?\n/)
+        .map((v) => v.trim())
+        .filter(Boolean),
+    ),
+  ]
   const mode = input.mode ?? 'new'
   const platforms = (input.platforms ?? 'web').split(',').map((item) => item.trim())
   const questions = [
     mode === 'new'
       ? 'Which decision causes the most uncertainty?'
-      : 'Which existing behaviors and visual choices must stay familiar?',
+      : mode === 'enhance'
+        ? 'How will we check that the improvement affects only the requested area?'
+        : 'Which existing behaviors and visual choices must stay familiar?',
     'What could interrupt the task, and which inputs must survive?',
     'What observable result will show that the task succeeded?',
   ]
@@ -56,7 +71,16 @@ export function workingBrief(input: z.infer<typeof briefSchema>) {
     name,
     brief: task,
     platforms,
-    product: { mode, audience: role, outcome: task, thesis: 'Undecided during discovery.', questions },
+    product: {
+      mode,
+      audience: role,
+      outcome: task,
+      thesis: 'Undecided during discovery.',
+      questions,
+      ...(baseline && { baseline }),
+      ...(focus && { focus }),
+      ...(preserve && { preserve }),
+    },
     directions: [
       {
         id: 'discovery',

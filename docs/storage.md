@@ -1,6 +1,6 @@
 # Project history and app evidence
 
-Forma keeps each project's runnable design in a separate bare Git repository. SQLite stores the catalog, feedback, approval history and app evidence. Desktop, CLI, MCP and browser review share `~/Library/Application Support/dev.forma.studio/Library` on macOS. Other systems default to `.forma` under the source tree. The inbox holds unsent project briefs separately from revision history. Include the inbox when backing up the entire library. Derived HTML in `previews` can be rebuilt with `desktop-sync`. Set `FORMA_HOME` to use a different private directory.
+Forma keeps each project's runnable design in a separate bare Git repository. SQLite stores the catalog, feedback, approval history and app evidence. Desktop, CLI, MCP and browser review share `~/Library/Application Support/dev.forma.studio/Library` on macOS. Other systems default to `.forma` under the source tree. The inbox holds unsent project briefs separately from revision history. Beginning the same ticket again returns its first project ID, including simultaneous retries with different names. Include the inbox when backing up the entire library. Derived HTML in `previews` can be rebuilt with `desktop-sync`. Set `FORMA_HOME` to use a different private directory.
 
 ## Work with a specific revision
 
@@ -38,10 +38,15 @@ Use `npm run forma -- record PROJECT --revision "$REV" --rows @observations.json
 - An optional PNG image up to 16 MiB is stored once per project by content hash. Its `sha256:` reference becomes the artifact. Keep any other locator you need in the note. Use a sanitized local file with the CLI.
 - `link` records source location. `behavior` records task outcomes. `visual` records appearance. `release` records independent release evidence. A passing behavior or visual check requires an environment. A link alone cannot pass.
 - Absence of a check is unknown. Use `missing` for a confirmed gap, `failed` for a failed check and `excluded` with a reason for a case outside the required coverage. Use `stale` to flag a relevant app or environment change that requires a new check.
-- Each state and platform has its own history. The latest timestamp wins per kind. A newer tested build marks earlier behavior and visual checks for that state and platform stale. The overall coverage count uses behavior when available, then a source link. Release and appearance stay separate.
+- Each state and platform has its own history. The latest timestamp wins per kind. A newer tested build marks earlier behavior, visual and release checks for that state and platform stale. A current failure takes precedence over a pass. Select **Review → Coverage** to inspect the overall decision and its separate inputs.
+- Behavior is always required. Projects may require visual and release evidence by platform. For example, add `"verification": {"web": ["behavior", "visual"], "ios": ["behavior", "visual", "release"]}` to the manifest. A stale or absent required check cannot verify a row. A current failure or confirmed gap blocks verification even on an optional dimension. A passing row describes the configured checks only. Read the release column separately before making deployment claims.
 - The CLI and MCP preflight compute signatures for each state's source dependencies. A relevant design change makes prior evidence stale. The store falls back to broad invalidation on arbitrary source edits when it lacks this dependency information. A passing simulation never generates implementation evidence.
 
-## Handoff and recovery
+## Share a client review
+
+Choose **Review → Checks → Client review**. Select up to 24 passed captures, in order, and preview the exact images. Save the HTML locally and use **Show in Finder** on macOS. The native app saves under `Review exports` inside the library. The browser downloads a file instead. This export is available for design feedback before engineering handoff. It includes only numbered screenshot pixels and offline styling. It excludes scripts, project identifiers, source files, other captures, comments and the brief. Review every image for visible personal or private information. Once copied, the file cannot be revoked. No one is contacted automatically.
+
+## Developer handoff and recovery
 
 ```sh
 npm run forma -- handoff wayfare --revision "$REV" --out ./wayfare-handoff
@@ -50,7 +55,7 @@ FORMA_HOME=./recovery npm run forma -- recover --from ./wayfare-backup
 FORMA_HOME=./recovery npm run forma -- resume wayfare
 ```
 
-Choose a new directory outside the project records. Handoff includes the approved direction, state goals, actions, acceptance steps, available reference images, app links and evidence in `handoff.json`. The `source` folder preserves the exact design, including shared code and alternate directions. Only the selected direction is approved for implementation. If no render was saved, the handoff notes that references are missing.
+Choose a new directory outside the project records. Use developer handoff only with trusted engineering recipients. Handoff includes the approved direction, selected component guides and bindings, state goals, actions, acceptance steps, available reference images, app links and evidence in `handoff.json`. The `source` folder preserves the exact design, including shared code and alternate directions. Only the selected direction is approved for implementation. If no render was saved, the handoff notes that references are missing.
 
 A backup contains a consistent SQLite snapshot, a Git bundle pinned to that snapshot, saved reports and images for the recorded revisions, and SHA-256 checksums. Temporary rendering caches stay behind. Recovery verifies file checksums, SQLite integrity, Git objects, every source revision and uploaded asset digests. It refuses to replace an existing project. Treat backups as private, trusted local files. The checksums detect damage and do not authenticate a sender.
 

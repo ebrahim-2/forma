@@ -1,0 +1,447 @@
+{
+  "wayfare": {
+    "renderer": "chromium/159.0.8154.113/darwin/arm64/27.2.0/4.14.1/af808e8bf5ba",
+    "ok": true,
+    "findings": [],
+    "total": 171,
+    "cases": [
+      {
+        "width": 390,
+        "height": 780,
+        "locale": "en",
+        "theme": "light",
+        "fontScale": 1,
+        "passed": 19,
+        "failed": 0
+      },
+      {
+        "width": 390,
+        "height": 780,
+        "locale": "en",
+        "theme": "light",
+        "fontScale": 1.5,
+        "passed": 19,
+        "failed": 0
+      },
+      {
+        "width": 1440,
+        "height": 960,
+        "locale": "en",
+        "theme": "light",
+        "fontScale": 1,
+        "passed": 19,
+        "failed": 0
+      },
+      {
+        "width": 390,
+        "height": 780,
+        "locale": "ar",
+        "theme": "light",
+        "fontScale": 1,
+        "passed": 19,
+        "failed": 0
+      },
+      {
+        "width": 390,
+        "height": 780,
+        "locale": "en",
+        "theme": "dark",
+        "fontScale": 1,
+        "passed": 19,
+        "failed": 0
+      },
+      {
+        "width": 320,
+        "height": 840,
+        "locale": "ar",
+        "theme": "light",
+        "fontScale": 1.5,
+        "passed": 19,
+        "failed": 0
+      },
+      {
+        "width": 390,
+        "height": 900,
+        "locale": "en",
+        "theme": "dark",
+        "fontScale": 2,
+        "passed": 19,
+        "failed": 0
+      },
+      {
+        "width": 390,
+        "height": 780,
+        "locale": "ar",
+        "theme": "dark",
+        "fontScale": 1,
+        "passed": 19,
+        "failed": 0
+      },
+      {
+        "width": 320,
+        "height": 740,
+        "locale": "en",
+        "theme": "light",
+        "fontScale": 1,
+        "passed": 19,
+        "failed": 0
+      }
+    ]
+  },
+  "roster": {
+    "renderer": "chromium/159.0.8154.113/darwin/arm64/27.2.0/4.14.1/af808e8bf5ba",
+    "ok": true,
+    "findings": [],
+    "total": 54,
+    "cases": [
+      {
+        "width": 1140,
+        "height": 740,
+        "locale": "en",
+        "theme": "light",
+        "fontScale": 1,
+        "passed": 6,
+        "failed": 0
+      },
+      {
+        "width": 1140,
+        "height": 740,
+        "locale": "en",
+        "theme": "light",
+        "fontScale": 1.5,
+        "passed": 6,
+        "failed": 0
+      },
+      {
+        "width": 1440,
+        "height": 960,
+        "locale": "en",
+        "theme": "light",
+        "fontScale": 1,
+        "passed": 6,
+        "failed": 0
+      },
+      {
+        "width": 1140,
+        "height": 740,
+        "locale": "ar",
+        "theme": "light",
+        "fontScale": 1,
+        "passed": 6,
+        "failed": 0
+      },
+      {
+        "width": 1140,
+        "height": 740,
+        "locale": "en",
+        "theme": "dark",
+        "fontScale": 1,
+        "passed": 6,
+        "failed": 0
+      },
+      {
+        "width": 1024,
+        "height": 840,
+        "locale": "ar",
+        "theme": "light",
+        "fontScale": 1.5,
+        "passed": 6,
+        "failed": 0
+      },
+      {
+        "width": 1140,
+        "height": 900,
+        "locale": "en",
+        "theme": "dark",
+        "fontScale": 2,
+        "passed": 6,
+        "failed": 0
+      },
+      {
+        "width": 1140,
+        "height": 740,
+        "locale": "ar",
+        "theme": "dark",
+        "fontScale": 1,
+        "passed": 6,
+        "failed": 0
+      },
+      {
+        "width": 1024,
+        "height": 740,
+        "locale": "en",
+        "theme": "light",
+        "fontScale": 1,
+        "passed": 6,
+        "failed": 0
+      }
+    ]
+  },
+  "service": {
+    "renderer": "chromium/159.0.8154.113/darwin/arm64/27.2.0/4.14.1/af808e8bf5ba",
+    "ok": true,
+    "findings": [],
+    "total": 108,
+    "cases": [
+      {
+        "width": 390,
+        "height": 780,
+        "locale": "en",
+        "theme": "light",
+        "fontScale": 1,
+        "passed": 12,
+        "failed": 0
+      },
+      {
+        "width": 390,
+        "height": 780,
+        "locale": "en",
+        "theme": "light",
+        "fontScale": 1.5,
+        "passed": 12,
+        "failed": 0
+      },
+      {
+        "width": 1440,
+        "height": 960,
+        "locale": "en",
+        "theme": "light",
+        "fontScale": 1,
+        "passed": 12,
+        "failed": 0
+      },
+      {
+        "width": 390,
+        "height": 780,
+        "locale": "ar",
+        "theme": "light",
+        "fontScale": 1,
+        "passed": 12,
+        "failed": 0
+      },
+      {
+        "width": 390,
+        "height": 780,
+        "locale": "en",
+        "theme": "dark",
+        "fontScale": 1,
+        "passed": 12,
+        "failed": 0
+      },
+      {
+        "width": 320,
+        "height": 840,
+        "locale": "ar",
+        "theme": "light",
+        "fontScale": 1.5,
+        "passed": 12,
+        "failed": 0
+      },
+      {
+        "width": 390,
+        "height": 900,
+        "locale": "en",
+        "theme": "dark",
+        "fontScale": 2,
+        "passed": 12,
+        "failed": 0
+      },
+      {
+        "width": 390,
+        "height": 780,
+        "locale": "ar",
+        "theme": "dark",
+        "fontScale": 1,
+        "passed": 12,
+        "failed": 0
+      },
+      {
+        "width": 320,
+        "height": 740,
+        "locale": "en",
+        "theme": "light",
+        "fontScale": 1,
+        "passed": 12,
+        "failed": 0
+      }
+    ]
+  },
+  "field-notes": {
+    "renderer": "chromium/159.0.8154.113/darwin/arm64/27.2.0/4.14.1/af808e8bf5ba",
+    "ok": true,
+    "findings": [],
+    "total": 18,
+    "cases": [
+      {
+        "width": 1120,
+        "height": 800,
+        "locale": "en",
+        "theme": "light",
+        "fontScale": 1,
+        "passed": 2,
+        "failed": 0
+      },
+      {
+        "width": 1120,
+        "height": 800,
+        "locale": "en",
+        "theme": "light",
+        "fontScale": 1.5,
+        "passed": 2,
+        "failed": 0
+      },
+      {
+        "width": 1440,
+        "height": 960,
+        "locale": "en",
+        "theme": "light",
+        "fontScale": 1,
+        "passed": 2,
+        "failed": 0
+      },
+      {
+        "width": 1120,
+        "height": 800,
+        "locale": "ar",
+        "theme": "light",
+        "fontScale": 1,
+        "passed": 2,
+        "failed": 0
+      },
+      {
+        "width": 1120,
+        "height": 800,
+        "locale": "en",
+        "theme": "dark",
+        "fontScale": 1,
+        "passed": 2,
+        "failed": 0
+      },
+      {
+        "width": 320,
+        "height": 840,
+        "locale": "ar",
+        "theme": "light",
+        "fontScale": 1.5,
+        "passed": 2,
+        "failed": 0
+      },
+      {
+        "width": 1120,
+        "height": 900,
+        "locale": "en",
+        "theme": "dark",
+        "fontScale": 2,
+        "passed": 2,
+        "failed": 0
+      },
+      {
+        "width": 1120,
+        "height": 800,
+        "locale": "ar",
+        "theme": "dark",
+        "fontScale": 1,
+        "passed": 2,
+        "failed": 0
+      },
+      {
+        "width": 320,
+        "height": 740,
+        "locale": "en",
+        "theme": "light",
+        "fontScale": 1,
+        "passed": 2,
+        "failed": 0
+      }
+    ]
+  },
+  "paper-post": {
+    "renderer": "chromium/159.0.8154.113/darwin/arm64/27.2.0/4.14.1/af808e8bf5ba",
+    "ok": true,
+    "findings": [],
+    "total": 27,
+    "cases": [
+      {
+        "width": 390,
+        "height": 720,
+        "locale": "en",
+        "theme": "light",
+        "fontScale": 1,
+        "passed": 3,
+        "failed": 0
+      },
+      {
+        "width": 390,
+        "height": 720,
+        "locale": "en",
+        "theme": "light",
+        "fontScale": 1.5,
+        "passed": 3,
+        "failed": 0
+      },
+      {
+        "width": 1440,
+        "height": 960,
+        "locale": "en",
+        "theme": "light",
+        "fontScale": 1,
+        "passed": 3,
+        "failed": 0
+      },
+      {
+        "width": 390,
+        "height": 720,
+        "locale": "ar",
+        "theme": "light",
+        "fontScale": 1,
+        "passed": 3,
+        "failed": 0
+      },
+      {
+        "width": 390,
+        "height": 720,
+        "locale": "en",
+        "theme": "dark",
+        "fontScale": 1,
+        "passed": 3,
+        "failed": 0
+      },
+      {
+        "width": 320,
+        "height": 840,
+        "locale": "ar",
+        "theme": "light",
+        "fontScale": 1.5,
+        "passed": 3,
+        "failed": 0
+      },
+      {
+        "width": 390,
+        "height": 900,
+        "locale": "en",
+        "theme": "dark",
+        "fontScale": 2,
+        "passed": 3,
+        "failed": 0
+      },
+      {
+        "width": 390,
+        "height": 720,
+        "locale": "ar",
+        "theme": "dark",
+        "fontScale": 1,
+        "passed": 3,
+        "failed": 0
+      },
+      {
+        "width": 320,
+        "height": 740,
+        "locale": "en",
+        "theme": "light",
+        "fontScale": 1,
+        "passed": 3,
+        "failed": 0
+      }
+    ]
+  }
+}

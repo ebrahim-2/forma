@@ -1,6 +1,6 @@
 {
   "name": "forma-studio",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -12,6 +12,8 @@
     "mcp": "tsx src/cli.ts mcp",
     "test": "tsx --test --test-concurrency=2 tests/*.test.ts",
     "check": "tsc --noEmit",
+    "codex:check": "tsx scripts/codex-check.ts",
+    "navigation:scale": "tsx scripts/navigation-scale.ts",
     "scale": "tsx scripts/scale.ts",
     "benchmark": "tsx scripts/benchmark.ts",
     "ui-scale": "tsx scripts/ui-scale.ts",

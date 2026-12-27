@@ -1,5 +1,6 @@
 export type Platform = string
 export type State = {
+  refinements?: import('./refinement.ts').Refinement[]
   id: string
   name: string
   goal: string
@@ -51,6 +52,8 @@ export type DesignDecision = {
 }
 export type ProductIntent = {
   mode: 'new' | 'redesign' | 'enhance'
+  baseline?: string
+  focus?: string
   audience: string
   outcome: string
   thesis: string
@@ -76,7 +79,23 @@ export type LibraryComponent = {
 }
 export type LibraryToken = { description: string; group?: string; alias?: string }
 export type LibraryPattern = { name: string; guidance: string; keys: string[] }
+export type ComponentBinding = {
+  file: string
+  symbol: string
+  source: string
+  license: string
+  sha256: string
+}
+export type LibraryPin = {
+  project: string
+  revision: string
+  direction: string
+  target: string
+  overrides: string[]
+}
 export type DesignLibrary = {
+  pin?: LibraryPin
+  bindings?: Record<string, ComponentBinding>
   components?: Record<string, LibraryComponent>
   tokens?: Record<string, LibraryToken>
   patterns?: LibraryPattern[]
@@ -87,6 +106,7 @@ export type Project = {
   brief: string
   product?: ProductIntent
   platforms: string[]
+  verification?: Record<string, ('behavior' | 'visual' | 'release')[]>
   directions: Direction[]
   screens: Screen[]
   pages?: DesignPage[]

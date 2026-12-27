@@ -1,0 +1,169 @@
+{
+  "at": "2026-12-27T19:04:38.735Z",
+  "environment": {
+    "browser": "159.0.8154.113",
+    "node": "v26.4.0",
+    "platform": "darwin",
+    "os": "27.2.0",
+    "cpu": "Apple M4",
+    "arch": "arm64",
+    "viewport": {
+      "width": 1376,
+      "height": 870
+    },
+    "deviceScaleFactor": 1
+  },
+  "method": [
+    "One fresh Chromium process and profile per board. Usable time runs from navigation to one animation frame after the first decoded image and its selection surface. Launch-to-usable includes browser launch and detection, excluding server setup.",
+    "On macOS the peak sums browser process RSS sampled every 200 ms. Shared memory may count twice and short spikes may be missed. Single run per size. Host caches may be warm.",
+    "Production studio on loopback. Three real 390×640 source PNGs repeated under unique URLs in a Playwright fixture. No product QA certification or native FPS measurement.",
+    "180 synthetic wheel events, one per animation frame, over an out-and-back camera path, then two settling frames. Intervals use animation timestamps. Camera updates count observed transform changes.",
+    "Fit time includes a visible sample per group. Search navigation runs from Enter to a decoded selected frame with its details panel."
+  ],
+  "results": [
+    {
+      "states": 12,
+      "usableAtMs": 127.6,
+      "launchToUsableMs": 429,
+      "initial": {
+        "artboards": 10,
+        "navigator": 12,
+        "iframes": 0
+      },
+      "pan": {
+        "wheelEvents": 180,
+        "verticalExcursionPx": 376,
+        "maxArtboards": 10,
+        "requestsThroughPan": 10,
+        "animationFrame": {
+          "n": 182,
+          "medianMs": 16.7,
+          "p95Ms": 16.7,
+          "maxMs": 16.8,
+          "above20ms": 0,
+          "above33ms": 0
+        },
+        "cameraUpdates": {
+          "n": 180,
+          "medianMs": 16.7,
+          "p95Ms": 16.7,
+          "maxMs": 33.3,
+          "above20ms": 1,
+          "above33ms": 1
+        }
+      },
+      "fit": {
+        "firstSamplesMs": 113.2,
+        "flowGroups": 0,
+        "mountedArtboards": 12,
+        "stageButtons": 45
+      },
+      "jump": {
+        "last": "team-004/unavailable",
+        "enterToImageMs": 19.9
+      },
+      "requests": 22,
+      "launchMs": 161,
+      "browserRss": {
+        "peakMiB": 803,
+        "samples": 18
+      }
+    },
+    {
+      "states": 300,
+      "usableAtMs": 148.3,
+      "launchToUsableMs": 466,
+      "initial": {
+        "artboards": 10,
+        "navigator": 23,
+        "iframes": 0
+      },
+      "pan": {
+        "wheelEvents": 180,
+        "verticalExcursionPx": 1650,
+        "maxArtboards": 21,
+        "requestsThroughPan": 37,
+        "animationFrame": {
+          "n": 182,
+          "medianMs": 16.7,
+          "p95Ms": 16.7,
+          "maxMs": 16.8,
+          "above20ms": 0,
+          "above33ms": 0
+        },
+        "cameraUpdates": {
+          "n": 180,
+          "medianMs": 16.7,
+          "p95Ms": 16.8,
+          "maxMs": 33.2,
+          "above20ms": 1,
+          "above33ms": 1
+        }
+      },
+      "fit": {
+        "firstSamplesMs": 162.3,
+        "flowGroups": 10,
+        "mountedArtboards": 0,
+        "stageButtons": 19
+      },
+      "jump": {
+        "last": "team-100/unavailable",
+        "enterToImageMs": 39.2
+      },
+      "requests": 72,
+      "launchMs": 172,
+      "browserRss": {
+        "peakMiB": 806,
+        "samples": 18
+      }
+    },
+    {
+      "states": 1000,
+      "usableAtMs": 149.7,
+      "launchToUsableMs": 483,
+      "initial": {
+        "artboards": 10,
+        "navigator": 23,
+        "iframes": 0
+      },
+      "pan": {
+        "wheelEvents": 180,
+        "verticalExcursionPx": 1650,
+        "maxArtboards": 24,
+        "requestsThroughPan": 42,
+        "animationFrame": {
+          "n": 182,
+          "medianMs": 16.7,
+          "p95Ms": 16.7,
+          "maxMs": 16.8,
+          "above20ms": 0,
+          "above33ms": 0
+        },
+        "cameraUpdates": {
+          "n": 180,
+          "medianMs": 16.7,
+          "p95Ms": 16.7,
+          "maxMs": 33.3,
+          "above20ms": 1,
+          "above33ms": 1
+        }
+      },
+      "fit": {
+        "firstSamplesMs": 215,
+        "flowGroups": 11,
+        "mountedArtboards": 0,
+        "stageButtons": 20
+      },
+      "jump": {
+        "last": "team-334/ready",
+        "enterToImageMs": 38.5
+      },
+      "requests": 80,
+      "launchMs": 201,
+      "browserRss": {
+        "peakMiB": 847,
+        "samples": 18
+      }
+    }
+  ]
+}

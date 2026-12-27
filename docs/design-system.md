@@ -10,7 +10,13 @@ Select **System** in the desktop window. Choose a direction on the left and an a
 2. Under **Color**, choose a text and background pair. The calculation uses opaque sRGB values and unrounded [WCAG 2.2 contrast thresholds](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html). Check the actual text size, weight and background, including any transparency or imagery, before relying on the result.
 3. Under **Typography**, compare the first declared family, size, weight and computed line height. Select an example to open the preview at that location. **Spacing & shape** shows observed gap and padding values, corner radii and box shadows. **Icons & controls** lists visible inline SVGs and controls with dimensions. Try the theme and language switches to see how this particular screen renders.
 4. Select **Components**. Search a component name, compare its documented variants and inspect its examples. **In context** shows the matching element on the screen when Forma can locate it. **All directions** includes uses across alternatives. Choose **Open in Canvas** to inspect that screen, or **Try prototype** to interact.
-5. Check **Patterns** for related screens and authored flows. Read the direction rationale and project decisions in **Guidelines**. **Checks** highlights missing documentation and current preview findings. For evidence from an implemented app use **Coverage**.
+5. Check **Patterns** for related screens and authored flows. Read the direction rationale and project decisions in **Guidelines**. **Checks** highlights missing documentation and current preview findings. For evidence from an implemented app use **Review → Coverage**.
+
+## Share and inspect reusable parts
+
+**Libraries** compares another local project's saved version with this direction. Choose **Preview impact** to see the incoming values and which states need rechecking. Clear unwanted changes and recheck the impact. **Keep current** discards the draft. **Adopt version** pins a local copy in a new project revision. Other projects keep their own versions.
+
+**Components** also accepts a self-contained React module for an existing component. Record the export, origin and license. The module becomes visible in a prototype once that prototype imports it. **Assets** shows where files came from and which screen bundles import them. [Library versioning, module limits and Codex commands](system-authoring.md#reuse-a-local-version) cover the complete workflow.
 
 ## What Forma knows
 

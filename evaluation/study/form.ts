@@ -50,14 +50,14 @@ function journal() {
     .join('')
   if (index < 0) {
     show(
-      `<small>6 of 6 tasks</small><h1>All done.</h1><p>Download your results and return just that file to the facilitator. Keep this page open until you see the file in Downloads.</p><button id="save">Download results</button>`,
+      `<small>${sheet.sessions.length} of ${sheet.sessions.length} tasks</small><h1>All done.</h1><p>Download your results and return just that file to the facilitator. Keep this page open until you see the file in Downloads.</p><button id="save">Download results</button>`,
     )
     get('save').onclick = () => download(true)
     return
   }
   const session = sheet.sessions[index]
   const trialIndex = session.trials.findIndex((t) => t.completedUnaided === null)
-  const intro = `<small>Task ${index + 1} of 6</small><h1 dir="auto">${esc(session.title)}</h1>`
+  const intro = `<small>Task ${index + 1} of ${sheet.sessions.length}</small><h1 dir="auto">${esc(session.title)}</h1>`
   if (trialIndex < 0) {
     preference(intro, session)
     return

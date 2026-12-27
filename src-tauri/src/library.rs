@@ -267,6 +267,28 @@ impl Library {
         Ok(json!({"data":briefs}))
     }
     pub fn request(&self, req: Request) -> Result<Value> {
+        if req.action == "next-focus" {
+            return crate::studio::next(self, &req.payload.context("Expected payload")?);
+        }
+        if req.action == "receipt" {
+            return crate::studio::acknowledge(self, &req);
+        }
+        if matches!(
+            req.action.as_str(),
+            "share"
+                | "cancel"
+                | "decide"
+                | "draft"
+                | "proposals"
+                | "library"
+                | "codex"
+                | "request-preview"
+                | "connection"
+                | "quick-edit"
+                | "fork"
+        ) {
+            return crate::studio::worker(self, &req);
+        }
         if req.action == "focus" {
             let path = self.root.join("focus.json");
             if !path.exists() {
@@ -291,6 +313,17 @@ impl Library {
         }
         let rev = req.revision.as_deref().context("Missing revision")?;
         ensure!(revision(rev), "Invalid revision");
+        if req.action == "export-review" {
+            return crate::client_review::save(
+                self,
+                id,
+                rev,
+                req.payload.context("Missing review")?,
+            );
+        }
+        if req.action == "reveal-review" {
+            return crate::client_review::reveal(self, req.payload.context("Missing review")?);
+        }
         let mut conn = self.db(id, true)?;
         let tx = conn.transaction_with_behavior(TransactionBehavior::Immediate)?;
         let result = crate::review::append(

@@ -78,7 +78,7 @@ export function graphFindings(project: Project): Finding[] {
   return findings
 }
 
-export function signatures(source: Source, compiled: Bundle) {
+export function signatures(source: Source, compiled: Bundle, includeJourneyOverrides = false) {
   const { project: p, files } = source
   const digests = new Map<string, string>()
   for (const [entry, mod] of compiled) {
@@ -93,6 +93,14 @@ export function signatures(source: Source, compiled: Bundle) {
   for (const direction of p.directions) {
     const screens = p.screens.filter((s) => s.direction === direction.id)
     const all = [...new Set(screens.map((s) => digests.get(s.entry ?? 'App.tsx')))].sort()
+    // A script on A may visit B. Include B's presentation overrides in A's
+    // QA cache key, while preserving the distinct set of authored changes.
+    if (includeJourneyOverrides) {
+      const overrides = screens.flatMap((s) =>
+        s.states.filter((t) => t.refinements?.length).map((t) => [s.id, t.id, t.refinements]),
+      )
+      if (overrides.length) all.push(hash(JSON.stringify(overrides)))
+    }
     const meta = hash(JSON.stringify([p.id, direction, p.system, p.scenarios, p.platforms]))
     const routes = hash(JSON.stringify(screens.map((s) => [s.id, s.entry, s.states.map((st) => st.id)])))
     for (const s of screens) {

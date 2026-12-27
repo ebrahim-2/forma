@@ -3,7 +3,10 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { z } from 'zod'
 
-const tools = ['forma', 'claude-code', 'codex'] as const
+import { blankCreators, scoreCreators } from './creator-pilot.ts'
+
+const legacyTools = ['forma', 'claude-code', 'codex'] as const
+const pilotTools = ['forma', 'claude-design', 'codex'] as const
 const labels = ['A', 'B', 'C'] as const
 // Every three rotations spread the conditions across first, second and third.
 // The reverse rotations also balance which condition follows which.
@@ -24,10 +27,19 @@ const briefSchema = z.strictObject({
   variants: z.array(z.string()).length(3),
   change: z.string(),
 })
-const briefs = z
+const original = z
   .array(briefSchema)
   .length(6)
   .parse(JSON.parse(readFileSync(new URL('../evaluation/briefs.json', import.meta.url), 'utf8')))
+const changes = z
+  .array(briefSchema)
+  .length(2)
+  .parse(JSON.parse(readFileSync(new URL('../evaluation/revision-briefs.json', import.meta.url), 'utf8')))
+function conditions(format: 1 | 2) {
+  return format === 2
+    ? { tools: pilotTools, briefs: [...original, ...changes] }
+    : { tools: legacyTools, briefs: original }
+}
 const text = z.string().trim().min(1)
 const seconds = z.number().positive()
 const count = z.number().int().nonnegative()
@@ -35,7 +47,7 @@ const slot = z.enum(labels)
 const runSchema = z.strictObject({
   brief: text,
   label: slot,
-  tool: z.enum(tools),
+  tool: z.enum([...legacyTools, 'claude-design']),
   model: text.nullable(),
   version: text.nullable(),
   seconds: seconds.nullable(),
@@ -71,12 +83,13 @@ const sheetSchema = z.strictObject({
         task: text,
         reason: text.nullable(),
         trials: z.array(trialSchema).length(3),
-      }),
+      })
     )
-    .length(6),
+    .min(6)
+    .max(8),
 })
 const protocolSchema = z.strictObject({
-  format: z.literal(1),
+  format: z.union([z.literal(1), z.literal(2)]),
   participants: z.number().int().min(1).max(1000),
   timeLimitSeconds: seconds,
   feedbackRounds: count,
@@ -89,7 +102,7 @@ const protocolSchema = z.strictObject({
 type Trial = z.infer<typeof trialSchema>
 type Run = z.infer<typeof runSchema>
 const reviewer = (index: number) => 'P' + String(index + 1).padStart(3, '0')
-function tasksFor(person: number) {
+function tasksFor(person: number, briefs: typeof original) {
   return briefs.map((_, index) => {
     const b = briefs[(person + index) % briefs.length]
     const n = person + briefs.indexOf(b)
@@ -118,9 +131,10 @@ function requireMatch(ok: boolean, description: string) {
   if (!ok) throw Error('Invalid comparison data. ' + description)
 }
 
-export function initStudy(root: string, participants = 6) {
+export function initStudy(root: string, participants = 6, format: 1 | 2 = 1) {
+  const { tools, briefs } = conditions(format)
   const study = protocolSchema.parse({
-    format: 1,
+    format,
     participants,
     timeLimitSeconds: 1800,
     feedbackRounds: 1,
@@ -136,6 +150,7 @@ export function initStudy(root: string, participants = 6) {
   mkdirSync(join(root, 'review'), { mode: 0o700 })
   save(join(root, 'private', 'protocol.json'), study)
   save(join(root, 'private', 'briefs.json'), briefs)
+  if (format === 2) save(join(root, 'private', 'creators.json'), blankCreators())
   const runs: Run[] = []
   for (const brief of briefs) {
     const mapping = orders[randomInt(orders.length)]
@@ -162,7 +177,10 @@ export function initStudy(root: string, participants = 6) {
   }
   save(join(root, 'private', 'runs.json'), runs)
   for (let i = 0; i < participants; i++)
-    save(join(root, 'review', reviewer(i) + '.json'), { participant: reviewer(i), sessions: tasksFor(i) })
+    save(join(root, 'review', reviewer(i) + '.json'), {
+      participant: reviewer(i),
+      sessions: tasksFor(i, briefs),
+    })
   return {
     status: 'unavailable',
     root,
@@ -203,22 +221,26 @@ function aggregate(trials: Trial[], runs: Run[]) {
 
 export function scoreStudy(root: string) {
   const protocol = protocolSchema.parse(read(join(root, 'private', 'protocol.json')))
+  const { tools, briefs } = conditions(protocol.format)
+  const creatorPilot =
+    protocol.format === 2 ? scoreCreators(read(join(root, 'private', 'creators.json'))) : undefined
   const catalog = z
     .array(briefSchema)
-    .length(6)
+    .length(briefs.length)
     .parse(read(join(root, 'private', 'briefs.json')))
   requireMatch(
     JSON.stringify(catalog) === JSON.stringify(briefs),
-    'Briefs differ from this evaluation version.',
+    'Briefs differ from this evaluation version.'
   )
   const runs = z
     .array(runSchema)
-    .length(18)
+    .length(briefs.length * 3)
     .parse(read(join(root, 'private', 'runs.json')))
   const observations = Array.from({ length: protocol.participants }, (_, i) => {
     const sheet = sheetSchema.parse(read(join(root, 'review', reviewer(i) + '.json')))
     requireMatch(sheet.participant === reviewer(i), 'Incorrect participant.')
-    const planned = tasksFor(i)
+    const planned = tasksFor(i, briefs)
+    requireMatch(sheet.sessions.length === planned.length, 'Wrong number of tasks.')
     sheet.sessions.forEach((s, j) => {
       const expected = planned[j]
       requireMatch(
@@ -226,18 +248,18 @@ export function scoreStudy(root: string) {
           s.title === expected.title &&
           s.task === expected.task &&
           s.trials.every(
-            (t, k) => t.label === expected.trials[k].label && t.variant === expected.trials[k].variant,
+            (t, k) => t.label === expected.trials[k].label && t.variant === expected.trials[k].variant
           ),
-        'Changed assignment for ' + sheet.participant,
+        'Changed assignment for ' + sheet.participant
       )
       for (const t of s.trials) {
         requireMatch(
           !t.completedUnaided || t.recovered !== false,
-          'Completion requires recovery from the setback.',
+          'Completion requires recovery from the setback.'
         )
         requireMatch(
           t.completedUnaided === true || t.successfulSeconds === null,
-          'Only completed tasks have a success time.',
+          'Only completed tasks have a success time.'
         )
       }
     })
@@ -248,14 +270,15 @@ export function scoreStudy(root: string) {
   if (!protocol.blind) issues.add('Masking unconfirmed.')
   if (!protocol.comparable) issues.add('Comparable runs unconfirmed.')
   if (observations.length % 3) issues.add('Trial positions and variant exposure are unbalanced.')
-  const totals: Record<string, Trial[]> = { forma: [], 'claude-code': [], codex: [] }
+  const totals: Record<string, Trial[]> = Object.fromEntries(tools.map((tool) => [tool, []]))
   const byBrief = briefs.map(({ id }) => {
     const group = runs.filter((run) => run.brief === id)
     requireMatch(
       group.length === 3 &&
+        tools.every((tool) => group.some((record) => record.tool === tool)) &&
         new Set(group.map((r) => r.tool)).size === 3 &&
         new Set(group.map((r) => r.label)).size === 3,
-      'Expected one run per tool and label for ' + id,
+      'Expected one run per tool and label for ' + id
     )
     if (new Set(group.map((r) => r.assetSet)).size !== 1) issues.add('Unequal source assets for ' + id)
     for (const r of group) {
@@ -293,7 +316,7 @@ export function scoreStudy(root: string) {
             t.lostInputs === null ||
             !t.rank ||
             !t.blockers ||
-            (t.completedUnaided && t.successfulSeconds === null),
+            (t.completedUnaided && t.successfulSeconds === null)
         )
       )
         issues.add('Incomplete reviews for ' + id)
@@ -304,10 +327,10 @@ export function scoreStudy(root: string) {
           tool,
           aggregate(
             trials[i],
-            group.filter((r) => r.tool === tool),
+            group.filter((r) => r.tool === tool)
           ),
         ]
-      }),
+      })
     )
     const preference = (index: number) => {
       let wins = 0,
@@ -339,25 +362,26 @@ export function scoreStudy(root: string) {
       tool,
       aggregate(
         totals[tool],
-        runs.filter((r) => r.tool === tool),
+        runs.filter((r) => r.tool === tool)
       ),
-    ]),
+    ])
   )
   const preferredBriefs = byBrief.filter((b) => b.vsClaude.majority).length
   const status = !Object.values(overall).some((s) => s.observed)
     ? 'unavailable'
     : issues.size
-      ? 'internal'
-      : 'completed'
+    ? 'internal'
+    : 'completed'
   const passed =
     overall.forma.criticalBlockers === 0 &&
-    overall.forma.completed >= overall['claude-code'].completed &&
-    preferredBriefs >= 4
+    overall.forma.completed >= overall[tools[1]].completed &&
+    preferredBriefs > briefs.length / 2
   return {
     status,
     decision: status === 'completed' ? (passed ? 'met' : 'missed') : 'not assessed',
     participants: protocol.participants,
     preferredBriefs,
+    ...(creatorPilot ? { creatorPilot } : {}),
     issues: [...issues],
     overall,
     byBrief,
@@ -372,15 +396,17 @@ export function scoreStudy(root: string) {
 if (import.meta.main) {
   const [action, directory, count] = process.argv.slice(2)
   try {
-    if (!directory || !['init', 'score'].includes(action))
-      throw Error('Usage: benchmark init <new-directory> [participants] | benchmark score <directory>')
+    if (!directory || !['init', 'pilot', 'score'].includes(action))
+      throw Error('Usage: benchmark pilot|init <new-directory> [participants] | benchmark score <directory>')
     const root = resolve(directory)
     console.log(
       JSON.stringify(
-        action === 'init' ? initStudy(root, count === undefined ? 6 : Number(count)) : scoreStudy(root),
+        action === 'score'
+          ? scoreStudy(root)
+          : initStudy(root, count === undefined ? 6 : Number(count), action === 'pilot' ? 2 : 1),
         null,
-        2,
-      ),
+        2
+      )
     )
   } catch (e) {
     console.error(e instanceof Error ? e.message : 'Invalid comparison data')

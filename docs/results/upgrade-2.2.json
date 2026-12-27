@@ -1,0 +1,41 @@
+{
+  "result": "pass",
+  "source": "macOS Forma.app 2.1.0 packaged examples only",
+  "target": "Forma 2.2.0 CLI",
+  "platform": "arm64 macOS 27.2.1",
+  "isolated": true,
+  "originalCopyUnchanged": true,
+  "restored": {
+    "projects": 5,
+    "revisions": 6,
+    "revisionsPerProject": {
+      "field-notes": 1,
+      "paper-post": 1,
+      "roster": 1,
+      "service": 2,
+      "wayfare": 1
+    },
+    "completeReports": 5,
+    "originalCaptures": 42,
+    "regeneratedHtmlPreviews": 10,
+    "identicalRecordsAndReports": true
+  },
+  "sera": {
+    "reviewPhasePreserved": "direction",
+    "completeCasesRetained": 12,
+    "originalTimestampRetained": true,
+    "arabicSpotCases": 1,
+    "archivesAvailableAfterRestore": 2,
+    "snapshotDigestsMatch": true
+  },
+  "refusals": [
+    "existing project left unchanged",
+    "damaged PNG backup rejected before publication"
+  ],
+  "limitations": [
+    "Five bundled samples only. No installed user library, OS downgrade or signed installer was tested.",
+    "Recovery requires an empty destination slot. Preview HTML is regenerated from source.",
+    "Project backups exclude inbox briefs, active requests, unpublished proposals and local client exports.",
+    "Existing projects retain their original designs. Updated sample components are not retrofitted."
+  ]
+}

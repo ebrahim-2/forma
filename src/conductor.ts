@@ -1,3 +1,4 @@
+import { bridgeChanges } from './bridge-store.ts'
 import { createHash } from 'node:crypto'
 import { join } from 'node:path'
 import { setTimeout as pause } from 'node:timers/promises'
@@ -9,13 +10,14 @@ import type { Inspection, Contribution } from './work-journal.ts'
 import { contribution, workOps } from './work-journal.ts'
 import { reportFor, reportDir, runCheck } from './core.ts'
 
-function signature(s: Summary, at?: string) {
+function signature(s: Summary, at?: string, updates?: ReturnType<typeof bridgeChanges>) {
   return createHash('sha256')
     .update(
       JSON.stringify([
         s.revision,
         s.latest,
         s.work[0]?.id,
+        updates,
         s.layout?.id,
         s.reviews[0]?.id,
         s.approvals[0]?.id,
@@ -52,6 +54,7 @@ export function packet(store: Store, id: string, rev?: string) {
   const status = progress(s, report)
   const { phase } = status
   const p = s.project
+  const updates = bridgeChanges(store, id)
   const base = {
     id,
     revision: s.revision,
@@ -60,13 +63,17 @@ export function packet(store: Store, id: string, rev?: string) {
     next: status.description,
     waitingForHuman: status.waiting,
     selected: s.selected,
-    cursor: signature(s, report?.at),
+    cursor: signature(s, report?.runs?.[0]?.at ?? report?.at, updates),
+    ...(updates.length ? { studioUpdates: updates, studioCommand: 'review_status ' + id } : {}),
   }
   const task = {
     brief: p.brief,
     audience: p.product?.audience,
     platforms: p.platforms,
     mode: p.product?.mode,
+    baselineReference: p.product?.baseline,
+    focus: p.product?.focus,
+    preserve: p.product?.preserve,
   }
   const advance = 'run ' + id + ' --revision ' + s.revision + ' --mode advance'
   const submit = 'contribute ' + id + ' --revision ' + s.revision + ' --report @report.json'
@@ -86,7 +93,13 @@ export function packet(store: Store, id: string, rev?: string) {
         ...base,
         ...task,
         inputs: status.planning.slice(0, 2).map((w) => w.data),
-        assignment: assignment('concepts'),
+        assignment:
+          p.product?.mode === 'enhance'
+            ? {
+                ...assignment('concepts'),
+                task: 'Prepare one scoped revision for the requested area. Preserve the original visual system, retained data and surrounding behavior. Compare it to the baseline.',
+              }
+            : assignment('concepts'),
         submit,
       }
     case 'build': {
@@ -142,10 +155,12 @@ export function packet(store: Store, id: string, rev?: string) {
       return {
         ...base,
         gaps: status.gaps,
+        regressions: report?.regressions?.slice(0, 30),
         checks: status.checked,
         assessment: status.critique,
-        instructions:
-          'Fix the cause in the draft, publish a new revision and run again. Report unresolved failures without claiming success.',
+        instructions: report?.regressions?.length
+          ? 'Inspect the failed targeted views. Repeat those exact targets after repair. A default run cannot verify a different locale, viewport or theme.'
+          : 'Fix the cause in the draft, publish a new revision and run again. Report unresolved failures without claiming success.',
       }
     case 'assess': {
       const keys = new Set(
@@ -211,7 +226,7 @@ async function verify(store: Store, s: Summary) {
       ' states checked, ' +
       audit.rendered +
       ' audit views. ' +
-      (ok ? 'Ready for visual critique.' : 'Resolve the blocking findings.'),
+      (ok && !qa.reviewBlocked ? 'Ready for visual critique.' : 'Resolve the blocking findings.'),
     ok,
     at: qa.at,
     cases: qa.cases.length,
@@ -219,7 +234,8 @@ async function verify(store: Store, s: Summary) {
     counts: audit.summary,
     issues: issues.slice(0, 30),
   }
-  if (reportFor(store, id, revision)?.at !== qa.at) throw Error('A newer check finished. Run again.')
+  const official = reportFor(store, id, revision)
+  if (official?.at !== qa.at) throw Error('A newer check finished. Run again.')
   store.saveWork(id, revision, data, qa)
 }
 export async function workOperation(store: Store, op: string, input: unknown) {

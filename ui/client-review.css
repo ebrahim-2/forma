@@ -1,0 +1,50 @@
+.clientChoices,
+.clientSlides {
+  margin-block: 16px;
+  overflow: auto;
+  max-height: 46vh;
+  border-block: 1px solid var(--rule);
+  overscroll-behavior: contain;
+}
+.clientChoices label {
+  display: flex;
+  align-items: center;
+  padding: 10px 6px;
+  gap: 12px;
+  cursor: pointer;
+}
+.clientChoices label + label {
+  border-top: 1px solid var(--rule);
+}
+.clientChoices label:hover {
+  background: var(--canvas);
+}
+.clientChoices small {
+  display: block;
+  color: var(--soft);
+}
+.clientChoices input {
+  accent-color: var(--blue);
+  width: 17px;
+  height: 17px;
+}
+.clientChoices strong {
+  margin-left: auto;
+  color: var(--blue);
+}
+.clientSlides {
+  background: var(--canvas);
+}
+.clientSlides figure {
+  text-align: center;
+  margin: 20px;
+}
+.clientSlides figcaption {
+  margin-bottom: 8px;
+}
+.sheet .clientSlides img {
+  max-height: none;
+}
+.record.appEvidence {
+  grid-template-columns: minmax(210px, 2.4fr) repeat(5, 1fr) 24px;
+}

@@ -49,13 +49,13 @@ function output(root: string, to: string) {
   const [part] = relative(root, to).split(sep)
   assert(
     !['projects', 'reports', 'cache'].includes(part),
-    'Choose a destination outside the project database',
+    'Choose a destination outside the project database'
   )
 }
 function json(path: string, value: unknown) {
   writeFileSync(path, JSON.stringify(value, null, 2) + '\n', { mode: 0o600, flag: 'wx' })
 }
-const reportName = /^(?:report\.json|[a-zA-Z0-9_-][a-zA-Z0-9_.-]*\.png)$/
+const reportName = /^(?:report\.json|run-[a-f0-9-]{36}\.json|[a-zA-Z0-9_-][a-zA-Z0-9_.-]*\.png)$/
 function copyReport(root: string, id: string, revision: string, target: string) {
   const source = join(root, 'reports', slug(id), sha(revision))
   if (!existsSync(source)) return {}
@@ -87,7 +87,7 @@ export function handoff(
   root: string,
   id: string,
   revision: string,
-  path: string,
+  path: string
 ) {
   const result = summary(db, revision)
   assert(result.handoffApproved && result.selected, 'Handoff requires human approval of this revision')
@@ -104,6 +104,30 @@ export function handoff(
     const screens = project.screens.filter((item) => item.direction === selected)
     const selectedScreens = new Set(screens.map((screen) => screen.id))
     const selectedKey = (key: string) => selectedScreens.has(key.split('/')[0])
+    const used = new Set(screens.flatMap((screen) => screen.components ?? []))
+    const guides = project.library && {
+      pin: project.library.pin?.target === selected ? project.library.pin : undefined,
+      bindings: Object.fromEntries(
+        Object.entries(project.library.bindings ?? {}).filter(([id]) => used.has(id))
+      ),
+      components: Object.fromEntries(
+        Object.entries(project.library.components ?? {})
+          .filter(([id]) => used.has(id))
+          .map(([id, guide]) => [
+            id,
+            {
+              ...guide,
+              variants: guide.variants?.filter((v) => selectedKey(v.key)),
+            },
+          ])
+      ),
+      tokens: Object.fromEntries(
+        Object.entries(project.library.tokens ?? {}).filter(([name]) => Object.hasOwn(direction.tokens, name))
+      ),
+      patterns: project.library.patterns
+        ?.map((pattern) => ({ ...pattern, keys: pattern.keys.filter(selectedKey) }))
+        .filter((pattern) => pattern.keys.length),
+    }
     const pages = workspacePages(project, result.layout)
       .map((page) => ({ ...page, frames: page.frames.filter((frame) => selectedKey(frame.key)) }))
       .filter((page) => page.frames.length > 0)
@@ -129,6 +153,8 @@ export function handoff(
       product: project.product,
       work: result.work,
       system: project.system,
+      library: guides,
+      verification: project.verification,
       scenarios: project.scenarios,
       decisions: project.decisions,
       platforms: project.platforms,
@@ -151,6 +177,7 @@ export function handoff(
           revision +
           '`.',
         '',
+        'For trusted developers only. Use the client review export for external reviews.',
         'The source folder is an exact copy of the design project, including alternate directions and shared modules. Alternatives are for context only.',
         'Canvas pages include only the selected direction. Review pages and frame positions describe reviewer organization at export time.',
         'The handoff lists screen states, actions, expected outcomes, sample scenarios, tokens and the evidence available for each target.',
@@ -160,7 +187,7 @@ export function handoff(
           ? 'The references folder contains saved previews and reports from this revision.'
           : 'No rendered references were saved for this revision.',
         '',
-      ].join('\n'),
+      ].join('\n')
     )
     return {
       id,
@@ -255,7 +282,7 @@ export function recover(root: string, path: string) {
         db.prepare('PRAGMA user_version').get()?.user_version === 1 &&
           db.prepare('PRAGMA integrity_check').get()?.integrity_check === 'ok' &&
           !db.prepare('PRAGMA foreign_key_check').get(),
-        'Invalid backup database',
+        'Invalid backup database'
       )
       const latest = row(db)
       assert(latest.project.id === id && latest.revision === revision, 'Project ID or revision mismatch')
@@ -265,7 +292,7 @@ export function recover(root: string, path: string) {
         assert(
           prepare(source, id) === saved.checksum &&
             JSON.stringify(source.project) === JSON.stringify(saved.project),
-          'Source checksum mismatch',
+          'Source checksum mismatch'
         )
       }
       for (const item of db.prepare('SELECT hash FROM assets').all()) asset(db, String(item.hash))

@@ -11,7 +11,10 @@ import {
   type Size,
 } from './canvas-camera'
 
+import { visible } from './canvas-layout'
+
 type Options = {
+  frames: Rect[]
   bounds: Rect
   initial: Rect
   storageKey: string
@@ -96,6 +99,7 @@ export function useCanvasCamera(options: Options) {
         } catch {
           /* Ignore invalid or unavailable local storage. */
         }
+        if (saved && !latest.current.frames.some((frame) => visible(frame, saved!, next))) saved = undefined
         touched = !!saved
       } else if (touched) {
         saved = centered(next, camera.zoom, bookmark(size, camera))

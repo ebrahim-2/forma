@@ -52,6 +52,18 @@ function ProjectNotes({ s, present, comment }: Props) {
           <dd>{info.audience}</dd>
           <dt>Outcome</dt>
           <dd>{info.outcome}</dd>
+          {info.baseline && (
+            <>
+              <dt>Starting point</dt>
+              <dd dir="auto">{info.baseline}</dd>
+            </>
+          )}
+          {info.focus && (
+            <>
+              <dt>Change only</dt>
+              <dd dir="auto">{info.focus}</dd>
+            </>
+          )}
           <dt>Art direction</dt>
           <dd>{info.thesis}</dd>
         </dl>

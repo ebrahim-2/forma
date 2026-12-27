@@ -8,7 +8,16 @@ npm run forma -- check wayfare --targets '[{"key":"map-search/ready","locale":"a
 npm run forma -- report wayfare --offset 0 --limit 20
 ```
 
-The current report describes the latest run for that revision. A subset covers only the named targets. Run the first command again to refresh the complete overview. Findings include a code, an explanation, a screen/state key when available and a selector when the check can identify the element. Read `ok` in the JSON result. A completed command can still report design failures.
+Each run saves its own report and content-addressed screenshots for that revision. `report` returns the latest complete review, check history, supplemental targets and unresolved regressions. Before any complete run, its scope is `subset`. A targeted check does not replace a complete run or its review invitation. It cannot verify the entire product. A failing spot check blocks decisions until the exact view passes again, including locale, theme, dimensions and text scale. Use `reviewBlocked` to distinguish a successful run from outstanding checks. This flag concerns preview evidence only. Human review and the design workflow have additional requirements.
+
+Use a run UUID from the check result or `report` history to inspect an archived target.
+
+```sh
+npm run forma -- report wayfare --revision "$REV" --run "$RUN"
+npm run forma -- snapshot wayfare --revision "$REV" --run "$RUN" --key map-search/ready
+```
+
+Run the complete check again after changing design source. Findings include a code, an explanation, a screen/state key when available and a selector when the check can identify the element. Read `ok` in the JSON result. A completed command can still report design failures.
 
 ## Pinning a comment with the keyboard
 

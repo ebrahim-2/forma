@@ -31,7 +31,7 @@ const toolVersion = hash(
 
 async function scene(source: Source): Promise<Scene> {
   const bundle = await compile(source)
-  return { source, bundle, signatures: signatures(source, bundle) }
+  return { source, bundle, signatures: signatures(source, bundle,true) }
 }
 
 function cachedResult(path: string, target: Target): QAResult | undefined {

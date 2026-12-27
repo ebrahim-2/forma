@@ -1,4 +1,4 @@
-# Forma 2.1
+# Forma 2.2
 
 Start in Codex. Describe the product, the people who will use it and the outcome you care about. Codex researches the task, coordinates the design work and tests interactive alternatives. **Forma.app** is a desktop workspace for trying the results, pinning feedback, choosing a direction and approving a revision for implementation.
 
@@ -10,12 +10,22 @@ Open the [design canvas](docs/canvas.md) to see complete screens. Use **Pages** 
 
 ![Sera on the Forma canvas with four full artboards and the page list](docs/canvas.png)
 
+## Try a change in a private draft
+
+1. For offline review, open **Forma.app**. For authoring, first run **Connect Forma.command** from a trusted, extracted copy of the source. Setup checks Node.js 24.13+, Git and a browser, installs missing project dependencies and registers the Forma skill. Keep the source folder in place.
+2. In the app choose **Codex → Start with the latest Sera example**. This makes a new project, preserving your earlier samples. Play the floor plan, choose **Ask about an element**, then pick the bottom button.
+3. Try “Change this label to Review booking.” Choose **Review request → Send to Codex** with a signed-in Codex CLI, **Use existing chat** to continue in Codex, or **Edit label locally** to skip model usage. Compare both previews. Try **Keep change** and **Undo**.
+
+![Comparison of Sera’s original button and a proposed label](docs/codex-draft.png)
+
+Read [What Codex receives](docs/codex-canvas.md) and [Release checks and limits](docs/release-2.2.md). The Apache-licensed app runs locally. Requests to a model can use your account allowance or incur costs.
+
 ## Start on this Mac
 
 Open **Forma.app** next to the source folder. The desktop window has one layout with a minimum size of 1200 × 680. The product prototypes inside can target any supported platform. The review window runs offline, even when no terminal or design agent is running. **Open Forma.command** also launches the adjacent app when available.
 
-1. Open the project menu in the upper left. Choose **Sera**. Press **⌘0** to see all 12 artboards. Double-click an artboard to play it, or open **Directions** to compare all three alternatives. Seat four guests using a floor plan, a reservation ledger or an illustrated preference picker. Try to reserve the suggested table and recover from a competing booking. Use **Blind comparison** to hide the recommendation and shuffle the alternatives.
-2. Use **Process** to inspect the research, assignment history, checks and pending decision. Use **Flow map** to follow a journey, **Product** to see acceptance criteria and tradeoffs, [**System**](docs/design-system.md) for live measurements, component usage and documented design rules and **Coverage** for evidence from implemented apps. The footer opens the latest preview report. Version history lets you compare revisions.
+1. Open the project menu in the upper left. Choose **Sera**. Press **⌘0** to see all 12 artboards. Double-click an artboard to play it, or open **Canvas → Compare** to compare all three alternatives. Seat four guests using a floor plan, a reservation ledger or an illustrated preference picker. Try to reserve the suggested table and recover from a competing booking. Use **Blind comparison** to hide the recommendation and shuffle the alternatives.
+2. Use **Review → Activity** to inspect the research, assignment history, checks and pending decision. Use **Canvas → Flow map** to follow a journey, **Review → Product** to see acceptance criteria and tradeoffs, [**System**](docs/design-system.md) for live measurements, component usage and documented design rules and **Review → Coverage** for evidence from implemented apps. The footer opens the latest preview report. Version history lets you compare revisions.
 3. **Pin comment** attaches a request to an element, screen, state, revision and viewport. A direction choice guides further work. **Approve handoff** records a separate decision for an exact revision.
 4. Try **Wayfare** for hotel booking, **Roster** for keyboard scheduling, **Tidelog** for an FDL field journal and **Paper Post** for an animated confirmation. All five examples use fictional data. Nothing gets booked or published.
 
@@ -47,7 +57,7 @@ open src-tauri/target/release/bundle/macos/Forma.app
 
 The Tauri app is built for local use with an ad hoc signature. The desktop release is tested on Apple silicon macOS. The browser studio is also available with `npm start` at [127.0.0.1:4318](http://127.0.0.1:4318/). For a blank studio, use `npm start -- --empty` with a new `FORMA_HOME`. Install a QA browser with `npx playwright install chromium` if needed or point `FORMA_CHROMIUM` to an existing browser.
 
-To connect a separate Codex installation, link the whole `skills/forma` folder into its local skills directory. Keep the source folder and dependencies in place while using that link. Open a fresh Codex conversation to discover the skill. The CLI and MCP work independently of skill discovery.
+For a different installation, run `./Connect\ Forma.command` from that checkout. Use `./Connect\ Forma.command --disconnect` in the original checkout first if switching copies. Keep the source folder and dependencies in place while using that link. Open a fresh Codex conversation to discover the skill. The CLI and MCP work independently of skill discovery.
 
 ## Architecture
 
@@ -86,7 +96,7 @@ F=./skills/forma/scripts/forma
 - **Source** lives in a draft folder with `project.json`, React entries, CSS and local assets. Run `schema` for the authoring contract. Use `brief` for new managed projects, `create` for direct imports and `checkout` then `propose` for revisions. Both write methods validate source and compile before publication. Use the full base revision and a unique request ID. Retries with the same request and content are idempotent.
 - **Review** uses `run`, `contribute`, `show`, `watch`, `feedback` and `reply`. Use `run --mode advance` with an exact revision for checks and invitations. The older `review` operation is for unmanaged imports. Read the JSON `ok` value even when the command finishes successfully. A targeted run covers only its specified targets. Return to a full run before presenting the project. For large results use `--offset` and `--limit` on the report.
 - **Handoff** uses `handoff` on an approved revision. Import observed implementation results with `record`. Unknown, linked, failed, missing, stale and excluded are distinct from verified behavior. Visual and release evidence have their own fields.
-- **MCP** uses the same operations prefixed with `forma_`. Configure a trusted stdio client with the absolute path to `skills/forma/scripts/forma` as the command and `["mcp"]` as its arguments. The optional `FORMA_WORKSPACE` limits file input and output to a dedicated working directory, defaulting to `workspace` in the store. `forma_snapshot` sends PNG content directly. Both interfaces share all local projects in the same store. Neither offers an approval operation.
+- **MCP** uses the same operations prefixed with `forma_`. Configure a trusted stdio client with the absolute path to `skills/forma/scripts/forma` as the command and `["mcp"]` as its arguments. The optional `FORMA_WORKSPACE` limits file input and output to a dedicated working directory, defaulting to `workspace` in the store. `forma_snapshot` and image-enabled `forma_inspect_selection` include PNG content. Both interfaces share all local projects in the same store. Neither offers an approval operation.
 
 ## Records and boundaries
 
@@ -104,12 +114,14 @@ A pin stores the original version, state, element ID when supplied, excerpt, pos
 | `npm run check` | TypeScript across the tool, scripts, UI and tests |
 | `npm test` | Review loop, CLI and MCP, state storage, sample journeys, regression detection, recovery and evaluation logic |
 | `npm run matrix` | 42 sample states in nine browser configurations, including RTL, dark mode, narrow layouts and enlarged text |
+| `npm run codex:check -- --live` | An explicit model request on a fictional selection with review, comparison and discard. Uses the signed-in CLI and may incur usage |
+| `npm run navigation:scale` | Synthetic pan, Fit and keyboard navigation with 12, 300 and 1,000 states |
 | `npm run scale` | 100 screens and 300 states, byte-for-byte selective versus full redraw |
 | `npm run ui-scale` | 30 warm browser trials of overview, filtering and search |
 | `npm run web-evidence` | An independent sample web build with a recorded behavior check and stale evidence after a design change |
 | `npm run native-evidence` | An offscreen AppKit shift editor on macOS with Swift and the macOS SDK |
 
-See [verification results](docs/verification.md), [preview checks](docs/qa.md), [storage and recovery](docs/storage.md), [the independent web example](docs/web-evidence.md), [the native Mac example](docs/native-evidence.md) and [the six-brief comparison kit](docs/benchmark.md).
+See [2.2 results and limits](docs/release-2.2.md), [earlier verification](docs/verification.md), [preview checks](docs/qa.md), [storage and recovery](docs/storage.md), [the independent web example](docs/web-evidence.md), [the native Mac example](docs/native-evidence.md) and [the eight-brief comparison kit](docs/benchmark.md).
 
 ## License
 

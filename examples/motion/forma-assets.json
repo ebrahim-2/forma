@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "items": [
+    {
+      "path": "motion/active.svg",
+      "kind": "illustration",
+      "subject": "Paper plane in flight",
+      "source": "Forma · Paper plane scene in launch.json",
+      "license": "Apache-2.0",
+      "sha256": "e639d71317a3b9e7a51d858608dfb74f73e1ab4c1c941b8eca9312b772438d9e"
+    },
+    {
+      "path": "motion/animation.riv",
+      "kind": "motion",
+      "subject": "Send confirmation",
+      "source": "Forma · Paper plane scene in launch.json",
+      "license": "Apache-2.0",
+      "sha256": "b23737bc08c6ce2398b96ad7c78ae958fb30a14b639ed1a862d3a13d9f640592"
+    },
+    {
+      "path": "motion/idle.svg",
+      "kind": "illustration",
+      "subject": "Ready to send",
+      "source": "Forma · Paper plane scene in launch.json",
+      "license": "Apache-2.0",
+      "sha256": "2eee9c706dcf011b9076399f744c2287af99e80916d1313297ebaf98506db257"
+    },
+    {
+      "path": "motion/reduced.riv",
+      "kind": "motion",
+      "subject": "Reduced motion confirmation",
+      "source": "Forma · Paper plane scene in launch.json",
+      "license": "Apache-2.0",
+      "sha256": "239a092c041d7308d9bac93adaa90807fbb5c471d542d4759628f1b794bd1470"
+    },
+    {
+      "path": "post.css",
+      "kind": "style",
+      "subject": "Presentation styles",
+      "source": "Forma · motion sample",
+      "license": "Apache-2.0",
+      "sha256": "ece98228eefeb11898aad095b1b5e671221ce9f571da982c69af8cf01de94b96"
+    }
+  ]
+}

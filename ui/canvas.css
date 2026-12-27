@@ -121,7 +121,9 @@
   max-height: 38%;
   min-height: 34px;
   overflow-y: auto;
-  padding: 1px 0 4px;
+  /* Leave room for WebKit's overlay scrollbar over the trailing menu. */
+  margin-right: -10px;
+  padding: 1px 18px 4px 0;
   scrollbar-width: thin;
 }
 .pageRow {
@@ -166,16 +168,21 @@
   white-space: nowrap;
   unicode-bidi: plaintext;
 }
+.pageOptions {
+  position: relative;
+  height: 28px;
+}
 .pageOptions > button {
   position: absolute;
   width: 28px;
   height: 28px;
-  transform: translate(-29px, -14px);
+  right: 2px;
+  top: 0;
   opacity: 0;
   background: white;
   justify-content: center;
 }
-.pageRow:has(.pageOptions):is(:hover, :focus-within) small {
+.pageRow:has(.pageOptions):is(:hover, :focus-within) .pageSelect small {
   visibility: hidden;
 }
 .pageRow:hover .pageOptions > button,
@@ -197,8 +204,15 @@
   width: 170px;
 }
 .pageOptions .pageMenu {
-  left: 154px;
-  margin-top: 15px;
+  position: fixed;
+  max-height: calc(100vh - 16px);
+  overflow-y: auto;
+}
+.pageOptions .pageMenu small {
+  display: block;
+  margin: 4px 8px;
+  font-weight: 550;
+  color: #666b7c;
 }
 .pageMenu button,
 .canvasZoomMenu button {
@@ -286,10 +300,7 @@
 .frameTree .treeEntry {
   font-size: 12.5px;
 }
-.treeGroup + .treeGroup {
-  margin-top: 9px;
-}
-.treeGroup:has(.treeHeading) .treeEntry {
+.frameTree:has(.treeHeading) .treeEntry {
   padding-left: 28px;
 }
 .frameTree .treeEntry svg {
@@ -517,7 +528,7 @@
 .canvasZoomBar,
 .railOpen,
 .canvasHint,
-.liveTarget,
+.liveActions,
 .canvasNote,
 .canvasMini,
 .canvasWarning,
@@ -534,7 +545,7 @@
 }
 .boardDock {
   bottom: 22px;
-  left: 50%;
+  left: min(50%, calc(100% - 375px));
   transform: translateX(-50%);
   gap: 3px;
   border-radius: 14px;
@@ -637,7 +648,7 @@
   top: 16px;
   padding: 9px;
 }
-.liveTarget,
+.liveActions,
 .canvasHint,
 .canvasWarning,
 .pageDescription {
@@ -834,6 +845,7 @@
   scrollbar-width: thin;
 }
 .pagePicker label {
+  height: 48px;
   cursor: pointer;
   display: flex;
   gap: 10px;
@@ -861,4 +873,177 @@
   border-top: 1px solid var(--rule);
   padding-top: 15px;
   margin-top: 14px;
+}
+
+.layoutHistory {
+  display: flex;
+  gap: 12px;
+  padding: 9px 5px 2px;
+  border-top: 1px solid var(--rule);
+}
+.layoutHistory button {
+  font-size: 12px;
+  color: #41465a;
+}
+.layoutHistory button:disabled {
+  color: #686c7d;
+  opacity: 0.62;
+}
+.pagePicker label span,
+.canvasResults span {
+  min-width: 0;
+}
+.pagePicker label bdi,
+.pagePicker label small,
+.canvasResults bdi,
+.canvasResults small {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.canvasResults {
+  height: min(300px, 44vh);
+  overflow-y: auto;
+  margin: 10px 0;
+}
+.canvasFind input,
+.canvasFind button {
+  width: 100%;
+  font-size: 14px;
+  padding: 8px 10px;
+}
+.canvasFind button {
+  text-align: start;
+  justify-content: flex-start;
+  height: 50px;
+  gap: 12px;
+}
+.canvasFind button[aria-current='true'] {
+  background: #eeecff;
+  color: #4836c9;
+}
+.canvasFind small,
+.pagePicker label small {
+  margin-top: 2px;
+  color: #666b7c;
+  font-weight: 460;
+}
+.canvasFind input {
+  border-radius: 8px;
+  border: 1px solid var(--rule);
+}
+
+.liveActions {
+  padding: 4px;
+  gap: 3px;
+  max-width: calc(100% - 80px);
+}
+.liveActions button {
+  font-size: 12px;
+  padding: 6px 9px;
+  white-space: nowrap;
+  gap: 5px;
+}
+.liveActions button svg {
+  width: 15px;
+  height: 15px;
+}
+.liveActions b {
+  margin-inline: 9px;
+}
+.liveActions button + button {
+  color: var(--hi);
+}
+
+.sectionTitle.compactSection {
+  min-height: 22px;
+  gap: 6px;
+}
+.sectionTitle.compactSection b {
+  font-size: 12px;
+  letter-spacing: 0;
+}
+.sectionTitle.compactSection small {
+  font-size: 11px;
+}
+.compactTitle {
+  display: block;
+  position: absolute;
+  inset: auto 0 0;
+  background: #ffffffeb;
+  color: #252938;
+  font-weight: 600;
+  font-size: 10px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  padding: 3px 4px;
+  border-top: 1px solid #e7e9ec;
+}
+.flowLandmark {
+  position: absolute;
+  overflow: hidden;
+  border-radius: 9px;
+  box-shadow: var(--softShadow);
+  background: #fff;
+  padding: 10px 12px;
+  font-size: 12px;
+  color: var(--tree);
+}
+.flowLandmark :is(bdi, strong) {
+  display: block;
+  color: #272939;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 14px;
+  margin-bottom: 2px;
+  font-weight: 650;
+}
+.flowLandmark strong {
+  font-size: 11px;
+}
+.flowLandmark em {
+  display: block;
+  font-size: 11px;
+  font-style: normal;
+  color: #a72c49;
+}
+.flowLandmark button {
+  position: absolute;
+  inset: 0;
+  background: transparent !important;
+  cursor: zoom-in;
+}
+.flowLandmark:is(:hover, :focus-within) {
+  outline: 2px solid var(--hi);
+}
+.flowRange,
+.flowSamples {
+  display: flex;
+  gap: 5px;
+  margin-top: 7px;
+  color: #636679;
+  font-size: 11px;
+}
+.flowRange {
+  justify-content: space-between;
+  border-top: 1px solid var(--rule);
+  padding-top: 5px;
+}
+.flowRange span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.flowRange span + span::before {
+  content: '… ';
+}
+.flowSamples > div {
+  overflow: hidden;
+  border: 1px solid #e1e3eb;
+}
+.flowSamples > div > div {
+  transform-origin: 0 0;
 }

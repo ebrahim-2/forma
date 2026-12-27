@@ -1,8 +1,10 @@
+import { enqueue } from './bridge-store.ts'
 import { randomUUID } from 'node:crypto'
 import { homedir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { mkdirSync, readdirSync, readFileSync, writeFileSync, renameSync, existsSync } from 'node:fs'
 import { z } from 'zod'
+import { briefContext } from './validate.ts'
 import type { Store } from './store.ts'
 import { canvasPage } from './canvas-pages.ts'
 import { workspacePages } from './review-pages.ts'
@@ -23,6 +25,7 @@ function atomicText(path: string, text: string) {
 }
 
 export const intakeSchema = z.strictObject({
+  ...briefContext,
   name: z.string().trim().min(1).max(100),
   task: z.string().trim().min(1).max(6000),
   role: z.string().trim().min(1).max(240),
@@ -83,7 +86,14 @@ export async function desktopSync(store: Store, id?: string) {
   return { projects: projects.length, revisions, directions }
 }
 
-export function showProject(store: Store, id: string, revision: string, page?: string, key?: string) {
+export function showProject(
+  store: Store,
+  id: string,
+  revision: string,
+  page?: string,
+  key?: string,
+  window?: string,
+) {
   const summary = store.summary(id)
   if (summary.revision !== revision) throw Error('Stale review request. Resume the latest revision.')
   const target = page ?? (key ? 'all' : undefined)
@@ -95,9 +105,12 @@ export function showProject(store: Store, id: string, revision: string, page?: s
     at: Date.now(),
     ...(target && { page: target }),
     ...(key && { key }),
+    ...(window && { window }),
   }
-  atomicText(join(store.root, 'focus.json'), JSON.stringify(event))
-  return event
+  const queued = enqueue(store, event)
+  // Keep the latest hint for pre-2.2 viewers.
+  atomicText(join(store.root, 'focus.json'), JSON.stringify(queued))
+  return queued
 }
 export function focusRequest(store: Store) {
   const file = join(store.root, 'focus.json')

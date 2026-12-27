@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { mkdtempSync, rmSync, readFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { base, execute } from '../src/core.ts'
+import { base, execute, reportFor } from '../src/core.ts'
 import { Store } from '../src/store.ts'
 import { packet } from '../src/conductor.ts'
 import { readSource } from '../src/validate.ts'
@@ -99,6 +99,33 @@ test(
     assert.equal(pause.phase, 'direction')
     assert.equal(store.summary(id).reviews.length, 1)
     assert.equal(store.summary(id).selected, null)
+    const prior = await execute(store, 'snapshot', { id, key: 'book-find/ready' })
+    const spot = (await execute(store, 'check', {
+      id,
+      targets: [{ key: 'room-find/ready', locale: 'ar' }],
+    })) as any
+    assert.equal(spot.ok, true)
+    assert.equal(spot.cases.total, 1)
+    assert.equal(((await execute(store, 'report', { id })) as any).cases.total, 12)
+    assert.deepEqual(await execute(store, 'snapshot', { id, key: 'book-find/ready' }), prior)
+    const scoped = (await execute(store, 'snapshot', { id, key: 'room-find/ready', run: spot.run })) as any
+    assert.equal(scoped.target.locale, 'ar')
+    assert.ok(readFileSync(scoped.path).length > 1000)
+    assert.equal(packet(store, id).phase, 'direction')
+    // A synthetic targeted regression exercises the invitation gate without
+    // changing the sample's source or claiming the browser actually failed.
+    const saved = reportFor(store, id, revision, spot.run)
+    const failure = { key: 'room-find/ready', code: 'test', message: 'Synthetic regression' }
+    store.publishCheck(id, {
+      ...saved,
+      ok: false,
+      findings: [failure],
+      cases: [{ ...saved.cases[0], status: 'failed', findings: [failure] }],
+    })
+    assert.equal(packet(store, id).phase, 'repair')
+    assert.throws(() => store.approve(id, revision, 'direction:book', 'Blocked'), /invitation|failed/)
+    store.publishCheck(id, saved)
+    assert.equal(packet(store, id).phase, 'direction')
     const comment = store.comment(id, revision, { key: 'book-find/ready' }, 'Where is the reset?')
     assert.equal(packet(store, id).phase, 'feedback')
     store.reply(id, comment.id, revision, 'It is hatched immediately after the visit.', true)
@@ -129,5 +156,5 @@ test(
     const copy = new Store(join(temp, 'copy'))
     copy.recover(store.backup(id, join(temp, 'backup')).path)
     assert.deepEqual(packet(copy, id), packet(store, id))
-  },
+  }
 )

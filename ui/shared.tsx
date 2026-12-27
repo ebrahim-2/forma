@@ -18,6 +18,9 @@ export type Snapshot = Summary & {
   previewVersion?: string
   report?: {
     cases: Case[]
+    runs?: { run: string; at: string; ok: boolean; scope: string; count: number }[]
+    regressions?: Case[]
+    supplemental?: Case[]
     scope: string
     at: string
     renderer: string
@@ -161,6 +164,7 @@ export function Device({
   pin,
   cancel,
   zoom = false,
+  onReady,
 }: {
   s: Snapshot
   dir: Direction
@@ -172,6 +176,7 @@ export function Device({
   pin?: Anchor
   cancel?: () => void
   zoom?: boolean
+  onReady?: (ready: boolean) => void
 }) {
   const area = useRef<HTMLDivElement>(null),
     frame = useRef<HTMLIFrameElement>(null)
@@ -183,7 +188,7 @@ export function Device({
     h = view.height || dir.height
   const url =
     s.preview +
-    (desktop ? '/' + dir.id : '') +
+    (desktop || s.preview.endsWith('/draft') ? '/' + dir.id : '') +
     '?' +
     new URLSearchParams({
       ...(s.previewVersion ? { generation: s.previewVersion } : {}),
@@ -204,6 +209,9 @@ export function Device({
       )
     else if (pin.x !== undefined && pin.y !== undefined) place({ x: pin.x, y: pin.y })
   }, [pin, ready, url])
+  useEffect(() => {
+    onReady?.(ready && !error)
+  }, [ready, error])
   const setPicker = () =>
     frame.current?.contentWindow?.postMessage({ type: 'forma:pick', active: choosing }, '*')
   useEffect(() => {

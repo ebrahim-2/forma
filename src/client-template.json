@@ -1,0 +1,17 @@
+{
+  "start": [
+    "<!doctype html><html lang=\"en\"><meta charset=\"utf-8\">",
+    "<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'\">",
+    "<meta name=\"referrer\" content=\"no-referrer\"><title>Design review</title>",
+    "<style>",
+    "body{margin:0;font:16px system-ui;background:#eef0f6;color:#222437}",
+    "h1{margin:0;padding:20px 32px;background:white;font-size:20px}",
+    "main{display:flex;flex-wrap:wrap;justify-content:center;gap:40px;padding:32px}",
+    "figure{margin:0;max-width:100%;break-inside:avoid}figcaption{margin-bottom:10px;font-size:14px}",
+    "img{max-width:100%;height:auto;box-shadow:0 8px 24px #15174010}",
+    "@media print{main{display:block;padding:0}figure{break-before:page}img{max-height:90vh}h1{display:none}}",
+    "</style><body><h1>Design review</h1><main>"
+  ],
+  "frame": "<figure><figcaption>Screen {number}</figcaption><img alt=\"Screen {number}\" src=\"data:image/png;base64,{png}\"></figure>",
+  "end": "</main></body></html>"
+}

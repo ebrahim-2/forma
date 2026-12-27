@@ -1,0 +1,12 @@
+{
+    "version": "codex-cli 0.180.0-alpha.5.1",
+    "fixture": "notes",
+    "live": true,
+    "canvasSelection": true,
+    "maskedImage": true,
+    "reviewedOutbound": true,
+    "original": "New note",
+    "proposed": "Write a note",
+    "discarded": true,
+    "headUnchanged": true
+}

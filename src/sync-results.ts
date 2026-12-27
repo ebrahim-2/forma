@@ -188,19 +188,17 @@ function matchingPreview(ctx: Context, shot: Capture) {
   const location = child(ctx.root, 'reports/' + ctx.id + '/' + ctx.revision + '/report.json')
   const report = JSON.parse(readBounded(location, 32 * 1024 * 1024).toString())
   assert(report.revision === ctx.revision, 'Preview revision mismatch')
-  const found = report.cases.find(
+  const found = [...(report.regressions ?? []), ...(report.supplemental ?? []), ...report.cases].find(
     (c: any) =>
       c.key === shot.key &&
       c.target?.key === shot.key &&
-      c.status === 'passed' &&
-      c.screenshot &&
       c.target.width === shot.width &&
       c.target.height === shot.height &&
       c.target.locale === shot.locale &&
       c.target.theme === shot.theme &&
       c.target.fontScale === shot.fontScale,
   )
-  if (found) return readBounded(child(dir, found.screenshot), 16 * 1024 * 1024)
+  if (found?.status === 'passed' && found.screenshot) return readBounded(child(dir, found.screenshot), 16 * 1024 * 1024)
 }
 
 export function loadResults(file: string, ctx: Context) {

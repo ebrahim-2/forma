@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useLayoutEffect, useEffect, useMemo, useRef, useState } from 'react'
 import {
   ArrowDown,
   ArrowUp,
@@ -15,12 +15,16 @@ import {
   Pencil,
   Plus,
   Search,
+  Undo2,
+  Redo2,
+  ScanSearch,
   Trash2,
   X,
 } from 'lucide-react'
 import type { CanvasPage } from '../src/canvas-pages'
 import type { LayoutDraft, ReviewPage } from '../src/review-pages'
-import type { Drawing } from './canvas-layout'
+import type { Artboard, Drawing } from './canvas-layout'
+import { CanvasList } from './CanvasList'
 import { Layer } from './shared'
 
 export type PageAction = {
@@ -36,9 +40,11 @@ export function PageDialog({
   close,
   saving,
   error,
+  stale,
 }: {
   action: PageAction
-  all: CanvasPage
+  all: Drawing
+  stale: boolean
   draft: LayoutDraft
   save: (next: LayoutDraft, id: string) => void
   close: () => void
@@ -59,7 +65,10 @@ export function PageDialog({
       : kind === 'duplicate'
         ? 'Duplicate page'
         : 'New page'
-  const options = all.frames.filter((f) => matches(term, f.name, f.key))
+  const options = useMemo(
+    () => all.frames.filter((f) => matches(term, frameName(f), f.key, f.dir.name, f.screen.flow)),
+    [all, term],
+  )
   function submit() {
     if (remove)
       return save(
@@ -87,7 +96,7 @@ export function PageDialog({
         className="pageForm"
         onSubmit={(e) => {
           e.preventDefault()
-          if (!saving && (remove || name.trim())) submit()
+          if (!saving && !stale && (remove || name.trim())) submit()
         }}
       >
         {remove ? (
@@ -131,11 +140,18 @@ export function PageDialog({
               value={term}
               onChange={(e) => search(e.target.value)}
             />
-            <div className="pagePicker">
-              {options.map((f) => (
-                <label key={f.key}>
+            <CanvasList
+              items={options}
+              version={term}
+              rowHeight={48}
+              className="pagePicker"
+              name="Choose artboards"
+              empty="No matching artboards"
+              render={(f, _, tabIndex) => (
+                <label key={f.key} title={frameName(f) + ' · ' + f.dir.name}>
                   <input
                     type="checkbox"
+                    tabIndex={tabIndex}
                     checked={keys.has(f.key)}
                     onChange={() => {
                       const next = new Set(keys)
@@ -144,15 +160,16 @@ export function PageDialog({
                     }}
                   />
                   <span dir="auto">
-                    {f.name}
-                    <small dir="ltr">{f.key}</small>
+                    <bdi>{frameName(f)}</bdi>
+                    <small dir="ltr">
+                      {f.dir.name} · {f.key}
+                    </small>
                   </span>
                 </label>
-              ))}
-              {!options.length && <p>No matching artboards</p>}
-            </div>
+              )}
+            />
             <p className="pageExplain">
-              This page groups existing artboards for review. Codex can read it and create new designs.
+              Review pages arrange existing screens. Codex can read them. Your source files stay unchanged.
             </p>
           </>
         )}
@@ -168,7 +185,7 @@ export function PageDialog({
           <button
             type="submit"
             className={remove ? 'danger' : 'primary'}
-            disabled={saving || (!remove && !name.trim())}
+            disabled={saving || stale || (!remove && !name.trim())}
           >
             {remove ? 'Delete page' : kind === 'edit' ? 'Save changes' : 'Create page'}
           </button>
@@ -178,6 +195,11 @@ export function PageDialog({
   )
 }
 
+function frameName(frame: Artboard) {
+  return frame.screen.states.length === 1 || frame.name === frame.screen.name
+    ? frame.name
+    : frame.screen.name + ' · ' + frame.name
+}
 function matches(term: string, ...strings: string[]) {
   return strings.join(' ').toLowerCase().includes(term.toLowerCase().trim())
 }
@@ -187,8 +209,10 @@ type Props = {
   drawing: Drawing
   selected: string
   counts: Map<string, number>
-  term: string
-  search: (term: string) => void
+  initial: string[]
+  undo?: () => void
+  redo?: () => void
+  find: () => void
   choose: (id: string) => void
   jump: (key: string) => void
   hide: () => void
@@ -203,8 +227,10 @@ export function CanvasSidebar({
   drawing,
   selected,
   counts,
-  term,
-  search,
+  initial,
+  undo,
+  redo,
+  find,
   choose,
   jump,
   hide,
@@ -213,11 +239,13 @@ export function CanvasSidebar({
   readonly,
   reset,
 }: Props) {
+  const [term, search] = useState('')
   const [expanded, setExpanded] = useState(true)
-  const [menu, setMenu] = useState('')
+  const [menu, setMenu] = useState<{ id: string; top: number; left: number; trigger: HTMLButtonElement }>()
+  const popup = useRef<HTMLDivElement>(null)
   const [collapsed, setCollapsed] = useState(new Set<string>())
   const input = useRef<HTMLInputElement>(null)
-  const list = useRef<HTMLDivElement>(null)
+  const pageList = useRef<HTMLDivElement>(null)
   const reviews = pages.filter((p) => p.kind === 'review')
   const groups = useMemo(
     () =>
@@ -231,16 +259,36 @@ export function CanvasSidebar({
         .filter((g) => g.frames.length),
     [term, drawing],
   )
-  useEffect(() => {
-    setCollapsed(new Set())
-    list.current?.scrollTo(0, 0)
-  }, [page.id])
-  useEffect(() => {
-    if (selected) list.current?.querySelector('[aria-current="true"]')?.scrollIntoView({ block: 'nearest' })
-  }, [selected])
+  type Row = { heading: string; id: string; shut: boolean } | { frame: Artboard }
+  const rows = useMemo(() => {
+    const result: Row[] = []
+    for (const group of groups) {
+      const shut = collapsed.has(group.id) && !term
+      if (drawing.sections.length > 1) result.push({ heading: group.name, id: group.id, shut })
+      if (!shut) for (const frame of group.frames) result.push({ frame })
+    }
+    return result
+  }, [groups, collapsed, drawing])
+  const index = useMemo(
+    () => rows.findIndex((row) => 'frame' in row && row.frame.key === selected),
+    [rows, selected],
+  )
+  useLayoutEffect(() => {
+    pageList.current?.querySelector('[aria-current="page"]')?.scrollIntoView({ block: 'nearest' })
+  }, [page.id, expanded])
+  useLayoutEffect(() => {
+    const el = popup.current
+    if (!el || !menu) return
+    el.style.top = Math.max(8, Math.min(menu.top, window.innerHeight - el.offsetHeight - 8)) + 'px'
+    el.querySelector('button')?.focus({ preventScroll: true })
+  }, [menu])
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setMenu('')
+      if (e.key === 'Escape' && menu) {
+        e.preventDefault()
+        menu.trigger.focus({ preventScroll: true })
+        setMenu(undefined)
+      }
       if (!document.querySelector('dialog[open]') && (e.metaKey || e.ctrlKey) && e.key === 'f') {
         e.preventDefault()
         input.current?.focus()
@@ -248,15 +296,18 @@ export function CanvasSidebar({
       }
     }
     const dismiss = (e: PointerEvent) => {
-      if (!(e.target as HTMLElement).closest('.pageOptions')) setMenu('')
+      if (!(e.target as HTMLElement).closest('.pageOptions')) setMenu(undefined)
     }
+    const dismissMenu = () => setMenu(undefined)
+    window.addEventListener('resize', dismissMenu)
     document.addEventListener('keydown', key)
     document.addEventListener('pointerdown', dismiss)
     return () => {
+      window.removeEventListener('resize', dismissMenu)
       document.removeEventListener('keydown', key)
       document.removeEventListener('pointerdown', dismiss)
     }
-  }, [])
+  }, [menu])
   return (
     <aside className="canvasRail" aria-label="Design navigator">
       <div className="railHeading">
@@ -264,11 +315,14 @@ export function CanvasSidebar({
           {expanded ? <ChevronDown /> : <ChevronRight />}Pages
         </button>
         <div />
+        <button aria-label="Find across pages" title="Find across pages · ⌘K" onClick={find}>
+          <ScanSearch />
+        </button>
         {!readonly && (
           <button
             title="Create a review page"
             aria-label="New page"
-            onClick={() => edit({ kind: 'new', initial: selected ? [selected] : [] })}
+            onClick={() => edit({ kind: 'new', initial })}
           >
             <Plus />
           </button>
@@ -278,7 +332,12 @@ export function CanvasSidebar({
         </button>
       </div>
       {expanded && (
-        <div className="pageList" aria-label="Design pages">
+        <div
+          className="pageList"
+          ref={pageList}
+          aria-label="Design pages"
+          onScroll={() => setMenu(undefined)}
+        >
           {pages.map((p) => {
             const isReview = p.kind === 'review'
             const index = reviews.findIndex((v) => v.id === p.id)
@@ -287,6 +346,15 @@ export function CanvasSidebar({
                 <button
                   className="pageSelect"
                   aria-label={'Page ' + p.name}
+                  title={
+                    p.name +
+                    ' · ' +
+                    (isReview
+                      ? 'Review page'
+                      : p.kind === 'authored'
+                        ? 'Defined in source'
+                        : 'Generated from screens')
+                  }
                   aria-current={p.id === page.id ? 'page' : undefined}
                   onClick={() => choose(p.id)}
                 >
@@ -298,12 +366,38 @@ export function CanvasSidebar({
                   <div className="pageOptions">
                     <button
                       aria-label={'Page options for ' + p.name}
-                      onClick={() => setMenu(menu === p.id ? '' : p.id)}
+                      aria-expanded={menu?.id === p.id}
+                      onClick={(e) => {
+                        const trigger = e.currentTarget
+                        const { top, right } = trigger.getBoundingClientRect()
+                        setMenu(menu?.id === p.id ? undefined : { id: p.id, top, left: right + 8, trigger })
+                      }}
                     >
                       <MoreHorizontal />
                     </button>
-                    {menu === p.id && (
-                      <div className="pageMenu" onClick={() => setMenu('')}>
+                    {menu?.id === p.id && (
+                      <div
+                        ref={popup}
+                        className="pageMenu"
+                        style={{ left: menu.left }}
+                        onClick={() => setMenu(undefined)}
+                        onKeyDown={(e) => {
+                          if (!['ArrowUp', 'ArrowDown'].includes(e.key)) return
+                          const options = [...e.currentTarget.querySelectorAll('button')]
+                          const at = options.indexOf(e.target as HTMLButtonElement)
+                          options[
+                            (options.length + at + (e.key === 'ArrowUp' ? -1 : 1)) % options.length
+                          ]?.focus()
+                          e.preventDefault()
+                        }}
+                      >
+                        <small>
+                          {isReview
+                            ? 'Review page'
+                            : p.kind === 'authored'
+                              ? 'Source page'
+                              : 'Generated page'}
+                        </small>
                         {isReview && (
                           <button onClick={() => edit({ kind: 'edit', page: p })}>
                             <Pencil />
@@ -387,47 +481,160 @@ export function CanvasSidebar({
           <kbd>⌘ F</kbd>
         )}
       </label>
-      <div className="frameTree" ref={list}>
-        {groups.map((g) => {
-          const shut = collapsed.has(g.id) && !term
+      <CanvasList
+        className="frameTree"
+        name="Artboards on page"
+        selected={index}
+        rowHeight={31}
+        items={rows}
+        version={term}
+        empty={term ? 'No matching artboards' : 'This page is empty.'}
+        render={(row, _, tabIndex) => {
+          if ('heading' in row)
+            return (
+              <button
+                className="treeHeading"
+                tabIndex={tabIndex}
+                aria-expanded={!row.shut}
+                onClick={() => {
+                  const c = new Set(collapsed)
+                  if (!c.delete(row.id)) c.add(row.id)
+                  setCollapsed(c)
+                }}
+              >
+                {row.shut ? <ChevronRight /> : <ChevronDown />}
+                <span dir="auto">{row.heading}</span>
+              </button>
+            )
+          const f = row.frame
           return (
-            <div key={g.id} className="treeGroup">
-              {drawing.sections.length > 1 && (
-                <button
-                  className="treeHeading"
-                  aria-expanded={!shut}
-                  onClick={() => {
-                    const c = new Set(collapsed)
-                    if (!c.delete(g.id)) c.add(g.id)
-                    setCollapsed(c)
-                  }}
-                >
-                  {shut ? <ChevronRight /> : <ChevronDown />}
-                  <span dir="auto">{g.name}</span>
-                </button>
-              )}
-              {!shut &&
-                g.frames.map((f) => (
-                  <button
-                    className="treeEntry"
-                    key={f.key}
-                    aria-current={selected === f.key ? 'true' : undefined}
-                    onClick={() => jump(f.key)}
-                    title={f.name + ' · ' + f.key}
-                    aria-label={'Locate ' + f.name}
-                  >
-                    <Frame />
-                    <span dir="auto">{f.name}</span>
-                    {counts.has(f.key) ? <i>{counts.get(f.key)}</i> : selected === f.key ? <Check /> : null}
-                  </button>
-                ))}
-            </div>
+            <button
+              className="treeEntry"
+              tabIndex={tabIndex}
+              aria-current={selected === f.key ? 'true' : undefined}
+              onClick={() => jump(f.key)}
+              title={frameName(f) + ' · ' + f.key}
+              aria-label={'Locate ' + frameName(f)}
+            >
+              <Frame />
+              <span dir="auto">{frameName(f)}</span>
+              {counts.has(f.key) ? <i>{counts.get(f.key)}</i> : selected === f.key ? <Check /> : null}
+            </button>
           )
-        })}
-        {!groups.length && (
-          <p className="railEmpty">{term ? 'No matching artboards' : 'This page is empty.'}</p>
-        )}
-      </div>
+        }}
+      />
+      {!readonly && (
+        <div className="layoutHistory">
+          <button onClick={undo} disabled={!undo} title="Undo layout · ⌘Z" aria-label="Undo layout">
+            <Undo2 />
+            Undo
+          </button>
+          <button onClick={redo} disabled={!redo} title="Redo layout · ⇧⌘Z" aria-label="Redo layout">
+            <Redo2 />
+            Redo
+          </button>
+        </div>
+      )}
     </aside>
+  )
+}
+
+// One hit per page or design state. Search every direction even when the
+// current review collection contains only a few states.
+export function CanvasFind({
+  pages,
+  all,
+  go,
+  close,
+}: {
+  pages: CanvasPage[]
+  all: Drawing
+  go: (target: { page: string; key?: string }) => void
+  close: () => void
+}) {
+  const [term, search] = useState('')
+  const [index, select] = useState(0)
+  const results = useMemo(
+    () => [
+      ...pages.map((p) => ({
+        name: p.name,
+        description: 'Page · ' + p.frames.length + ' artboards',
+        target: { page: p.id, key: undefined },
+        text: [p.name, p.id, p.description ?? ''],
+      })),
+      ...all.frames.map((f) => ({
+        name: frameName(f),
+        description: f.dir.name + ' · ' + f.screen.flow + ' · ' + f.key,
+        target: { page: pages.find((p) => p.id === 'direction:' + f.dir.id)?.id ?? 'all', key: f.key },
+        text: [
+          f.key,
+          f.name,
+          f.screen.flow,
+          f.screen.name,
+          f.state.name,
+          f.dir.name,
+          ...(f.screen.components ?? []),
+        ],
+      })),
+    ],
+    [all, pages],
+  )
+  const found = useMemo(
+    () =>
+      results.filter((row) =>
+        term
+          .trim()
+          .split(/\s+/)
+          .every((token) => matches(token, ...row.text)),
+      ),
+    [results, term],
+  )
+  return (
+    <Layer title="Find across pages" close={close}>
+      <div className="canvasFind">
+        <input
+          autoFocus
+          type="search"
+          placeholder="Page, flow, screen, state or component"
+          aria-label="Search project"
+          value={term}
+          onChange={(e) => {
+            search(e.target.value)
+            select(0)
+          }}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' && found[index]) go(found[index].target)
+            if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+              e.preventDefault()
+              select(
+                Math.min(
+                  Math.max(0, found.length - 1),
+                  Math.max(0, index + (e.key === 'ArrowDown' ? 1 : -1)),
+                ),
+              )
+            }
+          }}
+        />
+        <CanvasList
+          items={found}
+          selected={index}
+          version={term}
+          rowHeight={50}
+          name="Search results"
+          className="canvasResults"
+          empty="No matches in this project"
+          render={(row, i, tabIndex) => (
+            <button aria-current={i === index} tabIndex={tabIndex} onClick={() => go(row.target)}>
+              {row.target.key ? <Frame /> : <File />}
+              <span>
+                <bdi>{row.name}</bdi>
+                <small>{row.description}</small>
+              </span>
+            </button>
+          )}
+        />
+        <small aria-live="polite">{found.length} matches · ↑ ↓ to browse · Enter to open</small>
+      </div>
+    </Layer>
   )
 }

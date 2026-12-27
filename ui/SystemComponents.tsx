@@ -1,6 +1,7 @@
 import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { ArrowUpRight, Component, Play, Search, SquareMousePointer, X } from 'lucide-react'
 import type { Direction, LibraryComponent, LibraryVariant, Project, Screen } from '../src/types'
+import { ReactBinding } from './SystemLibraries'
 import { CanvasImage } from './CanvasImage'
 import { Device, type Pick, type Snapshot } from './shared'
 import { SystemSample, type StyleSample } from './system-sample'
@@ -8,6 +9,7 @@ import './system-components.css'
 
 type Props = {
   s: Snapshot
+  refresh?: () => void
   direction: Direction
   theme?: 'light' | 'dark'
   locale?: string
@@ -31,6 +33,10 @@ function catalog(p: Project, filter?: string) {
       entry.screens.push(screen)
       entries.set(id, entry)
     }
+  }
+  if (!filter) {
+    for (const id of Object.keys(p.library?.bindings ?? {}))
+      if (!entries.has(id)) entries.set(id, { id, docs: p.library?.components?.[id], screens: [] })
   }
   return [...entries.values()].sort(
     (a, b) =>
@@ -135,6 +141,7 @@ export function SystemComponents(props: Props) {
 function ComponentDetail({
   s,
   entry,
+  refresh,
   focus,
   present,
   theme = 'light',
@@ -293,6 +300,7 @@ function ComponentDetail({
           )}
         </dl>
       )}
+      <ReactBinding key={s.revision} {...{ s, focus, refresh }} component={id} />
       {docs?.code && (
         <details className="scCode">
           <summary>Code example</summary>

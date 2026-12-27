@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "items": [
+    {
+      "path": "ibmplexsans.woff2",
+      "kind": "font",
+      "subject": "IBM Plex Sans",
+      "source": "https://fonts.google.com/specimen/IBM+Plex+Sans",
+      "license": "SIL Open Font License 1.1 · ibmplexsans-OFL.txt",
+      "sha256": "056e4e2459f57a0033c8c9c844ff19d6e42ac8602027803d4345823bcc939818"
+    },
+    {
+      "path": "styles.css",
+      "kind": "style",
+      "subject": "Presentation styles",
+      "source": "Forma · roster sample",
+      "license": "Apache-2.0",
+      "sha256": "81ecaa69b8737e54d49baa09c8a8a8b5171c584f7d7bc7f81de0af4c8b6b4aab"
+    },
+    {
+      "path": "vazirmatn.woff2",
+      "kind": "font",
+      "subject": "Vazirmatn",
+      "source": "https://fonts.google.com/specimen/Vazirmatn",
+      "license": "SIL Open Font License 1.1 · vazirmatn-OFL.txt",
+      "sha256": "07c90f3690c05c7722300d9933824191a77f5eb8367e498a07ffc9552f2c2635"
+    }
+  ]
+}

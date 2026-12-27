@@ -1,5 +1,16 @@
+import { viewer } from './CodexStudio'
 import { useState } from 'react'
-import { ArrowUpRight, Check, ChevronRight, Copy, MessageSquarePlus, Play, Plus, X } from 'lucide-react'
+import {
+  Sparkles,
+  ArrowUpRight,
+  Check,
+  ChevronRight,
+  Copy,
+  MessageSquarePlus,
+  Play,
+  Plus,
+  X,
+} from 'lucide-react'
 import type { Artboard } from './canvas-layout'
 import type { Snapshot } from './shared'
 import type { CanvasPage } from '../src/canvas-pages'
@@ -18,6 +29,8 @@ export function FramePanel({
   collect,
   canChoose,
   choose,
+  ask,
+  live = false,
 }: {
   s: Snapshot
   page: CanvasPage
@@ -31,6 +44,8 @@ export function FramePanel({
   collect: () => void
   canChoose: boolean
   choose: () => void
+  ask: () => void
+  live?: boolean
 }) {
   const [copy, status] = useState<'ready' | 'ok' | 'manual'>('ready')
   const { key, name, dir, screen, state, width, height } = frame
@@ -45,6 +60,8 @@ export function FramePanel({
     key +
     ' on page ' +
     page.id +
+    ' in Forma window ' +
+    viewer +
     '. Check the current revision against ' +
     s.revision +
     ', inspect the rendered state, its design decisions and related comments before revising it.'
@@ -70,22 +87,34 @@ export function FramePanel({
           <bdi>{dir.name}</bdi> · {width} × {height}
         </p>
         <p dir="auto">{state.goal}</p>
-        <div className="frameActions">
-          <button className="primary" onClick={play}>
-            <Play />
-            Play
+        {s.latest === s.revision && (
+          <button className="primary askSelected" onClick={ask}>
+            <Sparkles />
+            Ask Codex
           </button>
-          <button className="border" onClick={open}>
-            Explore
-            <ArrowUpRight />
+        )}
+        {live ? (
+          <button className="border askSelected" onClick={close}>
+            Continue preview
           </button>
-        </div>
+        ) : (
+          <div className="frameActions">
+            <button className="border" onClick={play}>
+              <Play />
+              Play
+            </button>
+            <button className="border" onClick={open}>
+              Explore
+              <ArrowUpRight />
+            </button>
+          </div>
+        )}
         {s.project.directions.length > 1 && (
           <button
             className="directionAction"
             onClick={choose}
             disabled={selected || !canChoose}
-            title={!canChoose ? 'See Process for the current step' : undefined}
+            title={!canChoose ? 'See Review → Activity for the current step' : undefined}
           >
             {selected ? <Check /> : null}
             {selected ? 'Selected direction' : 'Choose this direction'}

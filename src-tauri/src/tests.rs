@@ -54,6 +54,9 @@ fn fresh_library_seeds_once_and_queues_only_valid_briefs() -> Result<()> {
     for (field, value) in [
         ("name", json!(" ")),
         ("mode", json!("other")),
+        ("focus", json!(" ")),
+        ("preserve", json!(123)),
+        ("baseline", json!("x".repeat(1001))),
         ("platforms", json!([])),
         ("platforms", json!(["watch"])),
     ] {
@@ -61,6 +64,7 @@ fn fresh_library_seeds_once_and_queues_only_valid_briefs() -> Result<()> {
         invalid[field] = value;
         assert!(lib.request(request("intake", FIRST, invalid)).is_err());
     }
+    brief["baseline"] = json!("Current project");
     let posted = lib.request(request("intake", FIRST, brief.take()))?;
     let id = posted["data"]["id"].as_str().unwrap();
     let reopened = Library::open(root, Some(scratch.0.join("absent")))?;
@@ -70,6 +74,7 @@ fn fresh_library_seeds_once_and_queues_only_valid_briefs() -> Result<()> {
     let retrieved = reopened.request(request("briefs", FIRST, Value::Null))?;
     assert_eq!(retrieved["data"][0], saved);
     assert_eq!(saved["name"], "City walks");
+    assert_eq!(saved["baseline"], "Current project");
     assert_eq!(saved["task"], "اختر مسارًا");
     Ok(())
 }
@@ -376,5 +381,96 @@ fn canvas_rejects_invalid_coordinates_duplicate_entries_and_orphaned_frames() ->
         0
     );
     save(json!([item]), json!([pos]))?;
+    Ok(())
+}
+
+#[test]
+fn client_reviews_export_only_allowed_numbered_screens_and_no_project_data() -> Result<()> {
+    let (_scratch, lib, _db) = fixture()?;
+    let dir = lib.root.join("reports/atlas").join(FIRST);
+    fs::create_dir_all(&dir)?;
+    let report = json!({
+        "at": "first", "cases": [
+            {"screenshot":"chosen.png","key":"secret-project/ok","status":"passed"},
+            {"screenshot":"other.png","status":"passed"},
+            {"screenshot":"failed.png","status":"failed"}
+        ]
+    });
+    fs::write(dir.join("report.json"), report.to_string())?;
+    let save = |file: &str, png: &str, at: &str| {
+        lib.request(request(
+            "export-review",
+            FIRST,
+            json!({"at":at,"slides":[{"file":file,"png":png}]}),
+        ))
+    };
+    let png = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQQBAxVgYAAAAABJRU5ErkJggg==";
+    assert!(save("chosen.png", png, "earlier").is_err());
+    assert!(save("failed.png", png, "first").is_err());
+    assert!(save("../hidden.png", png, "first").is_err());
+    assert!(save("chosen.png", "iVBORw0KGgo\"><script>", "first").is_err());
+    let result = save("chosen.png", png, "first")?;
+    let file = result["data"]["path"].as_str().unwrap();
+    let html = fs::read_to_string(file)?;
+    assert_eq!(html.matches("data:image/png").count(), 1);
+    for blocked in [
+        "secret-project",
+        "chosen.png",
+        "other.png",
+        "atlas",
+        "<script",
+        "https://",
+        FIRST,
+    ] {
+        assert!(!html.contains(blocked));
+    }
+    assert!(lib
+        .request(request("reveal-review", FIRST, json!({"id":"../hidden"})))
+        .is_err());
+    Ok(())
+}
+
+#[test]
+fn failed_targeted_checks_block_a_local_decision() -> Result<()> {
+    let (_scratch, lib, _db) = fixture()?;
+    let dir = lib.root.join("reports/atlas").join(FIRST);
+    fs::create_dir_all(&dir)?;
+    let report = dir.join("report.json");
+    let vote = || lib.request(request("approve", FIRST, json!({"scope":"direction:map"})));
+    fs::write(
+        &report,
+        json!({"ok":false, "scope":"all", "regressions":[{"status":"failed"}]}).to_string(),
+    )?;
+    assert!(vote().is_err());
+    fs::write(
+        &report,
+        json!({"ok":true, "scope":"all", "regressions":[]}).to_string(),
+    )?;
+    assert_eq!(vote()?["data"]["scope"], "direction:map");
+    Ok(())
+}
+
+#[test]
+fn native_viewer_only_acknowledges_matching_window_and_target() -> Result<()> {
+    let (_scratch, lib, _db) = fixture()?;
+    let queue = Connection::open(lib.root.join("studio.sqlite"))?;
+    queue.execute_batch("CREATE TABLE requests(seq INTEGER PRIMARY KEY, id TEXT,token TEXT,kind TEXT,status TEXT, at INTEGER, data TEXT)")?;
+    let viewer = Uuid::new_v4().to_string();
+    let nonce = Uuid::new_v4().to_string();
+    let event = json!({"id":"atlas","window":viewer,"nonce":nonce,"page":"all","key":"trip/ready"});
+    queue.execute("INSERT INTO requests(id,token,kind,status,at,data) VALUES ('atlas',?,'focus','queued',unixepoch()*1000,?)",(&nonce,event.to_string()))?;
+    let read = |window: &str| lib.request(request("next-focus", FIRST, json!({"window":window})));
+    assert!(read(&Uuid::new_v4().to_string())?["data"].is_null());
+    assert_eq!(read(&viewer)?["data"], event);
+    let ack = |key: &str| {
+        lib.request(request(
+            "receipt",
+            FIRST,
+            json!({"window":viewer,"nonce":nonce,"status":"visible","page":"all","key":key}),
+        ))
+    };
+    assert!(ack("wrong/key").is_err());
+    assert_eq!(ack("trip/ready")?["data"], "visible");
+    assert!(read(&viewer)?["data"].is_null());
     Ok(())
 }

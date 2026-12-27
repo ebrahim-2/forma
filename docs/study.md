@@ -1,13 +1,13 @@
 # Offline participant journal
 
-A facilitator can turn a blank, masked assignment from the [comparison protocol](benchmark.md) into one self-contained HTML page. Participants complete six tasks in their assigned order. Each task has three attempts followed by a visual preference question. The page works without a server or network connection. The automated tests use synthetic responses only.
+A facilitator can turn a blank, masked assignment from the [comparison protocol](benchmark.md) into one self-contained HTML page. Participants complete eight tasks in the release pilot or six in a legacy study in their assigned order. Each task has three attempts followed by a visual preference question. The page works without a server or network connection. The automated tests use synthetic responses only.
 
 ## Prepare the session
 
 Initialize a comparison once. If you already have a study, skip the first command and use its existing assignments. Use a new destination for each HTML file.
 
 ```sh
-npm run benchmark -- init ./study 6
+npm run benchmark -- pilot ./study 6
 npm run study -- make ./study/review/P001.json ./P001.html
 ```
 

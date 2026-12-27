@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_APP = ROOT / 'src-tauri/target/release/bundle/macos/Forma.app'
 SAMPLES = {'roster', 'wayfare', 'service', 'field-notes', 'paper-post'}
 # Generated fixtures are pinned separately from their editable inputs.
-BRIEF = 'ff86d40e9312ef9e48bfa7e366526517ecf8701697993e12fab97c2f2fa0269b'
+BRIEF = '59d3e2bb450fac89865c3146c2a33088817a9ab860ae38e50b29d4f0bafd83e6'
 FDL_INPUT = '1623eff099eac22ea54d25ff3a038d9b8437ec2d92ad161d58ef14d4c91cec19'
 FDL_OUTPUT = '2e69759dd7a36b591ef1bcb4dae6da8fc6f30a1d2668affecb1da4236e5435b1'
 DITTO = '/usr/bin/ditto'

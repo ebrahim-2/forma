@@ -98,7 +98,8 @@ test('New project to inbox, discovery and a reopened portable preview', { timeou
   await page.getByRole('button', { name: /Field notes.*iOS/ }).click()
   assert.equal(await page.getByLabel('Codex request').inputValue(), prompt)
   await button('Close').click()
-  await button('Directions').click()
+  await button('Canvas').click()
+  await button('Compare').click()
   await page.locator('[data-ready]').waitFor()
   assert.equal(await button('Choose').count(), 0)
 

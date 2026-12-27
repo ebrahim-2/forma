@@ -2,6 +2,7 @@
 import type { Anchor, Direction, Target, PreviewProps } from './types.ts'
 export type Component = { draw: (props: PreviewProps) => void; unmount: () => void }
 export type Config = {
+  refinements?: Record<string, import('./refinement.ts').Refinement[]>
   initial: Target
   direction: Pick<Direction, 'id' | 'tokens'>
   routes: Record<string, { entry: number; states: string[] }>
@@ -285,6 +286,43 @@ export function mountPreview(config: Config, modules: Array<() => Component>, st
     new MutationObserver(enlarge).observe(root, { subtree: true, childList: true, characterData: true })
   }
 
+  // Apply only to a unique, declared anchor in the matching route and environment.
+  // Restore authored values before React reconciles a reused node on navigation.
+  const restore: (() => void)[] = []
+  function refine() {
+    for (const change of config.refinements?.[key] ?? []) {
+      if (change.locale !== config.initial.locale || change.theme !== config.initial.theme) continue
+      const nodes = root.querySelectorAll<HTMLElement>('[data-id="' + CSS.escape(change.element) + '"]')
+      if (nodes.length !== 1) throw Error('Expected a unique element for ' + change.element)
+      const node = nodes[0]
+      if (change.text) {
+        const child = node.firstChild
+        if (
+          node.childNodes.length !== 1 ||
+          !(child instanceof Text) ||
+          node.matches('textarea,select,[contenteditable]')
+        )
+          throw Error('This element needs a source edit to preserve its contents.')
+        const old = child.data
+        child.data = change.text
+        restore.push(() => {
+          if (child.data === change.text) child.data = old
+        })
+      }
+      for (const [name, value] of Object.entries(change.style ?? {})) {
+        const property = name.replace(/[A-Z]/g, (c) => '-' + c.toLowerCase())
+        const previous = node.style.getPropertyValue(property)
+        const priority = node.style.getPropertyPriority(property)
+        node.style.setProperty(
+          property,
+          String(value) + (typeof value === 'number' && name !== 'fontWeight' ? 'px' : ''),
+          'important',
+        )
+        restore.push(() => node.style.setProperty(property, previous, priority))
+      }
+    }
+  }
+
   let sequence = 0,
     announced = false,
     burst = 0,
@@ -307,6 +345,7 @@ export function mountPreview(config: Config, modules: Array<() => Component>, st
       doc.dataset.formaHistory = JSON.stringify(timeline)
       doc.dataset.formaKey = key
       const turn = ++sequence
+      while (restore.length) restore.pop()!()
       if (route.entry !== active) {
         app?.unmount()
         active = route.entry
@@ -322,6 +361,7 @@ export function mountPreview(config: Config, modules: Array<() => Component>, st
         theme: config.initial.theme || 'light',
         go,
       })
+      refine()
       if (turn > 1) send({ type: 'forma:navigate', key })
       requestAnimationFrame(() => {
         if (sequence === turn && !doc.dataset.formaError) {

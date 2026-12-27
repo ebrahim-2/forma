@@ -84,7 +84,7 @@ export function progress(s: Summary, report?: { ok: boolean; scope: string; at: 
   function select(): Phase {
     if (s.revision !== s.latest) return 'history'
     if (feedback.length) return 'feedback'
-    if (s.handoffApproved) return 'approved'
+    if (s.handoffApproved && !s.managed && report?.ok !== false) return 'approved'
     if (needsPrework && missing.length) return 'discovery'
     if (needsPrework && !concepts) return 'concepts'
     if (discovery) return 'build'
@@ -95,6 +95,7 @@ export function progress(s: Summary, report?: { ok: boolean; scope: string; at: 
     if (!assessment) return 'assess'
     const requested = s.reviews.some((r) => r.revision === s.revision && r.workId === assessment.id)
     if (!requested) return 'present'
+    if (s.handoffApproved) return 'approved'
     return s.selected ? 'handoff' : 'direction'
   }
   const phase = select()
@@ -117,7 +118,7 @@ export function progress(s: Summary, report?: { ok: boolean; scope: string; at: 
 // A direction may be changed while its published comparison is still current.
 // Handoff always requires a second invitation, tied to the exact choice event.
 export function permissions(s: Summary, report?: { ok: boolean; scope: string; at: string } | null) {
-  if (s.revision !== s.latest) return { direction: false, handoff: false }
+  if (s.revision !== s.latest || report?.ok === false) return { direction: false, handoff: false }
   if (!s.managed) return { direction: true, handoff: !!s.selected }
   const step = progress(s, report)
   const lastPass = s.work.findIndex(

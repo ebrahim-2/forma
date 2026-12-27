@@ -34,7 +34,14 @@ pub fn queue(lib: &Library, body: &Value) -> Result<Value> {
         matches!(mode, "new" | "enhance" | "redesign"),
         "Invalid project type"
     );
-    let brief = json!({"id":id,"at":now()?,"name":text(body,"name",100)?,"role":text(body,"role",240)?,"task":text(body,"task",6000)?,"mode":mode,"platforms":platforms});
+    let mut brief = json!({"id":id,"at":now()?,"name":text(body,"name",100)?,"role":text(body,"role",240)?,"task":text(body,"task",6000)?,"mode":mode,"platforms":platforms});
+    for (field, max) in [("baseline", 1000), ("focus", 500), ("preserve", 2000)] {
+        if body.get(field).is_some() {
+            let value = text(body, field, max)?;
+            ensure!(value.encode_utf16().count() <= max, "Invalid {field}");
+            brief[field] = json!(value);
+        }
+    }
     let dir = lib.root.join("inbox");
     let tmp = dir.join(format!("{id}.part"));
     let mut f = fs::File::create_new(&tmp)?;
@@ -126,12 +133,16 @@ fn ensure_invited(
     seq: i64,
     handoff: bool,
 ) -> Result<()> {
+    let report = lib.report(id, rev)?;
+    ensure!(
+        report["ok"] != false,
+        "Resolve failed design checks before approval."
+    );
     if !managed(tx)? {
         return Ok(());
     }
     let choice = active_choice(tx, seq)?;
     let choice_id = choice.as_ref().and_then(|item| item["id"].as_str());
-    let report = lib.report(id, rev)?;
     let at = report["at"]
         .as_str()
         .context("Run the design checks first")?;

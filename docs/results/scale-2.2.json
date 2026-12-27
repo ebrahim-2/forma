@@ -1,0 +1,29 @@
+{
+  "at": "2026-12-27T19:02:58.492Z",
+  "environment": {
+    "platform": "darwin",
+    "os": "27.2.0",
+    "arch": "arm64",
+    "cpu": "Apple M4",
+    "cores": 10,
+    "memoryGiB": 24,
+    "renderer": "chromium/159.0.8154.113/darwin/arm64/27.2.0/4.14.1/af808e8bf5ba",
+    "viewport": "390×640"
+  },
+  "timingsMs": {
+    "baseline": 32752,
+    "selective": 7552,
+    "full": 29079
+  },
+  "screens": 100,
+  "states": 300,
+  "rendered": 72,
+  "reused": 228,
+  "changed": 20,
+  "groupSizes": [
+    18,
+    1,
+    1
+  ],
+  "identicalToFull": true
+}

@@ -2,10 +2,7 @@
   box-sizing: border-box;
 }
 :root {
-  font:
-    14px/1.45 'DM Sans Variable',
-    system-ui,
-    sans-serif;
+  font: 14px/1.45 'DM Sans Variable', system-ui, sans-serif;
   color: #20212a;
   background: #fff;
   --ink: #20212a;
@@ -69,9 +66,7 @@ button {
   font-size: 13px;
   font-weight: 580;
   justify-content: center;
-  transition:
-    background 0.14s,
-    color 0.14s;
+  transition: background 0.14s, color 0.14s;
 }
 button:hover:not(:disabled) {
   background: #ebeef6;
@@ -380,10 +375,7 @@ small {
 .device {
   position: relative;
   background: #fff;
-  box-shadow:
-    0 1px 2px #101b3810,
-    0 0 0 1px #16203b14,
-    0 9px 24px -10px #0e184a26;
+  box-shadow: 0 1px 2px #101b3810, 0 0 0 1px #16203b14, 0 9px 24px -10px #0e184a26;
   overflow: hidden;
   isolation: isolate;
 }
@@ -843,4 +835,74 @@ code {
 }
 .landscape .design .deviceArea {
   position: relative;
+}
+.workspaceModes {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  padding: 0 21px;
+  border-bottom: 1px solid var(--rule);
+  flex-shrink: 0;
+  height: 36px;
+  background: #fcfcfe;
+}
+.workspaceModes > span {
+  font-size: 12px;
+  color: var(--soft);
+}
+.workspaceModes > div {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 100%;
+}
+.workspaceModes button {
+  font-size: 12px;
+  padding: 4px 10px;
+  color: #5b5f72;
+  border-radius: 5px;
+}
+.workspaceModes button[aria-current] {
+  font-weight: 720;
+  color: #4836bf;
+  box-shadow: 0 2px #6453e1;
+  border-radius: 0;
+  height: 34px;
+}
+.workspaceModes .follow {
+  justify-self: end;
+}
+.follow i {
+  width: 22px;
+  height: 13px;
+  border-radius: 8px;
+  background: #c6c9d5;
+  display: flex;
+  align-items: center;
+  padding: 2px;
+}
+.follow i:after {
+  content: '';
+  height: 9px;
+  width: 9px;
+  border-radius: 100%;
+  background: white;
+}
+.follow[aria-pressed='true'] i {
+  background: var(--blue);
+  justify-content: flex-end;
+}
+.agentButton {
+  color: #4c3ec7;
+}
+.top {
+  height: 58px;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *:before,
+  *:after {
+    transition: none !important;
+    animation-duration: 0.001ms !important;
+  }
 }

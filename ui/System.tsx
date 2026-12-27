@@ -3,6 +3,8 @@ import {
   ArrowUpRight,
   ArrowRight,
   Boxes,
+  Library,
+  Files,
   FileCode2,
   LayoutTemplate,
   Palette,
@@ -19,6 +21,7 @@ import {
   ChevronRight,
 } from 'lucide-react'
 import { SystemSample, type StyleSample } from './system-sample'
+import { SystemLibraries, SystemAssets } from './SystemLibraries'
 import { SystemComponents } from './SystemComponents'
 import {
   Controls,
@@ -36,13 +39,14 @@ import { Picture, label, when, type Pick, type Snapshot } from './shared'
 import type { Direction } from '../src/types'
 import './system.css'
 
-type Props = { s: Snapshot; present: (arg: Pick) => void; focus: (key: string) => void }
+type Props = { s: Snapshot; refresh?: () => void; present: (arg: Pick) => void; focus: (key: string) => void }
 const groups = [
   {
     name: '',
     entries: [
       ['Overview', LayoutTemplate],
       ['Tokens', FileCode2],
+      ['Libraries', Library],
     ],
   },
   {
@@ -58,6 +62,7 @@ const groups = [
     name: 'Library',
     entries: [
       ['Components', Boxes],
+      ['Assets', Files],
       ['Patterns', Waypoints],
       ['Guidelines', BookOpen],
       ['Checks', ScanLine],
@@ -498,6 +503,8 @@ export function System(props: Props) {
           {section === 'Spacing & shape' && <Layout {...r} />}
           {section === 'Icons & controls' && <Controls {...r} />}
           {section === 'Components' && <SystemComponents {...props} direction={direction} />}
+          {section === 'Libraries' && <SystemLibraries {...props} direction={direction} />}
+          {section === 'Assets' && <SystemAssets {...props} />}
           {section === 'Patterns' && <Patterns {...{ s, direction, focus }} />}
           {section === 'Guidelines' && <Guidelines {...{ s, direction, focus }} />}
           {section === 'Checks' && <Review r={r} focus={focus} go={select} />}

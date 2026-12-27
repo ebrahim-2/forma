@@ -109,11 +109,11 @@ function folder(path: string) {
   return { document, files }
 }
 
-function existing(source: Source) {
+export function existing(source: Source) {
   return Object.fromEntries(Object.entries(source.files).filter(([key]) => !generated(key)))
 }
 
-function readDocument(source: Source) {
+export function readDocument(source: Source) {
   if (!source.files[designName]) throw Error('This project has no FDL v2 document')
   const document = JSON.parse(source.files[designName].toString())
   const original = compileFdl(document, existing(source))

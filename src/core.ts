@@ -1,4 +1,6 @@
-import { reportFor, reportDir } from './reports.ts'
+import { proposalOps, proposalOperation } from './proposals.ts'
+import { libraryRequest, manageLibrary } from './design-library.ts'
+import { reportFor, reportDir, runId, saveImage } from './reports.ts'
 export { reportFor, reportDir } from './reports.ts'
 import { referenceOps, referenceOperation } from './references.ts'
 import { showProject } from './desktop.ts'
@@ -12,9 +14,9 @@ import { progress } from './pipeline.ts'
 import { fdlOps, fdlOperation, patchFdlSource, setFdlPages } from './fdl.ts'
 import { assetOps, assetOperation } from './assets.ts'
 import { creative, creativeInput } from './creative.ts'
-import { readFileSync, writeFileSync, copyFileSync, mkdirSync, existsSync, renameSync } from 'node:fs'
-import { resolve, join, relative } from 'node:path'
-import { randomUUID, createHash } from 'node:crypto'
+import { readFileSync, mkdirSync } from 'node:fs'
+import { resolve, join } from 'node:path'
+import { randomUUID } from 'node:crypto'
 import { z } from 'zod'
 import type { Source, Target, Project } from './types.ts'
 import type { Summary, Coverage } from './store-types.ts'
@@ -76,16 +78,16 @@ export function resume(r: Summary) {
     revision !== latest
       ? 'Inspect history only. Resume latest to edit.'
       : open.length
-        ? 'Read pending comments before revising.'
-        : !selected
-          ? p.directions.length === 1 && p.directions[0].id === 'discovery'
-            ? 'Resolve discovery questions, then replace the working brief with testable directions.'
-            : 'Present directions for a creative decision.'
-          : handoffApproved
-            ? 'Approved for handoff. Inspect implementation gaps.'
-            : review
-              ? 'Review requested. Await the reviewer.'
-              : 'Expand or check the selected design, then request review.'
+      ? 'Read pending comments before revising.'
+      : !selected
+      ? p.directions.length === 1 && p.directions[0].id === 'discovery'
+        ? 'Resolve discovery questions, then replace the working brief with testable directions.'
+        : 'Present directions for a creative decision.'
+      : handoffApproved
+      ? 'Approved for handoff. Inspect implementation gaps.'
+      : review
+      ? 'Review requested. Await the reviewer.'
+      : 'Expand or check the selected design, then request review.'
   return {
     id: p.id,
     name: p.name,
@@ -132,26 +134,8 @@ export function resume(r: Summary) {
     next,
   }
 }
-export async function preflight(src: Source) {
-  const { compile } = await import('./render.ts')
-  const { signatures } = await import('./qa-graph.ts')
-  const result = signatures(src, await compile(src))
-  // Acceptance criteria can change independently of the pixels. Preserve
-  // unrelated app evidence when only one behavior has been redefined.
-  for (const rule of [...(src.project.product?.requirements ?? [])].sort((a, b) =>
-    a.id < b.id ? -1 : a.id > b.id ? 1 : 0,
-  )) {
-    for (const key of rule.targets) {
-      result.set(
-        key,
-        createHash('sha256')
-          .update(JSON.stringify([result.get(key), rule.id, rule.statement, rule.acceptance]))
-          .digest('hex'),
-      )
-    }
-  }
-  return result
-}
+import { preflight } from './preflight.ts'
+export { preflight } from './preflight.ts'
 export async function runCheck(
   store: Store,
   id: string,
@@ -168,28 +152,15 @@ export async function runCheck(
   mkdirSync(directory, { recursive: true })
   const cache = join(store.root, 'cache', id)
   const result = await check(source, targets, cache, { baseline: prev, force, selective: !!prev })
-  const local = (path?: string) => {
-    if (!path) return
-    const rel = relative(cache, path)
-    if (rel.startsWith('..') || !path.endsWith('.png')) throw Error('Invalid screenshot path')
-    const name = rel.replaceAll('/', '-')
-    if (!/^[a-zA-Z0-9_.-]+$/.test(name)) throw Error('Invalid screenshot path')
-    if (!existsSync(join(directory, name))) copyFileSync(path, join(directory, name))
-    return name
-  }
+  const local = (path?: string) => saveImage(directory, cache, path)
   const cases = result.cases.map((c) => ({ ...c, screenshot: local(c.screenshot), diff: local(c.diff) }))
-  const artifact = {
+  return store.publishCheck(id, {
     ...result,
     cases,
     baseline,
     revision: rev,
-    at: new Date().toISOString(),
     scope: targets.length ? 'subset' : baseline ? 'affected' : 'all',
-  }
-  const tmp = join(directory, randomUUID() + '.tmp')
-  writeFileSync(tmp, JSON.stringify(artifact))
-  renameSync(tmp, join(directory, 'report.json'))
-  return { ...artifact, directory }
+  })
 }
 const common = { id: slug, revision: revision.optional() }
 const write = { id: slug, revision }
@@ -207,9 +178,14 @@ const canvasTarget = {
   key: stateKey.optional(),
 }
 export const ops = {
+  ...proposalOps,
+  library: [
+    'Catalog, inspect, preview or adopt a versioned library from the local workspace.',
+    { ...write, spec: libraryRequest },
+  ],
   show: [
     'Focus the current revision in the studio. Optionally select a canvas page and frame. No approvals are recorded.',
-    { ...write, ...canvasTarget },
+    { ...write, ...canvasTarget, window: z.string().uuid().optional() },
   ],
   pages: [
     'List canvas pages. Supply a page ID to inspect its frames or a state key to find the pages containing it.',
@@ -356,9 +332,13 @@ export const ops = {
       key: z.string(),
       index: z.number().int().nonnegative().optional(),
       kind: z.enum(['screenshot', 'diff']).optional(),
+      run: runId.optional(),
     },
   ],
-  report: ['Read the latest QA run and paths to screenshots and comparisons.', { ...common, ...page }],
+  report: [
+    'Read the current review evidence and run history, or a saved QA run by its run UUID.',
+    { ...common, ...page, run: runId.optional() },
+  ],
   record: [
     'Import observed app evidence. Do not infer app tests from preview results.',
     {
@@ -382,7 +362,7 @@ export const ops = {
     },
   ],
   handoff: [
-    'Export an exact, human-approved design revision to a new directory.',
+    'Export for trusted developers only. Includes source, alternative designs and revision evidence. Use Client review in the studio for selected images.',
     { ...write, out: z.string() },
   ],
   backup: [
@@ -431,7 +411,9 @@ async function executeOperation(
     offset: a.offset ?? 0,
     items: items.slice(a.offset ?? 0, (a.offset ?? 0) + (a.limit ?? 24)),
   })
-  if (op === 'show') return showProject(store, id, rev, a.page, a.key)
+  if (Object.hasOwn(proposalOps, op)) return proposalOperation(store, op, a)
+  if (op === 'library') return manageLibrary(store, id, rev, a.spec)
+  if (op === 'show') return showProject(store, id, rev, a.page, a.key, a.window)
   if (op === 'pages') return queryCanvas(store.summary(id, rev), a)
   if (Object.hasOwn(referenceOps, op)) return referenceOperation(store, op, a, access)
   if (Object.hasOwn(motionOps, op)) return motionOperation(store, op, a, access)
@@ -453,13 +435,16 @@ async function executeOperation(
       const args = z.strictObject(briefInput).parse({
         id,
         role: ticket.role,
+        baseline: ticket.baseline,
+        preserve: ticket.preserve,
+        focus: ticket.focus,
         task: ticket.task,
         name: ticket.name,
         platforms: ticket.platforms.join(','),
         mode: ticket.mode,
       })
       const draft = workingBrief(args)
-      return store.create(draft, 'intake-' + ticket.id, await preflight(draft))
+      return store.beginTicket(draft, ticket.id, await preflight(draft))
     }
     case 'list':
       return store.list()
@@ -601,7 +586,7 @@ async function executeOperation(
     }
     case 'snapshot': {
       describe(p, a.key)
-      const saved = reportFor(store, id, s.revision)
+      const saved = reportFor(store, id, s.revision, a.run)
       const row = saved?.cases.filter((r: Target) => r.key === a.key)[a.index ?? 0]
       const file = row?.[a.kind || 'screenshot']
       if (!file || !/^[a-zA-Z0-9_-][a-zA-Z0-9_.-]*[.]png$/.test(file))
@@ -648,12 +633,19 @@ async function executeOperation(
       const report =
         op === 'check'
           ? await runCheck(store, id, s.revision, a.targets ?? [], a.baseline, !!a.force)
-          : reportFor(store, id, s.revision)
+          : reportFor(store, id, s.revision, a.run)
       if (!report) return { checked: false }
-      const { cases, findings, groups, affected, removed, ...rest } = report
+      const { cases, findings, groups, affected, removed, runs, regressions, supplemental, ...rest } = report
       return {
         ...rest,
         directory: reportDir(store, id, s.revision),
+        ...(runs
+          ? {
+              runs: select(runs),
+              regressions: select(regressions ?? []),
+              supplemental: select(supplemental ?? []),
+            }
+          : {}),
         cases: select(cases),
         findings: select(findings),
         groups: select(groups),

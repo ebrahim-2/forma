@@ -1,0 +1,69 @@
+{
+  "version": 1,
+  "items": [
+    {
+      "path": "dusk.jpg",
+      "kind": "image",
+      "subject": "Pixabay, Santorini at dusk",
+      "source": "https://www.pexels.com/photo/santorini-greece-221532/",
+      "license": "Pexels License · https://www.pexels.com/license/",
+      "sha256": "95db08a29e402616882d12a7b7e3d7a207e7fd5790c4b8a9d3356ed9448eb45f"
+    },
+    {
+      "path": "fraunces.woff2",
+      "kind": "font",
+      "subject": "Fraunces",
+      "source": "https://fonts.google.com/specimen/Fraunces",
+      "license": "SIL Open Font License 1.1 · fraunces-OFL.txt",
+      "sha256": "e0c3b077573963b1176d35a37311a7b1485d0a2729a9f926c66b4141c8bbcc7f"
+    },
+    {
+      "path": "kastro.jpg",
+      "kind": "image",
+      "subject": "Wolf Art, View from a hotel balcony",
+      "source": "https://www.pexels.com/photo/the-view-from-the-balcony-of-a-hotel-in-santorini-28042496/",
+      "license": "Pexels License · https://www.pexels.com/license/",
+      "sha256": "f4417af34f98d77fe8e2615bf991cccace45e6b347b5fcfb03aef104a2cb5e8f"
+    },
+    {
+      "path": "manrope.woff2",
+      "kind": "font",
+      "subject": "Manrope",
+      "source": "https://fonts.google.com/specimen/Manrope",
+      "license": "SIL Open Font License 1.1 · manrope-OFL.txt",
+      "sha256": "8bd97e6bbbc1f602a8f791530eed1064c9a357d5731bbc76e3fc587fb068728f"
+    },
+    {
+      "path": "nema.jpg",
+      "kind": "image",
+      "subject": "Dimitris Mourousiadis, Part of a Greek resort",
+      "source": "https://www.pexels.com/photo/part-a-white-facade-and-a-swimming-pool-in-a-greek-resort-6507835/",
+      "license": "Pexels License · https://www.pexels.com/license/",
+      "sha256": "7f05046b600d32f228f8c5b5c095fc84c9d1216e6b88b5c487f5cfa74bfacc92"
+    },
+    {
+      "path": "styles.css",
+      "kind": "style",
+      "subject": "Presentation styles",
+      "source": "Forma · wayfare sample",
+      "license": "Apache-2.0",
+      "sha256": "a2203ea03d5233994289970bcb7dfef5c5d3ca0faa096261ab20b898198a28c6"
+    },
+    {
+      "path": "thalassa.jpg",
+      "kind": "image",
+      "subject": "maxed. RAW, View of a Resort with a Swimming Pool on Santorini",
+      "source": "https://www.pexels.com/photo/view-of-a-resort-with-a-swimming-pool-on-santorini-greece-16898010/",
+      "license": "Pexels License · https://www.pexels.com/license/",
+      "sha256": "6690b4ca7e998fc263da88b21cdade7906912285237f58874e2882ff3afd881d"
+    },
+    {
+      "path": "vazirmatn.woff2",
+      "kind": "font",
+      "subject": "Vazirmatn",
+      "source": "https://fonts.google.com/specimen/Vazirmatn",
+      "license": "SIL Open Font License 1.1 · vazirmatn-OFL.txt",
+      "sha256": "07c90f3690c05c7722300d9933824191a77f5eb8367e498a07ffc9552f2c2635"
+    }
+  ]
+}

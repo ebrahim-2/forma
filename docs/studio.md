@@ -2,7 +2,7 @@
 
 ## Start a project
 
-Begin with `$forma` in [Codex](workflow.md). Use **Process** to see the current decision, open research and critique entries, and continue a run across conversations.
+Begin with `$forma` in [Codex](workflow.md). Use **Review → Activity** to see the current decision, open research and critique entries, and continue a run across conversations.
 
 ### Optional desktop intake
 
@@ -10,7 +10,7 @@ Open the project menu and choose **New project**. Give the agent a product name,
 
 ## Check the goal
 
-**Product** connects the brief to the design. A discovery draft opens here. Read the audience, intended outcome and art direction, then expand a requirement to see its acceptance criteria, sources and related screens. Use **Discuss this requirement** to attach its statement to the first linked state. Expand a decision to see why it was made and any recorded alternative.
+**Review → Product** connects the brief to the design. A discovery draft opens here. Read the audience, intended outcome and art direction, then expand a requirement to see its acceptance criteria, sources and related screens. Use **Discuss this requirement** to attach its statement to the first linked state. Expand a decision to see why it was made and any recorded alternative.
 
 The review column flags missing context and lists the latest preview evidence. A complete brief still needs design judgment and user testing. Projects without structured product notes show the underlying brief and identify missing context.
 
@@ -24,7 +24,7 @@ Open [System](design-system.md) to compare named tokens and measured properties 
 
 ## Try the alternatives
 
-**Directions** runs up to three interactive designs at once. In Wayfare, open **Compare a task** and choose the sold-out state. Follow the recovery flow independently in each design. Use **Reset prototypes** to return to the start. On wide desktop layouts, **Enlarge** switches which design gets the most room.
+**Canvas → Compare** runs up to three interactive designs at once. In Wayfare, open **Compare a task** and choose the sold-out state. Follow the recovery flow independently in each design. Use **Reset prototypes** to return to the start. On wide desktop layouts, **Enlarge** switches which design gets the most room.
 
 **Blind comparison** shuffles the visible directions, hides the recommendation and shows lettered options. You can still pin a comment. **Reveal** restores the original order and names before you choose. Both actions restart the prototypes. This is a way to reduce first-impression bias. Prototype content, existing comments and history can still identify a direction.
 
@@ -34,7 +34,7 @@ Use **Explore** to open a live state. **Why this state?** shows the task, linked
 
 ## Trace a journey
 
-**Flow map** groups states by direction and flow. Search by screen or state ID, name, task goal or component. When a direction has already been selected, switch to **All directions** to see the alternatives.
+**Canvas → Flow map** groups states by direction and flow. Search by screen or state ID, name, task goal or component. When a direction has already been selected, switch to **All directions** to see the alternatives.
 
 - Drag the background to pan, or scroll. Use the zoom controls or hold Control or Command while scrolling.
 - With the board focused, `+` and `-` zoom, `0` fits the width and `1` restores 100%.
@@ -44,4 +44,4 @@ Use **Explore** to open a live state. **Why this state?** shows the task, linked
 
 ## Review a change
 
-**Pin comment** identifies an element in the design. **Comments** reopens the saved state and version. Use **Version history** to compare a shared state against another revision. Check **System** for components and tokens, **Coverage** for implementation records, and the checks control in the footer for preview findings. Choosing a direction and approving handoff are separate decisions.
+**Pin comment** identifies an element in the design. **Comments** reopens the saved state and version. Use **Version history** to compare a shared state against another revision. Check **System** for components and tokens, **Review → Coverage** for implementation records, and the checks control in the footer for preview findings. Choosing a direction and approving handoff are separate decisions.

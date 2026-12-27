@@ -72,3 +72,59 @@ This partial example fits Sera in `examples/service`. Merge its outer object int
 - Review `gaps` for uncovered tokens and missing component guidance or examples in the current scope. Document the conventions that affect reuse. Confirm behavior with `forma check`, then inspect visual details and accessibility separately.
 
 The library is limited to 1 MiB, 500 component guides, 2,000 token guides and 128 patterns. Each component can have 32 anatomy entries, 64 variants and 16,000 characters of example code. Each pattern can reference 128 states. Names and group labels allow 120 characters, prose fields 2,000, and anatomy entries and anchors 300. Run `forma schema` or `forma fdl-schema` for field definitions.
+
+## Reuse a local version
+
+A saved project revision is also a version of its system. The receiving project stores its own token values, portable guides, rules and React files. It can continue working if the original project is offline or missing. One active link per receiving project records the original project, exact revision, source direction, destination direction and explicitly retained overrides. No background update changes a design.
+
+In the desktop app, open **System → Libraries**. Choose the destination direction in the sidebar, then a source project, version and direction. Select **Preview impact**. Read the incoming values, affected state list and module dependencies. Clear any unwanted changes, then select **Recheck impact**. **Keep current** discards the preview. **Adopt version** creates a reversible design revision. Changing the active link leaves other tokens and files in place. Use the same process for upgrades.
+
+The CLI operation is `library PROJECT --revision FULL_SHA --spec @request.json`. The matching MCP tool is `forma_library` with `id`, `revision` and a `spec` object. Use the recipient's full revision in both cases.
+
+- `{"action":"catalog"}` lists available source projects.
+- `{"action":"inspect","source":{"project":"service","revision":"DONOR_SHA"}}` lists versions and directions.
+- `{"action":"inspect"}` returns the recipient's module dependencies and asset provenance.
+
+To preview a version of Sera’s booking ledger, replace both placeholders with the source revision and recipient direction.
+
+```json
+{
+  "action": "preview",
+  "plan": {
+    "kind": "adopt",
+    "project": "service",
+    "revision": "DONOR_SHA",
+    "direction": "book",
+    "target": "TARGET_DIRECTION",
+    "skip": ["Token:ink"]
+  }
+}
+```
+
+Review the returned items, affected states and module imports. To apply, resubmit the identical plan with `"action":"apply"` and the preview's top-level `checksum`. Changing an input requires another preview. Repeating the same apply request returns the saved revision. A different writer changing the base requires a fresh review. After adoption run the design checks and review the affected screens. An impact preview uses dependency fingerprints and does not certify visual correctness.
+
+Token values are scoped to the selected direction. Token descriptions, project rules, modules and guides can affect other directions. Component guides transfer for matching local component IDs or bound modules. Local variants retain their destination state anchors. The source's pages, pattern anchors, product decisions and asset files stay in the source. Use the separate assets workflow for authorized media and attribution. To keep a local override across releases, uncheck the change before adoption. Programmatic upgrades to the same link inherit the previous skipped set when `skip` is omitted. Review the next preview for any local edits since adoption.
+
+## Bind React source
+
+Open a component in **System → Components**. Choose **Bind React module** or **Replace module**. Select a self-contained JSX or TSX file up to 256 KiB, name its default or PascalCase export and record its origin and reuse license. The CLI and MCP accept the source text directly.
+
+```json
+{
+  "action": "preview",
+  "plan": {
+    "kind": "bind",
+    "component": "notice",
+    "symbol": "Notice",
+    "source": "Example host application, notice component v1",
+    "license": "Apache-2.0",
+    "code": "export function Notice({children}) { return <p data-id='notice'>{children}</p> }"
+  }
+}
+```
+
+Use the same checksum procedure to import the file as `Library-notice.tsx`. Forma checks module syntax, the requested export and permitted dependencies using the isolated preview compiler. The binding records its SHA-256 digest and origin. The project may store up to 100 modules. A binding ID is a lowercase slug of at most 72 characters.
+
+Ask Codex to import the named export from `./Library-notice` in the intended screens and add the component ID to their declarations. FDL React slots require default exports. Existing imports of the same module receive replacements automatically. A new binding alone cannot rewrite arbitrary application markup or infer props. For modules using application services, CSS imports or unsupported packages, bring a dedicated presentation component with explicit props. Only React, React DOM and Lucide dependencies are supported. Verify the components in working screens with real interaction checks. Record actual implementation evidence separately.
+
+**System → Assets** reports files, hashes, origin, licenses and the screen entries that depend on each file. A shared entry can include media used by only some states. If a file no longer matches its declaration, Forma hides the former attribution and highlights the discrepancy. See [Asset authoring](assets.md).

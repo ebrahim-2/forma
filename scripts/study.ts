@@ -28,14 +28,15 @@ const assignment = z.strictObject({
               successfulSeconds: z.null(),
               rank: z.null(),
               blockers: z.null(),
-            }),
+            })
           )
           .length(3)
           .refine((rows) => new Set(rows.map((row) => row.label)).size === 3),
-      }),
+      })
     )
-    .length(6)
-    .refine((rows) => new Set(rows.map((row) => row.brief)).size === 6),
+    .refine(
+      (rows) => [6, 8].includes(rows.length) && new Set(rows.map((row) => row.brief)).size === rows.length
+    ),
 })
 function read(file: string) {
   const st = lstatSync(file)
@@ -56,7 +57,9 @@ export function makeStudy(input: string, out: string) {
     target: 'es2020',
     format: 'iife',
   }).outputFiles[0].text
-  const policy = `default-src 'none'; script-src ${hash(js)}; style-src ${hash(css)}; base-uri 'none'; form-action 'none'`
+  const policy = `default-src 'none'; script-src ${hash(js)}; style-src ${hash(
+    css
+  )}; base-uri 'none'; form-action 'none'`
   const html = `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="${policy}">

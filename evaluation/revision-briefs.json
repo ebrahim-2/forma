@@ -1,0 +1,20 @@
+[
+  {
+    "id": "roster-redesign",
+    "title": "Reassign a shift after a schedule change",
+    "brief": "Redesign the supplied Roster shift planner. Preserve shift length, locked leave, keyboard access, undo history and the selected week. Use the same starting screenshots and code snapshot for every run.",
+    "task": "Move the specified shift to someone with the day off, confirm the new coverage, then review the updated roster without losing the selected week.",
+    "setback": "Your first teammate becomes unavailable during confirmation. Keep the shift selected and provide a second eligible teammate.",
+    "variants": ["Monday, Maya’s opening shift", "Wednesday, Noor’s midday shift", "Friday, Sam’s closing shift"],
+    "change": "Show exactly which shifts change before committing the reassignment and retain the selected week after recovery."
+  },
+  {
+    "id": "sera-enhance",
+    "title": "Recover a restaurant table reservation",
+    "brief": "Improve only the table-conflict screen of the supplied restaurant reservation prototype. Keep all existing navigation, timing, date and guest details. Use identical baseline files and screenshots across tools.",
+    "task": "Recover from a table conflict, choose another table for the same time and confirm the reservation without re-entering your details.",
+    "setback": "Another host takes your preferred table. Present available options for the same party and time.",
+    "variants": ["Four guests at 19:00, Table 4", "Four guests at 19:30, Table 3", "Four guests at 20:00, Table 8"],
+    "change": "Put the retained time and guest count above the alternatives. Keep the original layouts on every other screen."
+  }
+]

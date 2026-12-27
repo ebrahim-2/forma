@@ -109,13 +109,13 @@ async function benchmark(temp: string) {
       `,
       })
       const tab = (name: string) =>
-        page.locator('.top nav').getByRole('button', { name, exact: true }).click()
+        page.locator('.top nav, .workspaceModes').getByRole('button', { name, exact: true }).click()
       await page.goto(site.origin + '/?id=' + comparison.id)
       await page
         .locator('.designCanvas [data-frame] .canvasImage[data-preview="static"] [data-ready]')
         .first()
         .waitFor()
-      await tab('Directions')
+      await tab('Compare')
       await page.locator('.device[data-ready]').nth(2).waitFor()
       assert.equal(await page.locator('iframe').count(), 3)
       await page.getByLabel('Directions group').selectOption('3')
@@ -131,7 +131,7 @@ async function benchmark(temp: string) {
       await page.goto(site.origin + '/?id=' + ref.id)
       await page.locator('.designCanvas [data-frame] .canvasImage img[data-canvas-ready]').first().waitFor()
       assert.equal(await page.locator('iframe').count(), 0)
-      await tab('Directions')
+      await tab('Compare')
       await page.locator('.device[data-ready]').first().waitFor()
       const search = page.getByRole('searchbox', { name: 'Find screen or state' })
       const flows = page.getByLabel('All flows')
@@ -171,6 +171,7 @@ async function benchmark(temp: string) {
         canvas.push(await measure('click', 300, null, () => tab('Canvas')))
         await tab('System')
         await page.locator('.systemDesk').waitFor()
+        await tab('Canvas')
         overview.push(await measure('click', 300, 1, () => tab('Flow map')))
         const dept = 1 + ((i * 7) % 10),
           first = 1 + (dept - 1) * 10

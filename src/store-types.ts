@@ -46,6 +46,7 @@ export type Coverage = {
   key: string
   platform: string
   status: Result | 'unknown'
+  required?: Exclude<EvidenceKind, 'link'>[]
   link?: Evidence
   behavior?: Evidence
   visual?: Evidence

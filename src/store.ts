@@ -1,10 +1,10 @@
 import { saveLayout } from './layout-store.ts'
 import type { WorkEntry } from './work-journal.ts'
-import { reportFor } from './reports.ts'
+import { reportFor, publishReport, type CheckReport } from './reports.ts'
 import { permissions, workScope, choiceId, progress, validateContribution } from './pipeline.ts'
 import { existsSync, mkdirSync, readdirSync } from 'node:fs'
 import { join, resolve } from 'node:path'
-import { libraryRoot } from './desktop.ts'
+import { libraryRoot, inboxId } from './desktop.ts'
 import { DatabaseSync } from 'node:sqlite'
 import { anchorSchema } from './validate.ts'
 import type { Anchor, Source } from './types.ts'
@@ -46,7 +46,7 @@ function withDB<T>(
   directory: string,
   write: boolean,
   fn: (db: DatabaseSync, history: string) => T,
-  initialize = false,
+  initialize = false
 ): T {
   regular(directory, true)
   const location = join(directory, dbFile)
@@ -82,10 +82,10 @@ function append(
   requestId: string,
   checksum: string,
   fingerprint: string,
-  signatures?: Map<string, string>,
+  signatures?: Map<string, string>
 ) {
   db.exec(
-    'CREATE TABLE IF NOT EXISTS dependencies(revision TEXT PRIMARY KEY REFERENCES revisions(revision), signatures TEXT NOT NULL) STRICT',
+    'CREATE TABLE IF NOT EXISTS dependencies(revision TEXT PRIMARY KEY REFERENCES revisions(revision), signatures TEXT NOT NULL) STRICT'
   )
   const previous = parent && fingerprints(db, parent)
   if (signatures) {
@@ -93,13 +93,13 @@ function append(
     assert(
       expected.length === signatures.size &&
         expected.every((k) => /^[a-f0-9]{64}$/.test(signatures.get(k) ?? '')),
-      'Missing dependency signature',
+      'Missing dependency signature'
     )
   }
   const changed =
     previous && signatures
       ? [...new Set([...previous.keys(), ...signatures.keys()])].filter(
-          (k) => previous.get(k) !== signatures.get(k),
+          (k) => previous.get(k) !== signatures.get(k)
         )
       : changes(parent ? readHistory(history, parent) : undefined, source)
   const at = new Date().toISOString()
@@ -107,7 +107,7 @@ function append(
   const { id, name } = source.project
   db.prepare(
     `INSERT INTO revisions(revision,parent,message,at,changed,project,checksum,request,fingerprint)
-    VALUES(?,?,?,?,?,?,?,?,?)`,
+    VALUES(?,?,?,?,?,?,?,?,?)`
   ).run(
     revision,
     parent,
@@ -117,7 +117,7 @@ function append(
     JSON.stringify(source.project),
     checksum,
     requestId,
-    fingerprint,
+    fingerprint
   )
   if (signatures)
     db.prepare('INSERT INTO dependencies VALUES(?,?)').run(revision, JSON.stringify([...signatures]))
@@ -153,21 +153,63 @@ export class Store {
     })
   }
 
-  list(): ProjectRef[] {
+  private projectIds() {
     return readdirSync(join(this.root, 'projects'), { withFileTypes: true })
       .filter(
         (d) =>
           d.isDirectory() &&
           /^[a-z0-9][a-z0-9-]{0,79}$/.test(d.name) &&
-          existsSync(join(this.folder(d.name), dbFile)),
+          existsSync(join(this.folder(d.name), dbFile))
       )
-      .map(({ name: id }) =>
+      .map(({ name }) => name)
+  }
+
+  list(): ProjectRef[] {
+    return this.projectIds()
+      .map((id) =>
         this.run(id, false, (db) => {
           const { project, revision } = row(db)
           return { id, name: project.name, revision }
-        }),
+        })
       )
       .sort((a, b) => a.id.localeCompare(b.id))
+  }
+
+  // Independent project databases cannot enforce uniqueness across a library.
+  // Serializing intake on the inbox database also makes crash recovery safe.
+  // The committed project's initial request is the durable source of truth.
+  beginTicket(source: Source, ticket: string, signatures: Map<string, string>) {
+    const key = 'intake-' + inboxId.parse(ticket)
+    const lock = join(this.root, 'inbox', 'intake.sqlite')
+    regular(join(this.root, 'inbox'), true)
+    if (existsSync(lock)) regular(lock)
+    const db = new DatabaseSync(lock, { timeout: 10000 })
+    try {
+      db.exec('BEGIN IMMEDIATE')
+      for (const id of this.projectIds()) {
+        const match = withDB(this.folder(id), false, (records) =>
+          records
+            .prepare(
+              "SELECT revision, json_extract(project, '$.id') AS id, json_extract(project, '$.name') AS name FROM revisions WHERE parent IS NULL AND request=?"
+            )
+            .get(key)
+        )
+        if (match) {
+          assert(match.id === id, 'Project ID mismatch')
+          return { id, name: String(match.name), revision: sha(String(match.revision)) }
+        }
+      }
+      return this.create(source, key, signatures)
+    } finally {
+      db.close()
+    }
+  }
+
+  publishCheck(id: string, report: CheckReport) {
+    return this.run(id, true, (db) => {
+      row(db, report.revision)
+      return publishReport(this, id, report)
+    })
   }
 
   create(source: Source, requestId: string, signatures?: Map<string, string>): ProjectRef {
@@ -192,8 +234,8 @@ export class Store {
             initHistory(history)
             return append(db, history, null, source, 'Initial design', key, checksum, fingerprint, signatures)
           },
-          true,
-        ),
+          true
+        )
       )
     } catch (error) {
       if (existsSync(folder)) return retry()
@@ -210,8 +252,8 @@ export class Store {
     })
   }
 
-  layout(id:string,revision:string,value:unknown) {
-    return this.run(id,true,db=>saveLayout(db,revision,value))
+  layout(id: string, revision: string, value: unknown) {
+    return this.run(id, true, (db) => saveLayout(db, revision, value))
   }
 
   summary(id: string, revision?: string): Summary {
@@ -225,13 +267,13 @@ export class Store {
     message: string,
     requestId: string,
     signatures?: Map<string, string>,
-    reopen = false,
+    reopen = false
   ): ProjectRef {
     const checksum = prepare(source, id)
     const key = request.parse(requestId)
     const title = text.parse(message)
     const fingerprint = digest(
-      JSON.stringify(['propose', sha(expected), checksum, title, ...(reopen ? ['checkpoint'] : [])]),
+      JSON.stringify(['propose', sha(expected), checksum, title, ...(reopen ? ['checkpoint'] : [])])
     )
     return this.run(id, true, (db, history) => {
       const result = replay(db, key, fingerprint)
@@ -262,7 +304,7 @@ export class Store {
         key,
         saved.checksum,
         fingerprint,
-        fingerprints(db, revision),
+        fingerprints(db, revision)
       )
     })
   }
@@ -282,7 +324,7 @@ export class Store {
       assert(typeof resolveThread === 'boolean', 'Specify whether to resolve the thread')
       assert(
         db.prepare("SELECT id FROM events WHERE id=? AND kind='comment'").get(commentId),
-        'Unknown comment',
+        'Unknown comment'
       )
       return put(db, 'reply', { revision, commentId, body: text.parse(body), resolved: resolveThread })
     })
@@ -295,22 +337,24 @@ export class Store {
         const chosen = activeChoice(db, seq)
         assert(
           project.directions.some((d) => 'direction:' + d.id === chosen?.scope),
-          'Select a direction before approving handoff',
+          'Select a direction before approving handoff'
         )
       } else {
         assert(
           project.directions.some((d) => 'direction:' + d.id === scope),
-          'Unknown approval scope',
+          'Unknown approval scope'
         )
       }
       const s = summary(db)
+      const report = reportFor(this, id, revision)
       if (s.managed) {
-        const allowed = permissions(s, reportFor(this, id, revision))
+        const allowed = permissions(s, report)
         assert(
           scope === 'handoff' ? allowed.handoff : allowed.direction,
-          'Wait for a current review invitation. See Process for details.',
+          'Wait for a current review invitation. See Process for details.'
         )
       }
+      assert(report?.ok !== false, 'Resolve failed design checks before approval.')
       return put(db, 'approval', { revision, scope, note: note.parse(body), reviewer: text.parse(reviewer) })
     })
   }
@@ -319,14 +363,14 @@ export class Store {
     id: string,
     revision: string,
     data: WorkEntry['data'],
-    report?: { ok: boolean; scope: string; at: string } | null,
+    report?: { ok: boolean; scope: string; at: string } | null
   ) {
     return this.run(id, true, (db) => {
       current(db, revision)
       const s = summary(db)
       const choice = choiceId(s)
       const match = s.work.find(
-        (entry) => entry.revision === revision && entry.choice === choice && entry.data.kind === data.kind,
+        (entry) => entry.revision === revision && entry.choice === choice && entry.data.kind === data.kind
       )
       if (match && JSON.stringify(match.data) === JSON.stringify(data)) {
         // The same conclusion can be reached after a new verification pass.
@@ -343,17 +387,17 @@ export class Store {
     revision: string,
     workId: string,
     body: string,
-    report: { ok: boolean; scope: string; at: string },
+    report: { ok: boolean; scope: string; at: string }
   ) {
     return this.run(id, true, (db) => {
       current(db, revision)
       const s = summary(db)
-      const step = progress(s, report)
+      const step = progress(s, reportFor(this, id, revision) ?? report)
       const posted = s.reviews.find((r) => r.workId === workId)
       if (posted) return posted
       assert(
         step.phase === 'present' && step.assessmentId === workId,
-        'Review conditions have changed. Resume before presenting.',
+        'Review conditions have changed. Resume before presenting.'
       )
       return put(db, 'review', { revision, workId, note: text.parse(body) })
     })
@@ -370,7 +414,7 @@ export class Store {
   record(
     id: string,
     revision: string,
-    input: (EvidenceInput & { asset?: Buffer }) | (EvidenceInput & { asset?: Buffer })[],
+    input: (EvidenceInput & { asset?: Buffer }) | (EvidenceInput & { asset?: Buffer })[]
   ) {
     return this.run(id, true, (db) => {
       const design = current(db, revision)
@@ -387,6 +431,11 @@ export class Store {
   handoff(id: string, revision: string, outputPath: string) {
     return this.run(id, false, (db, history) => {
       current(db, revision)
+      const state = summary(db)
+      const report = reportFor(this, id, revision)
+      assert(report?.ok !== false, 'Resolve failed design checks before exporting.')
+      if (state.handoffApproved && state.managed)
+        assert(progress(state, report).phase === 'approved', 'Review the latest check before exporting.')
       return handoff(db, history, this.root, id, revision, resolve(outputPath))
     })
   }

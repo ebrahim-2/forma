@@ -816,5 +816,405 @@
         ]
       }
     ]
-  }
+  },
+  "library": {
+    "tokens": {
+      "selected": {
+        "group": "Selection",
+        "description": "Emphasize the current table. Pair the color with a shape or a written choice so a host can distinguish selection from availability."
+      },
+      "ink": {
+        "group": "Text",
+        "description": "Primary text and high-contrast marks on the room surface."
+      },
+      "canvas": {
+        "group": "Surface",
+        "description": "Room backdrop behind tables, bookings and the review summary."
+      },
+      "accent": {
+        "group": "Action",
+        "description": "Use on primary actions and the active time. Check its label contrast for each direction."
+      },
+      "radius": {
+        "group": "Shape",
+        "description": "Default corner radius for interactive surfaces."
+      }
+    },
+    "components": {
+      "arrival": {
+        "summary": "Change the party’s arrival in 15-minute increments.",
+        "usage": "Use the slider when the room plan leaves space for a time scale. Use compact arrows when the booking ledger already shows the full time range.",
+        "avoid": "Keep visit length separate. Changing arrival should preserve the requested duration.",
+        "accessibility": "Expose the actual clock time as the slider value. Label each arrow with the time change and disable it at the corresponding boundary.",
+        "anatomy": [
+          "Current time",
+          "Quarter-hour control",
+          "Start and end limits"
+        ],
+        "variants": [
+          {
+            "name": "Room slider",
+            "description": "Scrub through the evening to see which tables open up.",
+            "key": "room-find/ready",
+            "anchor": "time"
+          },
+          {
+            "name": "Ledger stepper",
+            "description": "Move one interval with either arrow beside the current time.",
+            "key": "book-find/ready",
+            "anchor": "arrival-stepper"
+          },
+          {
+            "name": "Request stepper",
+            "description": "Check availability while retaining the preferred atmosphere.",
+            "key": "match-find/ready",
+            "anchor": "arrival-stepper"
+          }
+        ],
+        "code": "import { ArrivalStepper } from \"./Library-arrival\"\n\n<ArrivalStepper {...clock} time={time} maxStart={maxStart} />"
+      },
+      "spatial-plan": {
+        "summary": "Choose a table by location in the room.",
+        "usage": "Show each table in its actual location and mark the current choice.",
+        "accessibility": "Include the table number, location and availability in the button name. Announce conflicts with text.",
+        "anatomy": [
+          "Room plan",
+          "Numbered seats",
+          "Selection indicator"
+        ],
+        "variants": [
+          {
+            "name": "Floor plan",
+            "key": "room-find/ready",
+            "description": "Review spatial context and table names.",
+            "anchor": "floor"
+          }
+        ]
+      },
+      "booking-ledger": {
+        "summary": "Show whether a visit and its reset fit between bookings.",
+        "usage": "Compare occupancy, stay and reset on the same time scale.",
+        "accessibility": "Name each row with the table and its availability. Keep the selected time available as text.",
+        "anatomy": [
+          "Time axis",
+          "Booking windows",
+          "Proposed visit",
+          "Reset interval"
+        ],
+        "variants": [
+          {
+            "name": "Time ledger",
+            "key": "book-find/ready",
+            "description": "Use the reservation timeline to check the visit window.",
+            "anchor": "ledger"
+          }
+        ]
+      },
+      "atmosphere": {
+        "summary": "Choose a seat by the guest’s preferred atmosphere.",
+        "usage": "Select the closest available match and explain any departure from the preference.",
+        "accessibility": "Announce the active choice with aria-pressed and any fallback in a live region.",
+        "anatomy": [
+          "Window",
+          "Garden",
+          "Booth"
+        ],
+        "variants": [
+          {
+            "name": "By request",
+            "key": "match-find/ready",
+            "description": "Keep the chosen atmosphere visible when possible.",
+            "anchor": "preferences"
+          }
+        ]
+      },
+      "duration": {
+        "summary": "Choose how long the party will stay.",
+        "usage": "Recalculate availability when the duration changes. Preserve arrival.",
+        "accessibility": "Use a labeled native select with units in each option.",
+        "anatomy": [
+          "Visit length",
+          "Duration options"
+        ],
+        "variants": [
+          {
+            "name": "Floor plan",
+            "key": "room-find/ready",
+            "description": "Review spatial context and table names.",
+            "anchor": "duration"
+          },
+          {
+            "name": "Time ledger",
+            "key": "book-find/ready",
+            "description": "Use the reservation timeline to check the visit window.",
+            "anchor": "duration"
+          },
+          {
+            "name": "By request",
+            "key": "match-find/ready",
+            "description": "Keep the chosen atmosphere visible when possible.",
+            "anchor": "duration"
+          }
+        ]
+      },
+      "table-review": {
+        "summary": "Move from a provisional table choice to the visit details.",
+        "usage": "Name the selected table in the action and update it when availability changes.",
+        "accessibility": "Move focus to the next heading and allow keyboard activation.",
+        "anatomy": [
+          "Review verb",
+          "Table number"
+        ],
+        "variants": [
+          {
+            "name": "Floor plan",
+            "key": "room-find/ready",
+            "description": "Review spatial context and table names.",
+            "anchor": "review"
+          },
+          {
+            "name": "Time ledger",
+            "key": "book-find/ready",
+            "description": "Use the reservation timeline to check the visit window.",
+            "anchor": "review"
+          },
+          {
+            "name": "By request",
+            "key": "match-find/ready",
+            "description": "Keep the chosen atmosphere visible when possible.",
+            "anchor": "review"
+          }
+        ]
+      },
+      "guest-field": {
+        "summary": "Record a guest name or leave it blank for a walk-in.",
+        "usage": "Preserve the name when the host chooses a replacement.",
+        "accessibility": "Label the input as optional and allow both right-to-left and left-to-right names.",
+        "anatomy": [
+          "Guest label",
+          "Name field"
+        ],
+        "variants": [
+          {
+            "name": "Floor plan",
+            "key": "room-review/ready",
+            "description": "Review spatial context and table names.",
+            "anchor": "guest"
+          },
+          {
+            "name": "Time ledger",
+            "key": "book-review/ready",
+            "description": "Use the reservation timeline to check the visit window.",
+            "anchor": "guest"
+          },
+          {
+            "name": "By request",
+            "key": "match-review/ready",
+            "description": "Keep the chosen atmosphere visible when possible.",
+            "anchor": "guest"
+          }
+        ]
+      },
+      "visit-summary": {
+        "summary": "Confirm party size, arrival, departure and visit length.",
+        "usage": "Repeat the same details after a conflict so the host can check what survived.",
+        "accessibility": "Pair each label with a definition, and isolate clock ranges in Arabic.",
+        "anatomy": [
+          "Party",
+          "Time window",
+          "Visit length"
+        ],
+        "variants": [
+          {
+            "name": "Floor plan",
+            "key": "room-review/ready",
+            "description": "Review spatial context and table names.",
+            "anchor": "summary"
+          },
+          {
+            "name": "Time ledger",
+            "key": "book-review/ready",
+            "description": "Use the reservation timeline to check the visit window.",
+            "anchor": "summary"
+          },
+          {
+            "name": "By request",
+            "key": "match-review/ready",
+            "description": "Keep the chosen atmosphere visible when possible.",
+            "anchor": "summary"
+          }
+        ]
+      },
+      "confirm-table": {
+        "summary": "Submit the reviewed reservation.",
+        "usage": "Recheck availability and preserve all guest details on failure.",
+        "accessibility": "Use the table number in the accessible name. Announce the outcome on the next screen.",
+        "anatomy": [
+          "Reserve action",
+          "Table number"
+        ],
+        "variants": [
+          {
+            "name": "Floor plan",
+            "key": "room-review/ready",
+            "description": "Review spatial context and table names.",
+            "anchor": "confirm"
+          },
+          {
+            "name": "Time ledger",
+            "key": "book-review/ready",
+            "description": "Use the reservation timeline to check the visit window.",
+            "anchor": "confirm"
+          },
+          {
+            "name": "By request",
+            "key": "match-review/ready",
+            "description": "Keep the chosen atmosphere visible when possible.",
+            "anchor": "confirm"
+          }
+        ]
+      },
+      "available-tables": {
+        "summary": "Recover from a reservation conflict without restarting.",
+        "usage": "Offer only compatible replacements. Return to review before reserving.",
+        "accessibility": "Name the location and number for each option. Return focus to the review heading.",
+        "anatomy": [
+          "Recovery heading",
+          "Available tables",
+          "Location"
+        ],
+        "variants": [
+          {
+            "name": "Floor plan",
+            "key": "room-conflict/ready",
+            "description": "Review spatial context and table names.",
+            "anchor": "alternatives"
+          },
+          {
+            "name": "Time ledger",
+            "key": "book-conflict/ready",
+            "description": "Use the reservation timeline to check the visit window.",
+            "anchor": "alternatives"
+          },
+          {
+            "name": "By request",
+            "key": "match-conflict/ready",
+            "description": "Keep the chosen atmosphere visible when possible.",
+            "anchor": "alternatives"
+          }
+        ]
+      },
+      "restart": {
+        "summary": "Prepare a clean booking for the next guest.",
+        "usage": "Show only after success and clear the previous guest’s details.",
+        "accessibility": "Give the reset control a written label. Move focus to the new booking heading.",
+        "anatomy": [
+          "Reset symbol",
+          "Start over label"
+        ],
+        "variants": [
+          {
+            "name": "Floor plan",
+            "key": "room-done/ready",
+            "description": "Review spatial context and table names.",
+            "anchor": "restart"
+          },
+          {
+            "name": "Time ledger",
+            "key": "book-done/ready",
+            "description": "Use the reservation timeline to check the visit window.",
+            "anchor": "restart"
+          },
+          {
+            "name": "By request",
+            "key": "match-done/ready",
+            "description": "Keep the chosen atmosphere visible when possible.",
+            "anchor": "restart"
+          }
+        ]
+      }
+    },
+    "patterns": [
+      {
+        "name": "Recover a conflicting reservation",
+        "guidance": "When the chosen table becomes unavailable, preserve the party and time. Offer a compatible replacement and let the host verify it before confirming.",
+        "keys": [
+          "book-conflict/ready",
+          "book-review/ready"
+        ]
+      }
+    ],
+    "bindings": {
+      "arrival": {
+        "file": "Library-arrival.tsx",
+        "symbol": "ArrivalStepper",
+        "source": "Forma · Sera example, time ledger and by request",
+        "license": "Apache-2.0",
+        "sha256": "30878a947318ba957e1376a8f02603cf4fa6c2c3b07bd6ac6ac36ecc630537b2"
+      }
+    }
+  },
+  "pages": [
+    {
+      "id": "booking-recovery",
+      "name": "Booking recovery",
+      "description": "Compare how each direction recovers after a table is taken. Read each row from the conflict through review to confirmation.",
+      "frames": [
+        {
+          "key": "room-conflict/ready",
+          "name": "Floor plan · Offer a replacement",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "key": "room-review/ready",
+          "name": "Floor plan · Review details",
+          "x": 480,
+          "y": 0
+        },
+        {
+          "key": "room-done/ready",
+          "name": "Floor plan · Complete booking",
+          "x": 960,
+          "y": 0
+        },
+        {
+          "key": "book-conflict/ready",
+          "name": "Time ledger · Offer a replacement",
+          "x": 0,
+          "y": 920
+        },
+        {
+          "key": "book-review/ready",
+          "name": "Time ledger · Review details",
+          "x": 480,
+          "y": 920
+        },
+        {
+          "key": "book-done/ready",
+          "name": "Time ledger · Complete booking",
+          "x": 960,
+          "y": 920
+        },
+        {
+          "key": "match-conflict/ready",
+          "name": "By request · Offer a replacement",
+          "x": 0,
+          "y": 1840
+        },
+        {
+          "key": "match-review/ready",
+          "name": "By request · Review details",
+          "x": 480,
+          "y": 1840
+        },
+        {
+          "key": "match-done/ready",
+          "name": "By request · Complete booking",
+          "x": 960,
+          "y": 1840
+        }
+      ]
+    }
+  ]
 }

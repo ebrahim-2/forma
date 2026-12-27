@@ -40,7 +40,7 @@ function scoredFixture(t: TestContext) {
       reviewSeconds: 50,
       criticalBlockers: [],
       failures: [],
-    }),
+    })
   )
   write(runsFile, runs)
   for (const path of participants) {
@@ -53,10 +53,10 @@ function scoredFixture(t: TestContext) {
           run.tool === 'codex'
             ? 3
             : run.tool === 'claude-code'
-              ? 2
-              : ['folio', 'choir'].includes(s.brief)
-                ? 2
-                : 1
+            ? 2
+            : ['folio', 'choir'].includes(s.brief)
+            ? 2
+            : 1
         Object.assign(trial, {
           completedUnaided: true,
           recovered: true,
@@ -145,4 +145,50 @@ test('ties cannot win, incomplete comparisons cannot pass, assignments are check
   sheet.sessions.reverse()
   write(participants[0], sheet)
   assert.throws(() => scoreStudy(dir), /assignment/)
+})
+
+test('the release pilot uses Claude Design, preserves masking and scores creator safety independently', async (t) => {
+  const temp = mkdtempSync(join(tmpdir(), 'forma-pilot-'))
+  t.after(() => rmSync(temp, { recursive: true, force: true }))
+  const dir = join(temp, 'pilot')
+  const result = initStudy(dir, 6, 2)
+  assert.equal(result.runs, 24)
+  const score = scoreStudy(dir)
+  assert.equal(score.decision, 'not assessed')
+  assert.equal(score.creatorPilot?.decision, 'not assessed')
+  assert.equal(score.runs.filter((r) => r.tool === 'claude-design').length, 8)
+  assert.equal(
+    score.runs.some((r) => r.tool === 'claude-code'),
+    false
+  )
+  const { makeStudy } = await import('../scripts/study.ts')
+  const html = join(temp, 'packet.html')
+  makeStudy(join(dir, 'review', 'P001.json'), html)
+  assert.doesNotMatch(readFileSync(html, 'utf8'), /claude-design|codex|\bforma\b|creators\.json/i)
+  const creators = join(dir, 'private', 'creators.json')
+  const synthetic = read(creators)
+  for (const [i, row] of synthetic.entries())
+    Object.assign(row, {
+      role: 'designer',
+      scopedEditUnaided: i !== 0,
+      firstUsableScreenSeconds: 2,
+      correctRevisionSeconds: i === 0 ? null : 8,
+      undoRestored: true,
+      wrongTargets: 0,
+      lostInputs: 0,
+      falsePasses: 0,
+      accidentalDisclosures: 0,
+      observations: 'Synthetic test only',
+    })
+  write(creators, synthetic)
+  assert.equal(scoreStudy(dir).creatorPilot?.decision, 'met')
+  assert.equal(scoreStudy(dir).decision, 'not assessed')
+  synthetic[0].falsePasses = 1
+  write(creators, synthetic)
+  assert.equal(scoreStudy(dir).creatorPilot?.decision, 'blocked')
+  const file = join(dir, 'private', 'runs.json')
+  const edited = read(file)
+  edited.find((row: any) => row.tool === 'claude-design').tool = 'claude-code'
+  write(file, edited)
+  assert.throws(() => scoreStudy(dir), /one run per tool/)
 })

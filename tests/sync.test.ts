@@ -222,7 +222,8 @@ test('a real Chromium run supplies independent app behavior and pixels, drift ne
   write('run/actual.png', PNG.sync.write(other))
   assert.equal((await run({ results })).visuals[0].pixels, 1)
   assert.equal(status().visual?.status, 'failed')
-  assert.equal(status().status, 'passed')
+  assert.equal(status().behavior?.status, 'passed')
+  assert.equal(status().status, 'failed')
 })
 
 test('foreign inputs, traversal, linked artifacts, duplicates and invalid reports leave no records', async (t) => {

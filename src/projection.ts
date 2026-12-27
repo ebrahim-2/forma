@@ -5,7 +5,7 @@ import type { Approval, Coverage, Evidence, Reply, Revision, Summary } from './s
 import type { EventMap } from './store-records.ts'
 
 export interface ReviewData {
-  layout?:EventMap['layout']
+  layout?: EventMap['layout']
   project: Project
   revision: string
   latest: string
@@ -18,6 +18,20 @@ export interface ReviewData {
   reviews: EventMap['review'][]
   managed?: boolean
   work?: EventMap['work'][]
+}
+
+// A link alone never verifies an app. A fresh failure always needs attention,
+// including failures on optional checks. Missing optional results stay neutral.
+function aggregate(cell: Coverage): Coverage['status'] {
+  const required = (cell.required ?? ['behavior']).map((kind) => cell[kind])
+  const observed = [cell.behavior, cell.visual, cell.release, cell.link]
+  if (observed.some((item) => item && !item.stale && item.status === 'failed')) return 'failed'
+  if (observed.some((item) => item && !item.stale && item.status === 'missing')) return 'missing'
+  if (required.some((item) => item?.stale)) return 'stale'
+  if (!cell.behavior) return cell.link ? (cell.link.stale ? 'stale' : cell.link.status) : 'unknown'
+  if (cell.behavior.status === 'excluded') return 'excluded'
+  if (required.some((item) => !item || item.status !== 'passed')) return 'missing'
+  return 'passed'
 }
 
 export function projectSummary({
@@ -45,8 +59,12 @@ export function projectSummary({
   }
   const changedSince = (key: string, rev: string) => (lastChange.get(key) ?? 0) > (sequence.get(rev) ?? 0)
   const selected = project.directions.find((item) => 'direction:' + item.id === choice?.scope)?.id ?? null
+  const verification = work.find((item) => item.revision === revision && item.data.kind === 'verification')
   const handoffApproved =
-    !!selected && approvals[0]?.revision === revision && approvals[0]?.scope === 'handoff'
+    !!selected &&
+    approvals[0]?.revision === revision &&
+    approvals[0]?.scope === 'handoff' &&
+    (!verification || Date.parse(verification.at) <= Date.parse(approvals[0].at))
   const threads = new Map<string, Reply[]>()
   for (const { commentId, ...item } of [...replies].reverse()) {
     const thread = threads.get(commentId) ?? []
@@ -69,7 +87,11 @@ export function projectSummary({
     for (const state of required)
       for (const platform of screen.platforms ?? project.platforms) {
         const key = screen.id + '/' + state
-        const cell: Coverage = { key, platform, status: 'unknown' }
+        const required =
+          project.verification && Object.hasOwn(project.verification, platform)
+            ? project.verification[platform]
+            : (['behavior'] as const)
+        const cell: Coverage = { key, platform, status: 'unknown', required: [...required] }
         bySlot.set(key + '\0' + platform, cell)
         coverage.push(cell)
       }
@@ -86,16 +108,13 @@ export function projectSummary({
     const slot = item.key + '\0' + item.platform
     const cell = bySlot.get(slot)
     if (!cell) continue
-    if (item.kind === 'behavior' || item.kind === 'visual') {
+    if (item.kind !== 'link') {
       if (!activeBuild.has(slot)) activeBuild.set(slot, item.build)
       if (item.build !== activeBuild.get(slot)) item.stale = true
     }
     cell[item.kind] ??= item
   }
-  for (const cell of coverage) {
-    const state = cell.behavior ?? cell.link
-    if (state) cell.status = state.stale ? 'stale' : state.status
-  }
+  for (const cell of coverage) cell.status = aggregate(cell)
   return {
     revision: revision,
     latest: latest,
@@ -105,7 +124,7 @@ export function projectSummary({
     approvals,
     evidence,
     reviews,
-    ...(layout ? {layout}:{}),
+    ...(layout ? { layout } : {}),
     managed: managed || work.length > 0,
     work,
     coverage,
