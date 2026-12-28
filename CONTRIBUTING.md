@@ -48,7 +48,7 @@ The [CI workflow](.github/workflows/ci.yml) runs quick checks on Linux. The macO
 | Canvas navigation | [Canvas](ui/Canvas.tsx), [camera](ui/canvas-camera.ts) | `node --import tsx --test tests/canvas-release.test.ts` |
 | An interactive example | [Meridian](examples/meridian/), [Relay](examples/relay/) | `npm run matrix` with an isolated library |
 | A Codex operation | [CLI](src/cli.ts), [MCP](src/mcp.ts), [skill](skills/forma/SKILL.md) | `node --import tsx --test tests/codex-studio.test.ts` |
-| Static website | [HTML, CSS and JS](site/), [website checks](scripts/site-check.mjs) | `npm run site:check` |
+| Static website | [HTML, CSS and JS](site/), [website checks](scripts/site-check.mjs), [offline tour](scripts/site-offline.mjs) | `npm run site:check` |
 
 For web-only edits, serve the static directory with `python3 -m http.server 8080 --bind 127.0.0.1 --directory site`. No app build or account is required. The [Pages workflow](.github/workflows/pages.yml) publishes only the contents of that directory on changes merged to main. Keep links relative to the project site. Confirm the Mac download target and use only English captures from an isolated example library.
 

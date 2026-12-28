@@ -21,6 +21,8 @@
     "check": "tsc --noEmit",
     "doctor": "tsx scripts/connect-check.ts",
     "site:check": "node scripts/site-check.mjs",
+    "site:offline": "node scripts/site-offline.mjs",
+    "site:offline:check": "node scripts/site-offline-check.mjs",
     "codex:check": "tsx scripts/codex-check.ts",
     "navigation:scale": "tsx scripts/navigation-scale.ts",
     "scale": "tsx scripts/scale.ts",

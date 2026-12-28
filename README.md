@@ -1,26 +1,98 @@
-<div align="center">
-  <img src="ui/mark.svg" width="52" height="52" alt="">
-  <h1>Forma</h1>
-  <p><strong>A local-first design canvas for Codex.</strong></p>
-  <p>Give Codex a brief. Try three working designs. Pin feedback to the exact screen and decide which changes to keep.</p>
-  <p>
-    <a href="https://ebrahim-2.github.io/forma/">Try the interactive demo</a> ·
-    <a href="#get-forma-for-mac">Mac preview</a> ·
-    <a href="#quick-start">Run from source</a> ·
-    <a href="#connect-codex">Connect Codex</a> ·
-    <a href="CONTRIBUTING.md">Contribute</a>
-  </p>
-</div>
+# <img src="ui/mark.svg" width="36" height="36" alt=""> Forma
 
-[![Meridian in Forma. Compare a field guide, an interactive trail map and a departure schedule side by side.](site/compare.png)](https://ebrahim-2.github.io/forma/#tour)
+**A design canvas you can query from code.** You see screens, try interactions and pin feedback. Codex sees the same artboards as a graph of states, requirements, decisions and tests.
+
+[Get the Mac app](#get-forma-for-mac) · [Run locally](#quick-start) · [Query the canvas](#query-the-canvas) · [Write a design](#forma-design-language) · [Architecture](#how-it-works) · [Contribute](CONTRIBUTING.md)
+
+[![Forma Canvas with the Meridian project open. Four artboards show the walk selection, a sold-out Saturday, Sunday availability and the final pass. The left sidebar lists pages and artboards.](site/canvas.png)](site/canvas.png)
+
+*Meridian, one of seven bundled projects. The second artboard has a stable address, `guide-trail/full`. Move it anywhere on the board and the same query still finds it.*
 
 ## Why I built Forma
 
-I wanted to give an AI a product problem and come back to something I could try. A screenshot can show a beautiful booking screen. It takes a working prototype to answer my next question. If Saturday sells out, can I move both hikers to Sunday without choosing their trail again?
+I kept losing design decisions between conversations with a coding agent. I could send it the latest screenshot, but I had to explain which state it showed, why the primary action had changed, and which parts of the design we had already agreed on. As the product grew, I spent more time reconstructing context than reviewing the work.
 
-I built Forma with Codex so I could try several answers side by side, point at the part that felt wrong, and see the proposed change before keeping it. The project remembers the brief, the screen, the decision and the version I reviewed. I can start a new conversation and pick up where I left off.
+Take the screen above. Saturday has sold out. The button says **Switch to Sunday**. A new agent looking at the pixels could reasonably send the user back to the trail list. The team already considered that option and rejected it because two hikers would have to start over.
 
-Forma is free and open source. The canvas, sample projects and local review tools work without an AI account. Using Codex requires your own access and can count toward your plan.
+I wanted that decision to live alongside the screen. So I built Forma with Codex around a shared project model. The agent can look up the decision, change the interaction, run the journey and bring back a draft. I can try it on the canvas, point to the exact element that feels wrong and decide what to keep. The next session can pick up from that revision.
+
+## Query the canvas
+
+Start the [local studio](#quick-start) once to load the examples. In a second terminal at the repository root, run these read-only queries.
+
+```sh
+F=./skills/forma/scripts/forma
+
+"$F" pages meridian --page all --key guide-trail/full
+"$F" why meridian --key guide-trail/full
+"$F" context meridian --requirement recover --direction guide
+"$F" impact meridian --token action --direction guide
+```
+
+| Query | What Codex learns from the bundled project |
+| --- | --- |
+| `pages` | Which of the 12 artboards is Saturday, its position, size, overlaps and unresolved comments. |
+| `why` | The incoming action, the `recover` requirement, the `next-day` decision and the alternative the designer rejected. |
+| `context` | Two states cover that requirement in the field guide, `guide-trail/full` and `guide-trail/pass`. |
+| `impact` | Four states could change if the `action` token changes. A render diff tells you which ones actually changed. |
+
+The canvas and the query engine call the same [geometry function](src/canvas-geometry.ts). Here's part of the first result on an untouched board.
+
+```json
+{
+  "key": "guide-trail/full",
+  "name": "Saturday full",
+  "x": 466, "y": 0, "width": 390, "height": 806,
+  "goal": "Find the closest open day without losing the trail or the party size.",
+  "openComments": 0
+}
+```
+
+The query interface is a set of **typed operations**. The [CLI](src/cli.ts) and [Model Context Protocol server](src/mcp.ts) share the same [operation registry](src/core.ts) and Zod input schemas. For example, call `forma_why` over MCP with `{"id":"meridian","key":"guide-trail/full"}`. Run `npm run mcp` for a local stdio server. See the [agent interface](docs/developers.md#agent-interface) for configuration, file access and pagination.
+
+## Forma Design Language
+
+**FDL v2** is the authoring language. It describes reusable components, variants, layout, state and transitions in JSON. This button comes from the [Field Notes source](examples/field-notes/design.fdl.json).
+
+```json
+{
+  "use": "action",
+  "variant": "solid",
+  "id": "edit",
+  "text": "Edit sighting",
+  "on": { "go": "journal/write" }
+}
+```
+
+`use` resolves the shared component. `id` gives the rendered control an anchor for feedback. `go` declares the next state. The [compiler](src/fdl-compile.ts) builds the project graph and React entries from the same document. Preview the complete example without saving a revision.
+
+```sh
+./skills/forma/scripts/forma fdl --from examples/field-notes --mode preview
+```
+
+For a custom interaction, write React, CSS and SVG. Field Notes combines FDL with a [hand-coded bird illustration](examples/field-notes/Plate.tsx). [Meridian](examples/meridian/) uses React and `project.json` directly. Both paths support the same queries, comments and checks. [Read the FDL guide](docs/fdl.md).
+
+## How it works
+
+| Layer | Stack | Design choice |
+| --- | --- | --- |
+| [Canvas](ui/Canvas.tsx) | React 19, TypeScript, CSS, SVG | Mount artboards near the viewport, reuse [cached thumbnails](ui/CanvasImage.tsx) and run interactive designs in sandboxed frames. A large board can stay navigable without running every screen. |
+| [Desktop](src-tauri/src/main.rs) | Tauri 2, Rust, macOS WebKit | Serve compiled previews locally and move reads off the UI thread. Offline review needs no Node server. The same [studio](ui/transport.ts) can use HTTP in a desktop browser. |
+| [Project store](src/store.ts) | SQLite and [bare Git](src/store-history.ts) | Keep source snapshots in Git and query comments, reviews and evidence in SQLite. Writes check the base revision. Retrying an identical request returns the existing result. |
+| [Authoring](src/studio-worker.ts) | Node.js, TypeScript, Zod, CLI, MCP | Validate operations at the boundary. The desktop invokes a fixed worker for explicit authoring actions. Agent tools cannot approve their own work. |
+| [Rendering and QA](src/qa.ts) | esbuild, Playwright, Chromium, axe-core, pixelmatch | Compile the prototype, replay actions and compare the result. [Dependency fingerprints](src/qa-graph.ts) include reachable screens for scripted journeys so a change downstream can invalidate an earlier check. |
+
+### What happens when you click Ask Codex
+
+1. Forma [resolves the selection](src/shared-selection.ts) against the current revision and layout. You review what the app will send.
+2. The [Codex runner](src/codex-run.ts) checks that the reviewed payload still matches. It runs an ephemeral, read-only Codex CLI session and requires a structured answer.
+3. Forma stages a [draft](src/proposals.ts) for comparison. **Keep change** verifies the draft checksum before committing. **Undo** creates a restore revision, so the intervening work stays in history.
+
+That sequence describes in-app requests. The CLI and MCP also support complete project authoring. See [what is shared](docs/codex-canvas.md#what-is-shared) and [how revisions work](docs/storage.md).
+
+### Design system and implementation
+
+Inspect [live typography, colors, spacing and SVG paths](docs/design-system.md). Try [Google Fonts](docs/google-fonts.md), choose [open-source icons](docs/icons.md), or build [illustrations](docs/illustrations.md), [type specimens](docs/type-studio.md) and [Rive motion](docs/motion.md). [Implementation evidence](docs/sync.md) tracks each platform separately. Passing a Chromium test leaves native iOS and Android behavior unverified.
 
 ## Get Forma for Mac
 
@@ -50,30 +122,9 @@ npm start
 
 Open [localhost on port 4318](http://127.0.0.1:4318) on the same computer. An empty library starts with seven examples. Preview images finish loading in the background. Press **Ctrl+C** to stop the server. Run `npm run doctor` for a local setup check that renders a sample in a temporary library.
 
-### Try the two new examples
+Open **Meridian → Canvas**. Double-click **Saturday full**, move the hikers to Sunday and check the pass. Press **C** on the canvas to pin feedback. **⌘K** locates artboards and **⌘⇧P** opens Quick actions.
 
-**Meridian** explores how people choose a walk. Open **Compare**, select Tenaya Lake, then choose a date. Saturday is full. Try switching to Sunday in each design. Check whether the pass keeps both hikers, the lake and the 4 pm departure. Turn on **Blind comparison** to hide the direction names.
-
-**Relay** follows a fictional satellite launch. Switch from UTC to Eastern, follow the launch and respond to a weather hold. Pick a new window and check the reminder time. Everything is simulated.
-
-![Relay’s flight tracker with an illustrated orbit and a local countdown in Forma Preview.](site/relay.png)
-
-### Review one change
-
-1. Double-click an artboard to play it. Press **C** on the canvas to pin feedback.
-2. Choose **Ask Codex** on a selected element. Inspect what would be shared before sending. **Edit label locally** works without a model. Both actions in the Mac app require the [connected source folder](#connect-codex).
-3. Compare the proposed draft with the original. Choose **Keep change** or **Discard draft**. [Review the data flow](docs/codex-canvas.md#what-is-shared).
-
-Open **Quick actions** with **⌘⇧P** or **Ctrl+Shift+P** to jump to a studio, a review tool or an appearance setting. **⌘K** searches projects on Home and finds artboards on Canvas. Switch between System, Light and Dark without changing a prototype’s theme.
-
-<details>
-<summary>See the canvas, design system and keyboard navigation</summary>
-
-![The Meridian booking journey from trail choice to pass.](site/canvas.png)
-![Measured Meridian typefaces, colors, spacing and live SVG symbols.](site/system.png)
-![Quick actions in dark mode showing Forma’s five creative studios.](docs/quick-actions.png)
-
-</details>
+The [interactive website](https://ebrahim-2.github.io/forma/) also works as a [downloadable HTML tour](https://github.com/ebrahim-2/forma/releases/download/v2.4.0/Forma-tour.html). Open the downloaded file in a browser if GitHub Pages is unavailable.
 
 ## Connect Codex
 
@@ -91,26 +142,7 @@ The script checks the authoring tools and links the [Forma skill](skills/forma/S
 
 To resume later, give Codex the project name and ask it to read the latest pins. You can also choose **New project → Copy for Codex**. Saving a brief or comment alone never starts a model.
 
-## How I built it
-
-I split the work between a local review app and a set of authoring tools. A reviewer can open a saved design offline. An agent can address a specific state such as `guide-trail/full`, find the decision behind it and propose a change against the same revision.
-
-| Design problem | Implementation |
-| --- | --- |
-| Let an agent and a reviewer refer to the same screen | A [typed design language](docs/fdl.md) gives pages, states, components and transitions stable IDs. Custom React, CSS and SVG handle unusual layouts and interactions. |
-| Keep a large canvas usable | React and TypeScript render the visible artboards. Saved previews share an image cache. Active prototypes run in isolated frames. [Canvas guide](docs/canvas.md) |
-| Keep decisions across conversations | SQLite records feedback and approvals. Each project has Git snapshots of its source. A new revision requires its own review. [Storage model](docs/storage.md) |
-| Keep desktop review local | Tauri 2, Rust and macOS WebKit load saved prototypes. A Node worker handles explicit authoring tasks. The CLI and MCP server share validated operations. [Developer guide](docs/developers.md) |
-| Check what the user will see | esbuild compiles the prototype. Playwright runs interactions. axe-core and pixelmatch help catch accessibility issues and visual changes. [Verification](docs/qa.md) |
-
-### What else is inside
-
-- **Design systems** — inspect rendered text, spacing, colors and actual SVG paths. Try [Google Fonts](docs/google-fonts.md), compare weights and see missing characters. The local catalog contains 1,946 families, including 59 tagged for Arabic.
-- **Creative tools** — browse [open-source icons](docs/icons.md), draw custom vectors and create [brand kits](docs/assets.md), [illustrations](docs/illustrations.md), [type specimens](docs/type-studio.md) and [motion](docs/motion.md).
-- **Design lab** — compare directions, [rehearse interruptions](docs/journey-lab.md), [prepare blind reviews](docs/comparison-pack.md) and [stage updates from a production design system](docs/design-sync.md).
-- **Handoff** — [track implementation evidence](docs/sync.md) for each platform and screen independently of prototype checks. A browser preview alone cannot establish native behavior.
-
-Projects live in `~/Library/Application Support/dev.forma.studio/Library` on macOS and `.forma/` in the checkout on other platforms. Set an absolute `FORMA_HOME` to use an isolated library. Google Fonts downloads selected files on demand. The sample text stays on the device. [Data and security](SECURITY.md)
+Forma is free and open source. Reviewing the examples, leaving comments and running local checks require no model account. Codex usage depends on your plan. Projects live in `~/Library/Application Support/dev.forma.studio/Library` on macOS and `.forma/` in the checkout elsewhere. Set an absolute `FORMA_HOME` to isolate a test library.
 
 ### Build the Mac app
 

@@ -66,6 +66,8 @@ jobs:
           npm run check
           npm test
           npm run site:check
+          npm run site:offline -- "$RUNNER_TEMP/Forma-tour.html"
+          npm run site:offline:check -- "$RUNNER_TEMP/Forma-tour.html"
           FORMA_CANVAS_ENGINE=webkit node --import tsx --test tests/canvas-release.test.ts tests/home-ui.test.ts tests/home-guide.test.ts tests/appearance.test.ts tests/quick-actions.test.ts tests/feedback.test.ts
           npm run matrix -- "$RUNNER_TEMP/forma-matrix"
           node --import tsx scripts/release-fixtures.mjs > "$RUNNER_TEMP/fixture-hashes"
