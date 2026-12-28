@@ -203,6 +203,7 @@ test(
     assert.equal(await field.inputValue(), 'Isolated test input')
     await button(page, 'Ask about an element').click()
     await page.locator('.playingBoard .device.picking').waitFor()
+    await live.contentFrame().locator('html[data-forma-picking]').waitFor()
     // Chromium automation can ignore the transformed iframe when hit testing.
     // Click the field at its visual center using the actual player scale.
     const box = await live.boundingBox()

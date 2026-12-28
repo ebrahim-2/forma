@@ -164,6 +164,8 @@ test(
     await btn('Dismiss').click()
     assert.equal(await live.locator('input').inputValue(), 'Not part of the design')
     await btn('Ask about an element').click()
+    // The iframe receives picker mode asynchronously through postMessage.
+    await live.locator('html[data-forma-picking]').waitFor()
     await live.locator('button').press('Enter')
     await page.getByLabel('What should change?').fill('Change to Write a note')
     await btn('Use existing chat').click()
