@@ -1,5 +1,6 @@
 name: Forma checks and local packages
 on:
+  workflow_dispatch:
   pull_request:
   push:
     branches: [main]
@@ -8,16 +9,48 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
+  quick:
+    name: TypeScript, canvas and design workflow
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Run checks without browsers
+        env:
+          FORMA_HOME: ${{ runner.temp }}/forma-test-store
+        run: |
+          npm ci
+          npm run check
+          node --import tsx --test tests/canvas-camera.test.ts tests/canvas-layout.test.ts tests/work-retry.test.ts
+
   test:
+    name: macOS studio and desktop
+    needs: quick
+    # Keep routine pushes to private main branches on the lightweight runner.
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      github.event_name == 'pull_request' ||
+      startsWith(github.ref, 'refs/tags/v') ||
+      github.event.repository.private == false
     runs-on: macos-latest
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: actions/setup-node@v7.2.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '24'
           package-manager-cache: false
@@ -30,7 +63,7 @@ jobs:
         run: |
           npm run check
           npm test
-          FORMA_CANVAS_ENGINE=webkit node --import tsx --test tests/canvas-release.test.ts
+          FORMA_CANVAS_ENGINE=webkit node --import tsx --test tests/canvas-release.test.ts tests/home-ui.test.ts
           npm run matrix -- "$RUNNER_TEMP/forma-matrix"
           node --import tsx scripts/release-fixtures.mjs > "$RUNNER_TEMP/fixture-hashes"
           grep -E '^(BRIEF|FDL_)' scripts/release.py | diff - "$RUNNER_TEMP/fixture-hashes"
@@ -47,7 +80,7 @@ jobs:
           npm run release -- verify --tag "$GITHUB_REF_NAME" --out "$RUNNER_TEMP/release"
       - name: Save local ad hoc packages for maintainer review
         if: startsWith(github.ref, 'refs/tags/v')
-        uses: actions/upload-artifact@v7.0.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: forma-macos-local
           path: ${{ runner.temp }}/release/

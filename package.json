@@ -2,6 +2,13 @@
   "name": "forma-studio",
   "version": "2.3.0",
   "private": true,
+  "description": "A local-first desktop design canvas for Codex, interactive prototypes and human review.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ebrahim-2/forma.git"
+  },
+  "homepage": "https://github.com/ebrahim-2/forma#readme",
+  "bugs": "https://github.com/ebrahim-2/forma/issues",
   "type": "module",
   "engines": {
     "node": ">=24.13.0"
@@ -26,7 +33,7 @@
     "desktop:check": "tsx scripts/desktop-check.ts",
     "desktop:import": "tsx scripts/upgrade-library.ts",
     "study": "tsx scripts/study.ts",
-    "mobile-evidence": "tsx scripts/mobile-evidence.ts",
+    "mobile-evidence": "node --env-file-if-exists=.env.mobile.local --import tsx scripts/mobile-evidence.ts",
     "notices": "tsx scripts/desktop-notices.ts",
     "release": "python3 scripts/release.py"
   },

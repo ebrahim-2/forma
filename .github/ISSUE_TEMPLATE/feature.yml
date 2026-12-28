@@ -1,0 +1,17 @@
+name: Feature request
+description: Suggest a way to improve a design or review task.
+body:
+  - type: textarea
+    id: task
+    attributes:
+      label: What are you trying to do?
+      description: Describe the task and the step that gets in your way. Use a fictional example.
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: What would a good result look like?
+      description: Explain what you would expect Forma or Codex to do, including any decisions you want to make yourself.
+    validations:
+      required: true

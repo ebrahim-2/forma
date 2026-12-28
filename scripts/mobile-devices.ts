@@ -111,7 +111,7 @@ function apk({ work, dir }: Run) {
 
 export async function android(input: Run) {
   const avd = process.env.FORMA_ANDROID_AVD?.trim()
-  assert(avd && /^[a-zA-Z0-9_.-]+$/.test(avd), 'Set FORMA_ANDROID_AVD to the name of an existing API 36 AVD')
+  assert(avd && /^[a-zA-Z0-9_][a-zA-Z0-9_.-]*$/.test(avd), 'Set FORMA_ANDROID_AVD to the name of an existing API 36 AVD')
   const output = apk(input)
   const serial = await getEmulator(input.work, avd)
   const adb = (...args: string[]) => execute('adb', ['-s', serial, ...args])

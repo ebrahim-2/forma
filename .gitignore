@@ -8,3 +8,18 @@ dist/
 src-tauri/target/
 src-tauri/gen/
 .desktop-build/
+
+# Local configuration, design libraries and signing material
+.env
+.env.*
+!.env.example
+.npmrc
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+*.p12
+*.p8
+*.pem
+*.key
+*.jks
+*.mobileprovision

@@ -1,0 +1,28 @@
+name: Bug report
+description: Report a reproducible problem with Forma.
+body:
+  - type: markdown
+    attributes:
+      value: Use fictional data. Keep credentials, private project files and vulnerability details out of this report. See SECURITY.md for private reporting.
+  - type: input
+    id: environment
+    attributes:
+      label: Forma version or commit and operating system
+      description: Include the browser or Node.js version if relevant.
+      placeholder: Forma 2.3.0, macOS 15, Apple silicon
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Start with a bundled example if possible. Name the screen or command involved.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Expected and actual results
+      description: Describe the difference. Remove personal information from any screenshots or error messages.
+    validations:
+      required: true

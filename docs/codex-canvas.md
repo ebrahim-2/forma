@@ -2,7 +2,7 @@
 
 ## Set up once
 
-Open **Forma.app** for local review. To let Codex or the local authoring tools prepare changes, extract the matching source ZIP to a permanent folder first. Double-click **Connect Forma.command** in that trusted folder. It checks Node.js 24.13 or newer, Git, SQLite, the compiler and a browser. It uses npm to install missing project dependencies and can download Chromium if Chrome is absent. The installer creates a link at `~/.codex/skills/forma`. For an existing conversation, open a fresh Codex chat if the skill is missing.
+Open **Forma.app** for local review. To let Codex or the local authoring tools prepare changes, clone the repository or extract the matching source ZIP to a permanent folder first. Double-click **Connect Forma.command** in that trusted folder. It checks Node.js 24.13 or newer, Git, SQLite, the compiler and a browser. It uses npm to install missing project dependencies and can download Chromium if Chrome is absent. The installer creates a link at `~/.codex/skills/forma`. For an existing conversation, open a fresh Codex chat if the skill is missing.
 
 **Disconnect Forma.command** removes only the link to this checkout. It leaves your designs, installed dependencies and Codex sign-in alone. Disconnect the prior copy before switching source folders. Restart the desktop app after switching versions. Avoid changing the source folder during an active request.
 

@@ -19,7 +19,7 @@ The [observed summary](../evaluation/mobile/observed/summary.json) contains the 
 
 Use the existing shared devices when they are free. The runner requires the project dependencies, Xcode with the installed iOS simulator SDK, Android SDK platform 36 and build tools 36.0.0, a JDK with `javac` and `keytool`, `zip`, `adb` and `emulator`. The Android SDK defaults to `~/Library/Android/sdk` and respects `ANDROID_HOME` or `ANDROID_SDK_ROOT`.
 
-Set `FORMA_IOS_UDID` to the UDID of an existing iPhone in `xcrun simctl list devices available`. Set `FORMA_ANDROID_AVD` to the exact name of the existing API 36 emulator in `emulator -list-avds`. Follow the device rules for your workspace. Each single-platform run needs only its own setting.
+Set `FORMA_IOS_UDID` to the UDID of an existing iPhone in `xcrun simctl list devices available`. Set `FORMA_ANDROID_AVD` to the exact name of the existing API 36 emulator in `emulator -list-avds`. Follow the device rules for your workspace. Each single-platform run needs only its own setting. Export these variables in your shell or save them as `NAME=value` pairs in `.env.mobile.local` in the repository root. Git ignores this machine-specific file.
 
 From the Forma directory, run
 
