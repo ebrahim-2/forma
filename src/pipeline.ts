@@ -187,6 +187,16 @@ export function validateContribution(
     return
   }
   if (current !== 'assess') fail('Run complete checks on the current revision before assessment.')
+  if (data.blind) {
+    if (data.blind.checkedAt !== report?.at) fail('A newer check replaced the reviewed images.')
+    const frames = data.blind.observations
+    if (
+      new Set(frames.map((f) => f.frame)).size !== frames.length ||
+      frames.length !== data.inspected.length ||
+      frames.some((f, i) => f.key !== data.inspected[i])
+    )
+      fail('Blind observations must match inspected states.')
+  }
   data.inspected.forEach(keyExists)
   data.findings.forEach((f) => {
     if (!data.inspected.includes(f.key)) fail('Each finding needs an inspected state.')

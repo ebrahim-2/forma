@@ -54,7 +54,19 @@ async function main() {
     )
       input[k] = JSON.parse(val[0] === '@' ? readFileSync(val.slice(1), 'utf8') : val)
     else if (
-      ['offset', 'limit', 'index', 'port', 'steps', 'width', 'height', 'fontScale', 'seconds'].includes(k)
+      [
+        'offset',
+        'limit',
+        'targetOffset',
+        'targetLimit',
+        'index',
+        'port',
+        'steps',
+        'width',
+        'height',
+        'fontScale',
+        'seconds',
+      ].includes(k)
     )
       input[k] = Number(val)
     else input[k] = val

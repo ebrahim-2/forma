@@ -267,6 +267,50 @@ export class Store {
     return this.run(id, false, (db) => summary(db, revision))
   }
 
+  comparisons(id: string, revision: string) {
+    return this.run(id, false, (db) => {
+      const { seq } = row(db, revision)
+      // Resolve withdrawals across the entire event history before applying
+      // the snapshot cutoff. An older view must never restore withdrawn data.
+      const rows = db
+        .prepare(
+          `SELECT e.data FROM events e JOIN revisions r ON r.revision=e.revision
+        WHERE r.seq <= ? AND e.seq IN (
+          SELECT MAX(seq) FROM events WHERE kind='comparison' GROUP BY json_extract(data,'$.request')
+        ) ORDER BY e.seq DESC`
+        )
+        .all(seq)
+      return rows.map((result) => JSON.parse(String(result.data)) as import('./taste.ts').Comparison)
+    })
+  }
+
+  comparison(id: string, revision: string, key: string, spec?: import('./taste.ts').Comparison['spec']) {
+    return this.run(id, true, (db) => {
+      const { project } = current(db, revision)
+      const label = request.parse(key)
+      const saved = db
+        .prepare(
+          `SELECT data FROM events WHERE kind='comparison'
+        AND json_extract(data,'$.request')=? ORDER BY seq DESC LIMIT 1`
+        )
+        .get(label)
+      if (saved) {
+        const prior = JSON.parse(String(saved.data))
+        if (!spec && !prior.spec) return prior
+        if (spec && prior.revision === revision && JSON.stringify(prior.spec) === JSON.stringify(spec))
+          return prior
+        assert(!spec, 'Comparison ID already used. Supply a new request ID.')
+      } else assert(spec, 'Unknown comparison request')
+      if (spec)
+        for (const option of spec.options)
+          assert(
+            project.directions.some((d) => d.id === option.direction),
+            'Unknown comparison direction'
+          )
+      return put(db, 'comparison', { request: label, revision, ...(spec && { spec }) })
+    })
+  }
+
   propose(
     id: string,
     expected: string,

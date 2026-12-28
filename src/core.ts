@@ -1,3 +1,8 @@
+import { tasteOps, tasteOperation } from './taste.ts'
+import { consistencyOps, consistencyOperation } from './consistency.ts'
+import { studiesOps, studiesOperation } from './studies.ts'
+import { simulationOps, simulationOperation } from './simulation.ts'
+import { artOps, artReview } from './art-review.ts'
 import { proposalOps, proposalOperation } from './proposals.ts'
 import { libraryRequest, manageLibrary } from './design-library.ts'
 import { reportFor, reportDir, runId, saveImage } from './reports.ts'
@@ -179,6 +184,15 @@ const canvasTarget = {
 }
 export const ops = {
   ...proposalOps,
+  ...artOps,
+  ...tasteOps,
+  patterns: [
+    'Group the current research by task stage. Compare observed behavior, assumptions, adaptations and tests.',
+    common,
+  ],
+  ...consistencyOps,
+  ...studiesOps,
+  ...simulationOps,
   library: [
     'Catalog, inspect, preview or adopt a versioned library from the local workspace.',
     { ...write, spec: libraryRequest },
@@ -415,6 +429,11 @@ async function executeOperation(
     offset: a.offset ?? 0,
     items: items.slice(a.offset ?? 0, (a.offset ?? 0) + (a.limit ?? 24)),
   })
+  if (Object.hasOwn(simulationOps, op)) return simulationOperation(store, op, a)
+  if (Object.hasOwn(studiesOps, op)) return studiesOperation(store, op, a, access)
+  if (Object.hasOwn(consistencyOps, op)) return consistencyOperation(store, op, a)
+  if (Object.hasOwn(tasteOps, op)) return tasteOperation(store, op, a)
+  if (op === 'art-review') return artReview(store, a, access)
   if (Object.hasOwn(proposalOps, op)) return proposalOperation(store, op, a)
   if (op === 'library') return manageLibrary(store, id, rev, a.spec)
   if (op === 'show') return showProject(store, id, rev, a.page, a.key, a.window)
@@ -558,6 +577,10 @@ async function executeOperation(
       return why(s, a.key)
     case 'critique':
       return critique(s, a, reportFor(store, id, s.revision))
+    case 'patterns': {
+      const { referencePatterns } = await import('./patterns.ts')
+      return referencePatterns(s)
+    }
     case 'design-review': {
       const { designReview } = await import('./design-review.ts')
       return designReview(store, s, a)

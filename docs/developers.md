@@ -46,6 +46,8 @@ F=./skills/forma/scripts/forma
 
 ## Visual review
 
+The [creative review guide](creative-review.md) covers `patterns`, `studies`, `consistency`, `simulate`, `art-review`, `taste` and `learn`. Each has the same MCP name prefixed with `forma_`. The work packet exposes next steps by phase. During verification the audit reuses one set of browser measurements for peer comparisons and font coverage. Saved simulation tasks share compilation and a browser with fresh contexts per profile.
+
 Use `design-review PROJECT --revision SHA` to prioritize a [visual critique](../skills/forma/references/visual-review.md) from the saved QA report. It reads one revision, groups identical decoded images and provides representative snapshot commands. Use `--offset` and `--limit` to page through groups or `--run UUID` for a particular archived report. Review the requested targets and the actual rendered text and theme. Compare the primary decision and recovery manually.
 
 The MCP tool `forma_design-review` accepts the same query. It returns text by default. For trusted work, `{"id":"service","limit":3,"images":true}` also requests up to three **unmasked** saved previews (3 MiB total) from that page. The one-based `image` field links a group to its returned PNG. Oversized or unavailable images have no attachment. Check sharing permissions first.

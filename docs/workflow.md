@@ -6,6 +6,8 @@ Start in a Codex conversation with the Forma skill enabled. The app on this Mac 
 
 For a redesign, include the path to a checkout you can share, a task to improve and anything that must keep working. For a focused change, identify a screen or pin a comment on it. The desktop **New project** form is an optional place to save a brief.
 
+For a worked example of how Codex explores alternatives, checks type weights, tests a setback and learns from feedback, see [creative review](creative-review.md).
+
 ## What you do
 
 1. Give Codex the brief. Open **More → Codex activity** in Forma to see what the team learned, what it checked and what needs a decision. Expand a report to inspect its evidence. **More → Project brief** and **System** describe the current design.

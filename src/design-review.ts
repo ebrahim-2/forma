@@ -22,7 +22,7 @@ const reportHeader = z.object({
   regressions: z.array(z.unknown()).optional(),
   supplemental: z.array(z.unknown()).optional(),
 })
-const capture = z.object({
+export const capture = z.object({
   key: stateKey,
   target: targetSchema.required(),
   status: z.enum(['passed', 'failed']),
@@ -44,7 +44,7 @@ function readFile(path: string, maxBytes: number) {
   }
 }
 
-function loadReport(directory: string, sha: string, run?: string) {
+export function loadReport(directory: string, sha: string, run?: string) {
   try {
     for (const path of [join(directory, '../..'), join(directory, '..'), directory]) regular(path, true)
     const file = run ? 'run-' + runId.parse(run) + '.json' : 'report.json'
@@ -60,7 +60,7 @@ function loadReport(directory: string, sha: string, run?: string) {
 
 // Hash one decoded capture at a time. PNG encoders and metadata can differ
 // for the very same screen. Keep only digests, never a page of image buffers.
-function pixelDigest(directory: string, row: Capture) {
+export function verifiedImage(directory: string, row: Capture) {
   const file = row.screenshot
   if (!file || !/^[a-zA-Z0-9_-][a-zA-Z0-9_.-]{0,192}\.png$/.test(file)) return
   try {
@@ -88,10 +88,15 @@ function pixelDigest(directory: string, row: Capture) {
       .update(width + 'x' + height + ':')
       .update(image.data)
       .digest('hex')
-    return { pixels, fileHash: digest(png) }
+    return { pixels, fileHash: digest(png), image }
   } catch {
     return
   }
+}
+
+function pixelDigest(directory: string, row: Capture) {
+  const decoded = verifiedImage(directory, row)
+  if (decoded) return { pixels: decoded.pixels, fileHash: decoded.fileHash }
 }
 
 function systemSummary(project: Project) {
@@ -113,7 +118,7 @@ function systemSummary(project: Project) {
 
 // These are navigation hints for the critic, not a classification of whether a
 // journey works. A shared requirement links even unrelated screen IDs.
-function priorities(project: Project, nodes: ReturnType<typeof indexProduct>['nodes']) {
+export function priorities(project: Project, nodes: ReturnType<typeof indexProduct>['nodes']) {
   const starts = new Set(project.directions.map((d) => d.start))
   const shared = new Set<string>()
   const roles = new Map<string, string[]>()

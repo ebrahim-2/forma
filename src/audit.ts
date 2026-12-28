@@ -1,10 +1,10 @@
-import { createHash } from 'node:crypto'
+import { peerOverview } from './consistency.ts'
 import { z } from 'zod'
 import { revision, slug, targetSchema } from './validate.ts'
 import type { Store } from './store.ts'
 import type { Source, Target } from './types.ts'
 import type { Scene } from './audit-observe.ts'
-import { policyFrom, reviewColors, reviewSystem } from './audit-system.ts'
+import { auditFingerprint, policyFrom, reviewColors, reviewSystem } from './audit-system.ts'
 import {
   compareDirections,
   groupBy,
@@ -75,7 +75,7 @@ function ordered(items: AuditFinding[]) {
   return result
 }
 
-export async function runAudit(store: Store, args: AuditArgs) {
+export async function runAudit(store: Store, args: AuditArgs, options: { peers?: boolean } = {}) {
   const { id, revision: requested, targets = [], limit, offset = 0 } = auditArgs.parse(args)
   const { revision } = store.summary(id, requested)
   const source = store.source(id, revision)
@@ -84,17 +84,13 @@ export async function runAudit(store: Store, args: AuditArgs) {
   const { resolveTarget } = await import('./render.ts')
   const { views, states } = targetsFor(source, targets, resolveTarget)
   const { captureAudit } = await import('./audit-observe.ts')
-  const { cases, renderer } = await captureAudit(source, views)
+  const { cases, renderer } = await captureAudit(source, views, options.peers ? 'combined' : 'audit')
+  const peerScenes: Scene[] = []
   const scenes: Scene[] = []
   const recorded = new Map<string, AuditFinding>()
   const add = (issue: AuditIssue) => {
     const key = issue.target.key
-    // Scope exceptions to the measured evidence, including environment,
-    // selector and dimensions. A changed measurement needs fresh judgment.
-    const fingerprint = createHash('sha256')
-      .update(JSON.stringify([1, id, issue]))
-      .digest('hex')
-      .slice(0, 24)
+    const fingerprint = auditFingerprint(id, issue)
     recorded.set(fingerprint, { key, fingerprint, ...issue })
   }
   for (const [i, item] of cases.entries()) {
@@ -109,7 +105,10 @@ export async function runAudit(store: Store, args: AuditArgs) {
       })
       continue
     }
-    const { scene, layout } = item
+    const { layout } = item
+    const scene = options.peers
+      ? { ...item.scene, elements: item.scene.elements.filter((n) => !n.consistency?.extra) }
+      : item.scene
     scenes.push(scene)
     const standard =
       target.width === scene.direction.width &&
@@ -141,6 +140,8 @@ export async function runAudit(store: Store, args: AuditArgs) {
     // Stress views test platform and layout. Do not count them as new
     // examples of a visual trope or redundant color.
     if (standard || targets.length) {
+      if (options.peers)
+        peerScenes.push({ ...item.scene, elements: item.scene.elements.filter((n) => n.consistency) })
       reviewComposition(scene, add)
       reviewColors(scene, add)
     }
@@ -208,6 +209,9 @@ export async function runAudit(store: Store, args: AuditArgs) {
     recurring,
     comparisons,
     components,
+    ...(options.peers
+      ? { consistency: peerOverview(source, revision, peerScenes, scenes.length === views.length) }
+      : {}),
     exceptions,
     limitations: [
       'A clean audit does not establish design quality, accessibility conformance or native implementation. Review the actual journey and failure recovery.',

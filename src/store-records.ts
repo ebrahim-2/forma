@@ -34,6 +34,7 @@ const evidenceSchema = z.strictObject({
 
 export type Row = Revision & { seq: number; project: Project; checksum: string }
 export type EventMap = {
+  comparison: import('./taste.ts').Comparison
   layout: import('./review-pages.ts').ReviewLayout
   comment: Omit<Comment, 'resolved' | 'stale' | 'replies'>
   reply: Reply & { commentId: string }

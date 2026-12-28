@@ -211,6 +211,23 @@ test('CLI and MCP return the same contact list and a usable snapshot reference',
     new StdioClientTransport({ command: process.execPath, args: [...args, 'mcp'], cwd: base, env }),
   )
   try {
+    const names = new Set((await client.listTools()).tools.map((t) => t.name))
+    for (const tool of ['patterns', 'art-review', 'consistency', 'studies', 'taste', 'learn', 'simulate'])
+      assert(names.has('forma_' + tool))
+    const exportReview = (out: string) =>
+      client.callTool({ name: 'forma_art-review', arguments: { id, revision, task: 'Choose a table', out } })
+    assert((await exportReview('../outside')).isError)
+    assert(!(await exportReview('independent')).isError)
+    assert.equal(
+      JSON.parse(readFileSync(join(store.root, 'workspace', 'independent', 'response.json'), 'utf8'))
+        .observations.length,
+      12,
+    )
+    for (const op of ['patterns', 'taste']) {
+      const response = await client.callTool({ name: 'forma_' + op, arguments: { id, revision } })
+      assert(!response.isError && Array.isArray(response.content))
+      assert.deepEqual(JSON.parse(response.content[0].text), cli(op, id, '--revision', revision))
+    }
     async function call(args: Record<string, unknown>) {
       const response = await client.callTool({
         name: 'forma_design-review',
@@ -277,4 +294,93 @@ test('CLI and MCP return the same contact list and a usable snapshot reference',
   } finally {
     await client.close()
   }
+})
+
+test('a fresh critic receives neutral frames and returns findings bound to the exact review run', async (t) => {
+  const { store, id, revision, starts, publish, source, rows, dir } = fixture(t)
+  const run = publish()
+  store.saveWork(id, revision, {
+    kind: 'verification',
+    summary: 'Test',
+    ok: true,
+    at: run.at,
+    cases: 12,
+    audited: 12,
+    counts: { error: 0, warning: 0, review: 0, excepted: 0 },
+    issues: [],
+  })
+  const out = join(store.root, 'neutral')
+  const task = 'Find a room and recover when the first is unavailable.'
+  const exportBundle = () => execute(store, 'art-review', { id, revision, task, out })
+  await exportBundle()
+  await assert.rejects(exportBundle(), /already exists/)
+  const json = readFileSync(join(out, 'response.json'), 'utf8')
+  const spec = JSON.parse(json)
+  assert(!json.includes(id) && !json.includes(revision))
+  for (const d of source.project.directions) {
+    assert(!json.includes(d.rationale))
+    assert(!json.includes(d.start))
+  }
+  assert.equal(spec.observations.length, 12)
+  assert.equal(readdirSync(out).length, 14)
+  for (const row of spec.observations) {
+    assert.match(row.frame, /^[A-C]-[1-4]$/)
+    PNG.sync.read(readFileSync(join(out, row.frame + '.png')))
+    row.evidence = 'The next action is visible.'
+  }
+  Object.assign(spec, { decision: 'revise', summary: 'Clarify availability', tradeoff: 'Less context.' })
+  const decode = (answer: unknown = spec) =>
+    execute(store, 'art-review', {
+      id,
+      revision,
+      spec: answer,
+      method: 'independent',
+      reviewer: 'Design reviewer',
+    }) as Promise<any>
+  await assert.rejects(decode(), /repair/)
+  spec.observations[0].repair = 'Use a text label for status.'
+  await assert.rejects(decode({ ...spec, observations: spec.observations.slice(1) }), /every frame/)
+  await assert.rejects(decode({ ...spec, task: 'A different task' }), /does not match/)
+  const { report, saved } = await decode()
+  assert.equal(saved, false)
+  assert(starts.includes(report.findings[0].key))
+  assert.equal(report.blind.observations[0].key, report.findings[0].key)
+  assert.equal(store.summary(id).work.length, 1)
+  await assert.rejects(
+    execute(store, 'contribute', { id, revision, report: { ...report, findings: [], decision: 'present' } }),
+    /match the decoded/,
+  )
+  await assert.rejects(
+    execute(store, 'contribute', { id, revision, report: { ...report, decision: 'present' } }),
+    /match the decoded/,
+  )
+  const result = (await execute(store, 'contribute', { id, revision, report })) as any
+  assert.equal(result.phase, 'repair')
+  assert.equal(store.summary(id).approvals.length, 0)
+  publish()
+  await assert.rejects(decode(), /does not match/)
+  writeFileSync(join(dir, rows[0].screenshot!), 'broken')
+  await assert.rejects(execute(store, 'art-review', { id, revision, task, out: out + '-again' }), /damaged/)
+  assert(!readdirSync(store.root).includes('neutral-again'))
+})
+
+test('art review respects direction scope, target parity, and stale revisions', async (t) => {
+  const { id, revision, store, publish, rows, starts, source } = fixture(t)
+  const out = join(store.root, 'blinded')
+  const generate = (targets?: string[]) =>
+    execute(store, 'art-review', { id, revision, out, task: 'Compare.', targets }) as Promise<any>
+  await assert.rejects(generate(), /full check/)
+  publish()
+  await assert.rejects(generate(starts.slice(1)), /every active/)
+  await assert.rejects(generate([...starts, starts[0]]), /Repeated/)
+  const different = structuredClone(rows)
+  different[0].target.theme = 'dark'
+  publish(different)
+  await assert.rejects(generate(), /same viewport/)
+  publish()
+  store.approve(id, revision, 'direction:book', 'Keep this view.')
+  await assert.rejects(generate(starts), /scope/)
+  assert.equal((await generate()).captures, 4)
+  store.propose(id, revision, source, 'Next draft', 'next')
+  await assert.rejects(generate(), /Stale/)
 })

@@ -10,6 +10,14 @@ const source = z.strictObject({
   finding: line,
   tradeoff: line,
   kind: z.enum(['reference', 'observation', 'assumption']),
+  pattern: z
+    .strictObject({
+      id: slug,
+      stage: z.enum(['entry', 'decision', 'commit', 'recovery', 'outcome']),
+      adapt: line,
+      verify: line,
+    })
+    .optional(),
 })
 export const contribution = z.discriminatedUnion('kind', [
   z.strictObject({
@@ -46,6 +54,26 @@ export const contribution = z.discriminatedUnion('kind', [
     ...common,
     kind: z.literal('assessment'),
     reviewer: line,
+    blind: z
+      .strictObject({
+        seed: z.uuid(),
+        task: line,
+        responseHash: z.string().regex(/^[0-9a-f]{64}$/),
+        fingerprint: z.string().regex(/^[a-f0-9]{64}$/),
+        checkedAt: z.iso.datetime(),
+        observations: z
+          .array(
+            z.strictObject({
+              frame: z.string().regex(/^[A-Z]-[1-6]$/),
+              key: stateKey,
+              evidence: line,
+              repair: line.optional(),
+            }),
+          )
+          .min(1)
+          .max(48),
+      })
+      .optional(),
     method: z.enum(['independent', 'self']),
     inspected: z.array(stateKey).min(1).max(500),
     decision: z.enum(['revise', 'present']),
@@ -77,6 +105,28 @@ export type Inspection = {
   cases: number
   audited: number
   issues: { code: string; key?: string; detail: string; repair?: string }[]
+  simulations?: {
+    passed: boolean
+    checks: {
+      task: number
+      key: string
+      profile: string
+      completed: number
+      assertions: number
+      passed: boolean
+      warnings: number
+    }[]
+    issues: Inspection['issues']
+  }
+  consistency?: {
+    typography?: { checked: number; unsupported: number; limited: boolean }
+    measured: number
+    compared: number
+    unpaired: number
+    complete: boolean
+    total: number
+    findings: Inspection['issues']
+  }
   counts: { error: number; warning: number; review: number; excepted: number }
 }
 export type WorkEntry = {

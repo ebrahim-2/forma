@@ -156,5 +156,41 @@ test(
     const copy = new Store(join(temp, 'copy'))
     copy.recover(store.backup(id, join(temp, 'backup')).path)
     assert.deepEqual(packet(copy, id), packet(store, id))
-  }
+  },
+)
+
+test(
+  'saved task assertions block an otherwise passing preview until the data is corrected',
+  { timeout: 120000 },
+  async (t) => {
+    const root = mkdtempSync(join(tmpdir(), 'forma-trial-'))
+    t.after(() => rmSync(root, { recursive: true, force: true }))
+    const store = new Store(root)
+    const draft = readSource(dir)
+    const task = {
+      key: 'room-find/ready',
+      steps: [{ assert: '[data-id=floor]', contains: 'A room that does not exist' }],
+    }
+    draft.files['simulation.json'] = Buffer.from(JSON.stringify([task]))
+    const first = store.create(draft, 'trial')
+    const advance = (revision: string) =>
+      execute(store, 'run', { id, revision, mode: 'advance' }) as Promise<any>
+    const failed = await advance(first.revision)
+    assert.equal(failed.phase, 'repair')
+    assert.equal(failed.checks.simulations.passed, false)
+    assert.equal(failed.checks.simulations.checks.length, 1)
+    assert.match(failed.checks.issues[0].code, /^simulation-/)
+    assert.equal(reportFor(store, id, first.revision).ok, true)
+    assert.equal(store.summary(id).reviews.length, 0)
+    task.steps[0].contains = '1'
+    draft.files['simulation.json'] = Buffer.from(JSON.stringify([task]))
+    const next = store.propose(id, first.revision, draft, 'Verify actual room', 'updated')
+    const verified = await advance(next.revision)
+    assert.equal(verified.phase, 'assess', JSON.stringify(verified.checks.simulations))
+    assert.equal(verified.checks.simulations.passed, true)
+    assert.equal(verified.checks.simulations.checks[0].assertions, 1)
+    assert(verified.checks.consistency.measured > 0)
+    assert(!verified.taste)
+    assert.match(verified.artDirector.export, /art-review/)
+  },
 )

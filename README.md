@@ -103,6 +103,12 @@ The desktop workspace supports windows of **1200 × 680** and larger. Designs ca
 
 On macOS, projects live in `~/Library/Application Support/dev.forma.studio/Library`. Other systems default to `.forma/` inside the checkout. Use an absolute `FORMA_HOME` for an isolated library. Use trusted project sources and fictional data when sharing examples. See [backup and recovery](docs/storage.md) and [security reporting](SECURITY.md).
 
+## Compare before committing to a direction
+
+Ask Codex to show three ways to complete one task, then try what happens when it goes wrong. Forma can [group research by behavior](docs/patterns.md), [play early studies](docs/studies.md), [test a recovery](docs/simulation.md) and [compare rendered type and components](docs/consistency.md). A fresh critic can review shuffled screenshots before seeing the design rationale.
+
+[Follow the creative review workflow](docs/creative-review.md) to use prior decisions and anonymous task results in the next design. Only a person can choose the direction and approve handoff.
+
 ## Explore further
 
 - **Design with Codex** — [Workflow](docs/workflow.md) · [Canvas pages](docs/canvas-authoring.md) · [Design systems](docs/system-authoring.md) · [Forma Design Language](docs/fdl.md)

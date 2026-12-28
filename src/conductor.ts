@@ -1,3 +1,4 @@
+import { creativeTools, verifySimulations } from './creative-run.ts'
 import { bridgeChanges } from './bridge-store.ts'
 import { createHash } from 'node:crypto'
 import { join } from 'node:path'
@@ -11,12 +12,13 @@ import type { Inspection, Contribution } from './work-journal.ts'
 import { contribution, workOps } from './work-journal.ts'
 import { reportFor, reportDir, runCheck } from './core.ts'
 
-function signature(s: Summary, at?: string, updates?: ReturnType<typeof bridgeChanges>) {
+function signature(s: Summary, at?: string, updates?: ReturnType<typeof bridgeChanges>, learning?: string) {
   return createHash('sha256')
     .update(
       JSON.stringify([
         s.revision,
         s.latest,
+        learning,
         s.work[0]?.id,
         updates,
         s.layout?.id,
@@ -33,7 +35,7 @@ function signature(s: Summary, at?: string, updates?: ReturnType<typeof bridgeCh
 
 const roles = {
   research:
-    'Compare two relevant products or interaction patterns. Use authorized sources through Codex search. Record concrete behavior, tradeoffs and opportunities. Mark unverified ideas as assumptions and keep private brief details out of queries.',
+    'Compare two relevant products or interaction patterns. Label related observations with the same pattern ID and stage. Describe an adaptation and a test for each. Use authorized sources through Codex search. Record concrete behavior, tradeoffs and opportunities. Mark unverified ideas as assumptions and keep private brief details out of queries.',
   journey:
     'Define a measurable outcome, the steps to achieve it, an interruption and how to recover. Identify existing behaviors that must survive the change.',
   concepts:
@@ -57,7 +59,9 @@ export function packet(store: Store, id: string, rev?: string) {
   const p = s.project
   const updates = bridgeChanges(store, id)
   const drift = creativeBriefDrift(store, s, status.planning)
+  const tools = creativeTools(store, s, phase)
   const base = {
+    ...tools,
     id,
     revision: s.revision,
     phase,
@@ -66,7 +70,12 @@ export function packet(store: Store, id: string, rev?: string) {
     waitingForHuman: status.waiting,
     selected: s.selected,
     ...(drift && { creativeBriefDrift: drift }),
-    cursor: signature(s, report?.runs?.[0]?.at ?? report?.at, updates),
+    cursor: signature(
+      s,
+      report?.runs?.[0]?.at ?? report?.at,
+      updates,
+      'taste' in tools ? tools.taste?.latest : undefined,
+    ),
     ...(updates.length ? { studioUpdates: updates, studioCommand: 'review_status ' + id } : {}),
   }
   const task = {
@@ -212,9 +221,11 @@ async function verify(store: Store, s: Summary) {
   const baseline = s.history.find((h) => h.revision === revision)?.parent ?? undefined
   const qa = await runCheck(store, id, revision, [], baseline)
   const { runAudit } = await import('./audit.ts')
-  const audit = await runAudit(store, { id, revision })
-  const ok = qa.ok && audit.ok
+  const audit = await runAudit(store, { id, revision }, { peers: true })
+  const simulations = await verifySimulations(store, id, revision)
+  const ok = qa.ok && audit.ok && simulations?.passed !== false
   const issues: Inspection['issues'] = [
+    ...(simulations?.issues ?? []),
     ...qa.findings.map((f) => ({ code: f.code, key: f.key, detail: f.message })),
     ...audit.findings
       .filter((f) => f.severity === 'error')
@@ -230,12 +241,30 @@ async function verify(store: Store, s: Summary) {
       ' states checked, ' +
       audit.rendered +
       ' audit views. ' +
+      (simulations ? simulations.checks.length + ' task profiles. ' : '') +
       (ok && !qa.reviewBlocked ? 'Ready for visual critique.' : 'Resolve the blocking findings.'),
     ok,
     at: qa.at,
     cases: qa.cases.length,
     audited: audit.rendered,
     counts: audit.summary,
+    ...(simulations && { simulations }),
+    ...(audit.consistency && {
+      consistency: {
+        typography: audit.consistency.typography,
+        measured: audit.consistency.measured,
+        compared: audit.consistency.compared,
+        unpaired: audit.consistency.unpaired,
+        complete: audit.consistency.complete,
+        total: audit.consistency.total,
+        findings: audit.consistency.findings.map((f) => ({
+          key: f.target.key,
+          code: f.code,
+          detail: f.evidence,
+          repair: f.repair,
+        })),
+      },
+    }),
     issues: issues.slice(0, 30),
   }
   const official = reportFor(store, id, revision)
@@ -245,6 +274,10 @@ async function verify(store: Store, s: Summary) {
 export async function workOperation(store: Store, op: string, input: unknown) {
   if (op === 'contribute') {
     const { id, revision, report } = z.strictObject(workOps.contribute[1]).parse(input)
+    if (report.kind === 'assessment' && report.blind) {
+      const { verifyArtReport } = await import('./art-review.ts')
+      verifyArtReport(store, id, revision, report)
+    }
     const saved = store.saveWork(id, revision, report, reportFor(store, id, revision))
     return { saved: saved.id, ...packet(store, id) }
   }

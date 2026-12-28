@@ -32,7 +32,9 @@ jobs:
         run: |
           npm ci
           npm run check
-          node --import tsx --test tests/canvas-camera.test.ts tests/canvas-layout.test.ts tests/work-retry.test.ts
+          node --import tsx --test --test-concurrency=2 \
+            tests/canvas-camera.test.ts tests/canvas-layout.test.ts tests/work-retry.test.ts \
+            tests/design-review.test.ts tests/patterns.test.ts tests/taste.test.ts
 
   test:
     name: macOS studio and desktop

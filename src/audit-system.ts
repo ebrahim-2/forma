@@ -1,8 +1,18 @@
+import { createHash } from 'node:crypto'
 import { z } from 'zod'
 import { slug } from './validate.ts'
 import type { Source } from './types.ts'
-import { groupBy, type RecordIssue } from './audit-review.ts'
+import { groupBy, type AuditIssue, type RecordIssue } from './audit-review.ts'
 import type { Scene, Sample } from './audit-observe.ts'
+
+// Exceptions are scoped to the measured evidence, including environment,
+// selector and dimensions. A changed measurement needs fresh judgment.
+export function auditFingerprint(id: string, issue: AuditIssue) {
+  return createHash('sha256')
+    .update(JSON.stringify([1, id, issue]))
+    .digest('hex')
+    .slice(0, 24)
+}
 
 const property = z.enum([
   'color',
@@ -94,7 +104,7 @@ function cohort({ scene, node }: Instance) {
   ])
 }
 
-export function reviewSystem(scenes: Scene[], policy: Policy, complete: boolean, add: RecordIssue) {
+function indexInstances(scenes: Scene[]) {
   const all: Instance[] = []
   for (const scene of scenes) {
     for (const node of scene.elements) {
@@ -103,7 +113,11 @@ export function reviewSystem(scenes: Scene[], policy: Policy, complete: boolean,
         all.push({ scene, node, component: node.role + '.' + node.family, inferred: true })
     }
   }
-  const groups = groupBy(all, (i) => JSON.stringify([i.scene.direction.id, i.component, i.inferred]))
+  return groupBy(all, (i) => JSON.stringify([i.scene.direction.id, i.component, i.inferred]))
+}
+
+export function reviewSystem(scenes: Scene[], policy: Policy, complete: boolean, add: RecordIssue) {
+  const groups = indexInstances(scenes)
   const summary = []
   for (const instances of groups.values()) {
     const first = instances[0]
@@ -163,6 +177,17 @@ export function reviewSystem(scenes: Scene[], policy: Policy, complete: boolean,
       variations,
     })
   }
+  reviewBindings(scenes, policy, complete, add, groups)
+  return summary
+}
+
+export function reviewBindings(
+  scenes: Scene[],
+  policy: Policy,
+  complete: boolean,
+  add: RecordIssue,
+  groups = indexInstances(scenes),
+) {
   for (const rule of policy.components) {
     const available = scenes.filter((s) => s.direction.id === rule.direction)
     if (!available.length) continue
@@ -245,7 +270,6 @@ export function reviewSystem(scenes: Scene[], policy: Policy, complete: boolean,
       }
     }
   }
-  return summary
 }
 
 // A close match is evidence for review only. Semantic color roles must be

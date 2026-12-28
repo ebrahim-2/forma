@@ -87,7 +87,7 @@ function hex(c: Color) {
 
 // Average all pixels in normalized cells. The edge grid and the source
 // palette are measured separately so recoloring and rearranging can be examined independently.
-function measure(png: PNG, sha256: string) {
+export function measure(png: PNG, sha256: string) {
   const { width, height, data } = png
   const palette = new Map<number, Color>()
   const grid = new Float64Array(size * size * 3)
@@ -182,7 +182,7 @@ function overlap(a: Map<number, number> | null, b: Map<number, number> | null) {
   return ratio(result)
 }
 
-function compare(design: Measurement, other: Measurement) {
+export function compare(design: Measurement, other: Measurement) {
   const a = design.view,
     b = other.view
   const samePixels = a.width === b.width && a.height === b.height && design.pixels === other.pixels
@@ -270,18 +270,13 @@ async function preview(source: Source, input: Target) {
   }
 }
 
-export async function referenceOperation(
-  store: Store,
-  op: string,
-  a: unknown,
+export async function measureReferences(
+  sources: z.infer<typeof supplied>[],
   access: (s: string) => string,
 ) {
-  if (op !== 'references') throw Error('Unknown reference operation')
-  const { id, revision, sources, ...view } = z.strictObject(input).parse(a)
-  const source = store.source(id, revision)
   const { PNG } = await import('pngjs')
   let total = 0
-  const references = sources.map(({ image, ...metadata }) => {
+  return sources.map(({ image, ...metadata }) => {
     const path = access(image)
     const bytes = localPng(path)
     if (
@@ -306,6 +301,19 @@ export async function referenceOperation(
       measurement: measure(PNG.sync.read(bytes), digest(bytes)),
     }
   })
+}
+
+export async function referenceOperation(
+  store: Store,
+  op: string,
+  a: unknown,
+  access: (s: string) => string,
+) {
+  if (op !== 'references') throw Error('Unknown reference operation')
+  const { id, revision, sources, ...view } = z.strictObject(input).parse(a)
+  const source = store.source(id, revision)
+  const { PNG } = await import('pngjs')
+  const references = await measureReferences(sources, access)
   const { target, bytes } = await preview(source, view)
   const design = measure(PNG.sync.read(bytes), digest(bytes))
   const comparisons = references.map(({ metadata, measurement }) => ({

@@ -12,13 +12,17 @@ Read the current brief, the product in use and any constraints the person set. S
 
 Use existing assets when appropriate. Ground a new motif in a product detail the audience recognizes. Observe at least one non-obvious interaction from a comparable product when research is in scope. Note what would fail if transplanted here. Keep private project details out of external searches. Never upload a private reference to compare it.
 
+## Compare the evidence
+
+Use `F patterns PROJECT` to find what is supported by multiple citations and what still needs investigation. Read `F taste PROJECT` for project-specific reasons. For significant design work, use `F studies PROJECT --revision SHA --key screen/state --spec @studies.json --out NEW_DIR` and inspect both states per idea at 100%. Read [creative review](../../../docs/creative-review.md) for the research, measurement and independent critique procedures.
+
 ## Prototype a complete decision
 
 Before multiplying screens, play through the entry, commitment, setback and recovery. Hold the task, data, constraints and device constant across alternatives. Use one source for quantities, labels, prices, time ranges, action availability and summaries. Check a change propagates everywhere. Preserve the user's inputs, make the consequences of the next action visible and offer a safe way back.
 
 Start from the decisive screen. At actual size, the primary action, relevant object, state and cost of a mistake should be legible. At thumbnail size, see what wins attention. Remove an element and compare the result. A large decorative header may earn its place in discovery and slow down a returning operator. Use motion to explain where something went. Check the settled frame and reduced-motion experience.
 
-Design the typography with actual content in each script. Check long names, mixed-script strings, numbers, prices, ambiguous dates, clipping and one-handed use. Arabic needs connected letterforms, correct control order and bidirectional isolation of ranges. Test what the pixels say. Requested locale, theme and scale can differ from what the prototype renders.
+Design the typography with actual content in each script. Compare native style declarations and registered font files to computed roles, including form controls. Inspect `typography` in `F consistency PROJECT` and investigate unsupported weights before compensating with a different font size. Recheck in the target engine at the same density. Check long names, mixed-script strings, numbers, prices, ambiguous dates, clipping and one-handed use. Arabic needs connected letterforms, correct control order and bidirectional isolation of ranges. Test what the pixels say. Requested locale, theme and scale can differ from what the prototype renders.
 
 For one project, use semantic roles for text, action, surface, selection, status, density, icon and motion. Document the shared controls and their states in `library`. Reuse the approved direction's roles when expanding. Use `F system PROJECT` and measurements from `F observe` to compare actual usage in a dense view, a sparse view and a failure state. Record deliberate exceptions with reasons. Reusing a color everywhere can erase priority.
 
