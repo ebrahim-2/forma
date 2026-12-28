@@ -61,7 +61,7 @@ Open [localhost on port 4318](http://127.0.0.1:4318) on the same computer. An em
 ### Review one change
 
 1. Double-click an artboard to play it. Press **C** on the canvas to pin feedback.
-2. Choose **Ask Codex** on a selected element. Inspect what would be shared before sending. **Edit label locally** works without a model.
+2. Choose **Ask Codex** on a selected element. Inspect what would be shared before sending. **Edit label locally** works without a model. Both actions in the Mac app require the [connected source folder](#connect-codex).
 3. Compare the proposed draft with the original. Choose **Keep change** or **Discard draft**. [Review the data flow](docs/codex-canvas.md#what-is-shared).
 
 Open **Quick actions** with **⌘⇧P** or **Ctrl+Shift+P** to jump to a studio, a review tool or an appearance setting. **⌘K** searches projects on Home and finds artboards on Canvas. Switch between System, Light and Dark without changing a prototype’s theme.
@@ -84,6 +84,8 @@ Keep the checkout in a permanent folder. On macOS, run the setup command there a
 ```
 
 The script checks the authoring tools and links the [Forma skill](skills/forma/SKILL.md) into `~/.codex/skills/forma`. Use `./Disconnect\ Forma.command` from the same folder to remove the link. Your projects stay on disk.
+
+**If setup works in Terminal but the Mac app cannot find Node or Codex**, check the [desktop tool locations](docs/desktop.md#desktop-tool-locations). You can also use the local browser studio from the same checkout.
 
 > $forma Design an app for finding a quiet place to study. Show three interactive directions. Let me try a full venue, a denied location request and a lost connection. Wait for me to choose a direction.
 

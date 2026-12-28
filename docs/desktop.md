@@ -16,6 +16,12 @@ The active agent reads the ticket, saves a working brief and records its assumpt
 
 The desktop app and the authoring tools use a common local library. An agent only sees what it reads through the library and what you provide in chat. A transient selection or text field in a live prototype is not shared back automatically. Pin a comment to identify the control and describe what happened. The CLI can reproduce a named state and inspect the DOM after recorded interaction steps.
 
+## Desktop tool locations
+
+Reviewing examples and pinning comments work offline. To edit labels or request drafts from the Mac app, [connect a source checkout](../README.md#connect-codex) and keep it in place. Only direct AI requests require a signed-in Codex CLI.
+
+The app uses a fixed search path for authoring tools. It checks the default fnm directory (`~/.local/share/fnm/aliases/default/bin`), `/opt/homebrew/bin` and `/usr/local/bin` before the bundled ChatGPT tool directories and system paths. The first Node installation must be version 24.13 or newer. If you use a shell-only version manager, run `command -v node` and `command -v codex` in Terminal to compare their locations. Use a supported installation location or start the [browser studio](../README.md#quick-start) from that Terminal.
+
 ## Runtime
 
 - Rust opens the shared database and serves project snapshots, images and reviewer operations on worker threads. The review window runs the local React bundle in Apple WebKit. Offline review needs no listening server, shell or Node process. Explicit authoring actions invoke a fixed Node worker in the locally installed skill. [Connection and draft workflow](codex-canvas.md).
@@ -60,7 +66,9 @@ codesign --verify --deep --strict src-tauri/target/release/bundle/macos/Forma.ap
 
 `desktop:seed` stages checked-in samples and checks every default state. Real projects stay outside the package. Rebuild the notices after dependency or asset changes with `node --import tsx scripts/desktop-notices.ts`.
 
-`desktop:check` compiles a test-only WebKit probe. It uses a private copy of the packaged resources and refuses to run without a marked test library. This command and the release build use the same target folder. Run the normal `desktop:build` last before copying the app. Only the local ad hoc signing path was exercised. Public distribution, notarization and updating are outside this build.
+`desktop:check` compiles a test-only WebKit probe. It uses a private copy of the packaged resources and refuses to run without a marked test library. This command and the release build use the same target folder. Run the normal `desktop:build` last before copying the app.
+
+The [public Mac preview](../README.md#get-forma-for-mac) uses an ad hoc signature. It has no Apple notarization ticket or automatic updater. If macOS blocks launch, try the local browser studio or build from source. See the [release guide](release.md) for the separate Developer ID signing and notarization process.
 
 ## Scope
 
