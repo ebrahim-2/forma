@@ -58,6 +58,30 @@ test('Reject disconnected controls and excessive inputs', () => {
   )
 })
 
+test('Milestones keeps exact endpoints across durations while sampling the timeline', async () => {
+  const prove = (durationMs: number) => {
+    const scene = { ...presetScene('steps'), durationMs }
+    return proveMotion(scene, rive(scene), rive(scene, true))
+  }
+  const fast = await prove(100)
+  const regular = await prove(400)
+  assert.equal(fast.report.verifiedCombinations, 8)
+  assert.deepEqual(fast.report.inputChanges, regular.report.inputChanges)
+  assert.deepEqual(fast.images['active.png'], regular.images['active.png'])
+  assert.deepEqual(fast.images['idle.png'], regular.images['idle.png'])
+})
+
+test('A single pixel differing by one channel level still fails the reduced motion proof', async () => {
+  const scene = signals(2)
+  scene.layers[0] = {
+    name: 'pixel', shape: 'rect', x: 5.5, y: 5.5, width: 1, height: 1, fill: '#ff5555',
+    keys: [{ at: 1, fill: '#113377' }],
+  }
+  const altered = structuredClone(scene)
+  altered.layers[0].keys![0].fill = '#113378'
+  await assert.rejects(proveMotion(scene, rive(scene), rive(altered, true)), /Reduced state differs for input/)
+})
+
 test(
   'Every preset exports a checked motion pack with a safe preview and a real binary',
   { timeout: 90000 },

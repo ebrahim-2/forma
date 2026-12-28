@@ -45,7 +45,7 @@ export async function proveMotion(scene: Scene, normal: Buffer, reduced: Buffer)
         const { default: Rive } = (await import(entry)) as typeof import('@rive-app/canvas-advanced')
         const runtime = await Rive({ locateFile: () => '/rive.wasm' })
         const results: Capture[] = []
-        const combinations = new Map<number, string>()
+        const combinations = new Map<number, Uint32Array>()
         for (const [i, bytes] of files.entries()) {
           const file = await runtime.load(Uint8Array.from(bytes), undefined, false)
           if (!file) throw Error('Rive could not load the animation')
@@ -66,10 +66,18 @@ export async function proveMotion(scene: Scene, normal: Buffer, reduced: Buffer)
           const canvas = document.createElement('canvas')
           canvas.width = width
           canvas.height = height
+          // Set the readback hint before Rive obtains the context. Switching
+          // rasterizers mid-proof can change antialiasing on curved edges.
+          const context = canvas.getContext('2d', { willReadFrequently: true })
+          if (!context) throw Error('Cannot read Rive canvas pixels')
           const renderer = runtime.makeRenderer(canvas)
+          const rgba = () => new Uint32Array(context.getImageData(0, 0, width, height).data.buffer)
+          const matches = (expected: Uint32Array | undefined) =>
+            expected && rgba().every((pixel, index) => pixel === expected[index])
           const states: string[] = [],
             images: string[] = [],
             isolated: string[] = []
+          let idle: Uint32Array | undefined
           const draw = () => {
             renderer.clear()
             renderer.save()
@@ -77,43 +85,44 @@ export async function proveMotion(scene: Scene, normal: Buffer, reduced: Buffer)
             renderer.restore()
             renderer.flush()
             runtime.resolveAnimationFrame()
+          }
+          // Rive consumes a transition before applying its timeline. Seek the
+          // endpoint in a single step so a sequence of interpolated transforms
+          // cannot leave rounding differences on antialiased edges.
+          const advance = (ticks: number, reached?: string[]) => {
+            machine.advanceAndApply(ticks / 60)
+            if (reached)
+              for (let j = 0; j < machine.stateChangedCount(); j++)
+                reached.push(machine.stateChangedNameByIndex(j))
+          }
+          const capture = () => {
+            draw()
             return canvas.toDataURL('image/png')
           }
-          // Use exact 60 Hz steps. A transition is evaluated before its timeline advances.
-          const end = i === 0 ? duration : 4
+          const reduced = i === 1
           for (const stage of [0, 1, 2]) {
             for (const input of buttons) input.value = stage === 1
-            const stops =
-              stage === 0
-                ? [1]
-                : i === 1
-                  ? [0, end]
-                  : stage === 1
-                    ? [Math.round(end * 0.25), Math.round(end * 0.5), Math.round(end * 0.75), end + 1]
-                    : [end + 1]
-            for (let tick = 0; tick <= stops[stops.length - 1]; tick++) {
-              machine.advanceAndApply(1 / 60)
-              for (let j = 0; j < machine.stateChangedCount(); j++)
-                states.push(machine.stateChangedNameByIndex(j))
-              if (!stops.includes(tick)) continue
-              images.push(draw())
-            }
+            advance(1, states)
+            if (stage !== 0 && reduced) images.push(capture())
+            advance(stage === 0 ? 1 : reduced ? 4 : duration + 1, states)
+            images.push(capture())
+            if (stage === 0 && buttons.length > 1) idle = rgba()
+          }
+          const settle = (reached?: string[]) => {
+            advance(1, reached)
+            if (!reduced) advance(duration + 1, reached)
           }
           if (buttons.length > 1) {
             for (const [index, input] of buttons.entries()) {
               for (const value of [true, false]) {
                 input.value = value
                 const reached: string[] = []
-                for (let tick = 0; tick <= (i ? 0 : end + 1); tick++) {
-                  machine.advanceAndApply(1 / 60)
-                  for (let j = 0; j < machine.stateChangedCount(); j++)
-                    reached.push(machine.stateChangedNameByIndex(j))
-                }
+                settle(reached)
                 if (reached.length !== 1 || reached[0] !== controls[index].states[value ? 1 : 2])
                   throw Error('Rive input did not switch its own layer: ' + input.name)
-                const image = draw()
-                if (value) isolated.push(image)
-                else if (image !== images[0]) throw Error('Rive input did not reset: ' + input.name)
+                draw()
+                if (value) isolated.push(canvas.toDataURL('image/png'))
+                else if (!matches(idle)) throw Error('Rive input did not reset: ' + input.name)
               }
             }
             // The runs above cover all-off, all-on and each singleton. Check
@@ -123,12 +132,26 @@ export async function proveMotion(scene: Scene, normal: Buffer, reduced: Buffer)
               buttons.forEach((input, index) => {
                 input.value = !!(mask & (1 << index))
               })
-              for (let tick = 0; tick <= (i ? 0 : end + 1); tick++) machine.advanceAndApply(1 / 60)
-              const frame = draw()
-              if (i === 0) combinations.set(mask, frame)
-              else if (frame !== combinations.get(mask))
+              settle()
+              draw()
+              if (i === 0) combinations.set(mask, rgba())
+              else if (!matches(combinations.get(mask)))
                 throw Error('Reduced state differs for input mask ' + mask)
             }
+          }
+          if (!reduced) {
+            // Replay at 60 Hz for the actual motion samples, independently of
+            // the terminal-pose comparisons above.
+            for (const input of buttons) input.value = false
+            settle()
+            for (const input of buttons) input.value = true
+            const stops = [0.25, 0.5, 0.75].map((fraction) => Math.round(duration * fraction))
+            const samples: string[] = []
+            for (let tick = 0; tick <= stops[2]; tick++) {
+              advance(1)
+              if (stops.includes(tick)) samples.push(capture())
+            }
+            images.splice(1, 0, ...samples)
           }
           results.push({ states, images, isolated })
           renderer.delete()
