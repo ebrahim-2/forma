@@ -1,6 +1,8 @@
 # Graphics and motion from Codex
 
-Compose a graphic or silent movie on the same Mac as Forma. Save editable layers, render a proof, then hand the composition to a teammate for a separate review. No app project, service account or running server is required.
+Your AI can compose a graphic or silent movie on the same Mac as Forma. Ask Codex to save editable layers and render a proof. You can review the result locally or share a copy with a teammate. No app project, service account or running server is required.
+
+> $forma Start a new movie called Opening credits from the Phase template. Change the first title to Orbit in purple (#4425cc). Show me the frame at two seconds before exporting the video.
 
 Run these examples from the repository after [installing the dependencies](../README.md). The CLI and desktop app share the local library. Set `FORMA_HOME` to a new directory before your first command for a separate test library. PNG, SVG and video exports need a local Chrome or Playwright Chromium installation. Rendering runs offline. Reading, editing and exchanging copies work without a browser.
 

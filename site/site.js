@@ -230,6 +230,7 @@ for (const dates of demo.querySelectorAll('fieldset')) {
 // A compact view of actual Forma CLI results for the bundled Meridian project.
 const results = {
   why: {
+    question: find('#query-question').textContent,
     command: 'why meridian --key guide-trail/full',
     rows: [...find('#query-output').querySelectorAll('dt')].map((el) => [
       el.textContent,
@@ -237,6 +238,7 @@ const results = {
     ]),
   },
   pages: {
+    question: 'Where is the sold-out screen on the canvas?',
     command: 'pages meridian --page all --key guide-trail/full',
     rows: [
       ['Artboard', 'Saturday full, one of 12 artboards on All screens.'],
@@ -244,7 +246,17 @@ const results = {
       ['Goal', 'Find the closest open day without losing the trail or the party size.'],
     ],
   },
+  context: {
+    question: 'What must stay the same when the hikers switch dates?',
+    command: 'context meridian --requirement recover --direction guide',
+    rows: [
+      ['Requirement', 'Keep both hikers on the same trail if a date fills up.'],
+      ['Field guide states', 'Saturday full and Trail pass.'],
+      ['Acceptance check', 'Move to Sunday and confirm that the same trail, time and two hikers appear on the pass.'],
+    ],
+  },
   impact: {
+    question: 'What could change if we update the action color?',
     command: 'impact meridian --token action --direction guide',
     rows: [
       ['Potential impact', 'Four states use a direction that defines the action token.'],
@@ -259,6 +271,7 @@ for (const button of queryTabs.querySelectorAll('button')) {
   button.addEventListener('click', () => {
     for (const tab of queryTabs.children) tab.setAttribute('aria-pressed', String(tab === button))
     const result = results[button.textContent]
+    find('#query-question').textContent = result.question
     find('#query-input').textContent = 'forma ' + result.command
     const dl = document.createElement('dl')
     for (const [label, text] of result.rows) {

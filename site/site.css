@@ -515,7 +515,7 @@ h1 span {
   border-top: 1px solid var(--line);
 }
 .story h2 {
-  font-size: clamp(44px, 4.42vw, 74px);
+  font-size: clamp(44px, 4.42vw, var(--title-max, 74px));
   letter-spacing: -0.038em;
   line-height: 1.03;
 }
@@ -730,6 +730,7 @@ output.unavailable {
   color: #a33b13;
 }
 .data {
+  --title-max: 60px;
   background: #13162e;
   color: #fff;
   --copy: #c5c7d9;
@@ -800,12 +801,21 @@ pre {
 .query-tabs button:hover {
   border-color: #d9d9fb;
 }
+#query-question {
+  margin: 22px var(--pad) 0;
+  font-size: 18px;
+  font-weight: 540;
+  letter-spacing: -0.02em;
+  line-height: 1.35;
+  text-wrap: pretty;
+}
 .command {
   display: flex;
   gap: 10px;
   overflow-wrap: anywhere;
   align-items: baseline;
-  margin: 22px var(--pad);
+  margin: 8px var(--pad) 22px;
+  color: #c5c7d9;
   line-height: 1.7;
 }
 .command span {
@@ -1531,6 +1541,7 @@ footer .brand img {
   }
   .query-tabs button {
     font-size: 13px;
+    padding-inline: 10px;
   }
   .setup p {
     font-size: 15px;
@@ -1540,6 +1551,10 @@ footer .brand img {
   }
 }
 @media (max-width: 370px) {
+  .query-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
   .actions .button {
     padding-inline: 11px;
     font-size: 13px;

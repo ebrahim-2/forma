@@ -1,12 +1,12 @@
 # <img src="ui/mark.svg" width="36" height="36" alt=""> Forma
 
-**A design canvas you can query from code.** You see screens, try interactions and pin feedback. Codex sees the same artboards as a graph of states, requirements, decisions and tests.
+**A design canvas your AI can query.** Give Codex a brief. It builds interactive screens, tests the flows and records the decisions behind them. You try the designs, pin feedback and choose what to keep.
 
-[Get the Mac app](#get-forma-for-mac) · [Live tour](https://ebrahim-2.github.io/forma/) · [Offline tour](https://github.com/ebrahim-2/forma/releases/download/v2.4.0/Forma-tour.html) · [Run locally](#quick-start) · [Query the canvas](#query-the-canvas) · [FDL](#forma-design-language) · [Architecture](#how-it-works) · [Contribute](CONTRIBUTING.md)
+[Get the Mac app](#get-forma-for-mac) · [Live tour](https://ebrahim-2.github.io/forma/) · [Offline tour](https://github.com/ebrahim-2/forma/releases/download/v2.4.0/Forma-tour.html) · [Run locally](#quick-start) · [Connect Codex](#connect-codex) · [How your AI queries the canvas](#how-your-ai-queries-the-canvas) · [FDL](#forma-design-language) · [Architecture](#how-it-works) · [Contribute](CONTRIBUTING.md)
 
 [![Forma Canvas with the Meridian project open. Four artboards show the walk selection, a sold-out Saturday, Sunday availability and the final pass. The left sidebar lists pages and artboards.](site/canvas.png)](site/canvas.png)
 
-*Meridian, one of seven bundled projects. The second artboard has a stable address, `guide-trail/full`. Move it anywhere on the board and the same query still finds it.*
+*Meridian, one of seven bundled projects. Move the second artboard anywhere on the canvas and your AI can still find it by its stable key, `guide-trail/full`.*
 
 ## Why I built Forma
 
@@ -16,9 +16,26 @@ Take the screen above. Saturday has sold out. The button says **Switch to Sunday
 
 I wanted that decision to live alongside the screen. So I built Forma with Codex around a shared project model. The agent can look up the decision, change the interaction, run the journey and bring back a draft. I can try it on the canvas, point to the exact element that feels wrong and decide what to keep. The next session can pick up from that revision.
 
-## Query the canvas
+<a id="query-the-canvas"></a>
 
-Start the [local studio](#quick-start) once to load the examples. In a second terminal at the repository root, run these read-only queries.
+## How your AI queries the canvas
+
+Once you [connect Codex](#connect-codex), try asking about the screen above in a fresh conversation.
+
+> $forma In Meridian, why do we offer Sunday when Saturday is full? What did we rule out?
+
+Codex can trace `guide-trail/full` to the recorded decision, `next-day`. It can explain why returning to the trail list would make both hikers choose their walk again, even if the original conversation is long gone.
+
+| What you ask about Meridian | Query your AI can use | What Forma returns |
+| --- | --- | --- |
+| Where is the sold-out screen? | `pages` | The position, size and open comment count for **Saturday full**, one of 12 artboards. |
+| Why do we offer Sunday? | `why` | The incoming action, the `recover` requirement, the `next-day` decision and the rejected alternative. |
+| What must stay the same when the hikers switch dates? | `context` | The pass must keep the same trail, time and two hikers. The requirement links to `guide-trail/full` and `guide-trail/pass` in the Field guide. |
+| What could change if we update the action color? | `impact` | Four candidate states in the Field guide. Codex can compare renders to check which ones actually changed. |
+
+### What Codex runs
+
+Forma exposes the artboards as a graph of states, requirements, decisions and tests. These are the read-only CLI calls behind the questions above. To reproduce them, start the [local studio](#quick-start) once to load the examples and open another terminal at the repository root.
 
 ```sh
 F=./skills/forma/scripts/forma
@@ -28,13 +45,6 @@ F=./skills/forma/scripts/forma
 "$F" context meridian --requirement recover --direction guide
 "$F" impact meridian --token action --direction guide
 ```
-
-| Query | What Codex learns from the bundled project |
-| --- | --- |
-| `pages` | Which of the 12 artboards is Saturday, its position, size, overlaps and unresolved comments. |
-| `why` | The incoming action, the `recover` requirement, the `next-day` decision and the alternative the designer rejected. |
-| `context` | Two states cover that requirement in the field guide, `guide-trail/full` and `guide-trail/pass`. |
-| `impact` | Four states could change if the `action` token changes. A render diff tells you which ones actually changed. |
 
 The canvas and the query engine call the same [geometry function](src/canvas-geometry.ts). Here's part of the first result on an untouched board.
 
@@ -48,11 +58,11 @@ The canvas and the query engine call the same [geometry function](src/canvas-geo
 }
 ```
 
-The query interface is a set of **typed operations**. The [CLI](src/cli.ts) and [Model Context Protocol server](src/mcp.ts) share the same [operation registry](src/core.ts) and Zod input schemas. For example, call `forma_why` over MCP with `{"id":"meridian","key":"guide-trail/full"}`. Configure a stdio client to run `./skills/forma/scripts/forma mcp` from this checkout. See the [agent interface](docs/developers.md#agent-interface) for file access and pagination.
+Your AI can also use the [Model Context Protocol server](src/mcp.ts). It shares **typed operations** with the [CLI](src/cli.ts) through one [operation registry](src/core.ts) and Zod input schemas. To answer the Sunday question over MCP, an agent calls `forma_why` with `{"id":"meridian","key":"guide-trail/full"}`. Configure a stdio client to run `./skills/forma/scripts/forma mcp` from this checkout. See the [agent interface](docs/developers.md#agent-interface) for file access and pagination.
 
 ## Forma Design Language
 
-**FDL v2** is the authoring language. It describes reusable components, variants, layout, state and transitions in JSON. This button comes from the [Field Notes source](examples/field-notes/design.fdl.json).
+Codex can write a screen in **FDL v2**, Forma’s JSON design language for reusable components, variants, layout, state and transitions. This button comes from the [Field Notes source](examples/field-notes/design.fdl.json).
 
 ```json
 {
@@ -70,7 +80,7 @@ The query interface is a set of **typed operations**. The [CLI](src/cli.ts) and 
 ./skills/forma/scripts/forma fdl --from examples/field-notes --mode preview
 ```
 
-For a custom interaction, write React, CSS and SVG. Field Notes combines FDL with a [hand-coded bird illustration](examples/field-notes/Plate.tsx). [Meridian](examples/meridian/) uses React and `project.json` directly. Both paths support the same queries, comments and checks. [Read the FDL guide](docs/fdl.md).
+For custom interactions, your AI can use React, CSS and SVG. Field Notes combines FDL with a [hand-coded bird illustration](examples/field-notes/Plate.tsx). [Meridian](examples/meridian/) uses React and `project.json` directly. Both paths support the same queries, comments and checks. [Read the FDL guide](docs/fdl.md).
 
 ## How it works
 
@@ -100,7 +110,11 @@ Inspect [live typography, colors, spacing and SVG paths](docs/design-system.md).
 
 [![Forma editing a six-second motion study with a layer stack, canvas and timeline](docs/media-workspace.png)](docs/media.md)
 
-Open **Home → Graphics & motion**. Build a poster, animate a title, or bring an app screen into a product demo. The desktop app works offline without a Forma account. Send a teammate an editable copy only when you want feedback. Review the returned changes by layer and time before accepting them.
+Ask Codex to build a poster, animate a title or bring an app screen into a product demo. For example, try this in a checkout of `main` with the Forma skill connected.
+
+> $forma Make a six-second title sequence for Orbit using the Phase template. Show me a still at two seconds before exporting the movie.
+
+Open **Home → Graphics & motion** to inspect the layers and scrub through the timeline. The desktop app works offline without a Forma account. Send a teammate an editable copy when you want feedback. Review the returned changes by layer and time before accepting them.
 
 The [same document](src/media-model.ts) drives the preview, standalone SVG, PNG and silent MP4 or WebM. [Mediabunny](https://github.com/Vanilagy/mediabunny) packages the movie on the device. The [SQLite library](src/media.sql) keeps local versions, and [eight Codex tools](docs/media-commands.md) read and edit those versions without starting the app.
 

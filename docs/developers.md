@@ -16,7 +16,9 @@ See [intent and typed edits](intelligence.md), [observing prototypes](perception
 
 ## Agent interface
 
-Run these commands from the repository root. Start the [studio](../README.md#quick-start) once in an empty library to populate the sample projects. Use the same library in your terminal.
+Your AI can [query the canvas](../README.md#how-your-ai-queries-the-canvas) through the CLI or MCP. When you ask why the app offers a different date, an agent can locate the state with `pages`, read the recorded decision with `why` and check related requirements with `context`. If there is no recorded decision, `why` returns `"rationale": "unknown"`.
+
+To reproduce the calls below, start the [studio](../README.md#quick-start) once in an empty library to populate the sample projects. Run the commands from the repository root using the same library.
 
 ```sh
 F=./skills/forma/scripts/forma

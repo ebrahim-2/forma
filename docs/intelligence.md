@@ -1,6 +1,6 @@
 # Design intent, reasoning and focused edits
 
-Use these commands with the local CLI or their matching MCP tools (`forma_why`, `forma_impact`, and so on). Each query runs on one project. Read commands accept `--revision FULL_SHA` to inspect a specific revision.
+Ask your AI what a screen is for, why a decision was made or which states a change might affect. It can [query the project](../README.md#how-your-ai-queries-the-canvas) through the local CLI or the matching MCP tools (`forma_why`, `forma_impact` and others). Each query runs on one project. Read commands accept `--revision FULL_SHA` to inspect a specific revision.
 
 [FDL v2](fdl.md) adds component and layout authoring. This page covers focused edits and intent queries. Follow the [Codex workflow](workflow.md) to submit planning reports and request review.
 

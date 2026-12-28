@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Forma — Give Codex a canvas</title>
-  <meta name="description" content="An open-source Mac design studio for Codex. Try real screens, pin a change and inspect the decisions behind a design.">
+  <meta name="description" content="Forma is an open-source design canvas your AI can query. Codex builds interactive screens and explains design decisions. You try the flows and review changes on Mac.">
   <link rel="canonical" href="https://ebrahim-2.github.io/forma/">
   <link rel="icon" type="image/svg+xml" href="mark.svg">
   <meta property="og:title" content="Forma — Give Codex a canvas">
-  <meta property="og:description" content="Design, try and review interfaces with Codex. Free and open source for Mac.">
+  <meta property="og:description" content="A design canvas your AI can query. Codex builds working screens. You try them, pin feedback and choose what to keep. Free and open source for Mac.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://ebrahim-2.github.io/forma/">
   <meta property="og:image" content="https://ebrahim-2.github.io/forma/preview.png">
@@ -61,7 +61,7 @@
       </header>
       <div class="hero">
         <h1 id="intro">Give Codex <span>a canvas.</span></h1>
-        <p>Forma is an open-source design studio for Mac. Explore working interfaces, pin feedback, and review every change with Codex.</p>
+        <p>Codex builds interactive screens in Forma, an open-source design studio for Mac. You try them, pin feedback and choose what to keep.</p>
         <div class="actions">
           <a class="button primary" href="#install"><svg aria-hidden="true"><use href="#apple"/></svg>Get Forma for Mac</a>
           <a class="button secondary" href="#tour"><svg aria-hidden="true"><use href="#play"/></svg>Take the tour</a>
@@ -93,7 +93,7 @@
     <section class="workflow wrap split" id="workflow" aria-labelledby="work-title">
       <div class="story">
         <h2 id="work-title">Point to it. <br>See it change.</h2>
-        <p>Pin a note to the interface. Codex gets the exact element, screen and version. Try the draft before you keep it.</p>
+        <p>Pin a note, then choose what to share with Codex. It can use the exact element, screen and version to prepare a draft for you to try.</p>
         <div class="note">
           <div><span class="pin" aria-hidden="true">1</span> You <span class="muted">on Valley Falls</span></div>
           <blockquote>“Show how long each hike takes before I pick a date.”</blockquote>
@@ -149,15 +149,16 @@
     <section class="data" id="developers" aria-labelledby="data-title">
       <div class="wrap split">
         <div class="story">
-          <h2 id="data-title">A canvas <br>you can query.</h2>
-          <p>Why does a sold-out Saturday offer Sunday? Ask the project. Forma stores the reason alongside the artboard, ready for your next Codex session.</p>
-          <a class="read" href="https://github.com/ebrahim-2/forma#query-the-canvas">Explore the CLI and MCP <svg aria-hidden="true"><use href="#right"/></svg></a>
+          <h2 id="data-title">A canvas <br>your AI can query.</h2>
+          <p>Ask Codex why a screen works the way it does. Even in a fresh session, it can trace the artboard back to the original requirements, decisions and feedback.</p>
+          <a class="read" href="https://github.com/ebrahim-2/forma#how-your-ai-queries-the-canvas">See CLI and MCP examples <svg aria-hidden="true"><use href="#right"/></svg></a>
         </div>
         <div class="console">
-          <div class="bar"><svg aria-hidden="true"><use href="#lens"/></svg>Meridian <span>Sample queries</span></div>
-          <div class="query-tabs" aria-label="Choose a sample query" role="group" hidden>
-            <button aria-pressed="true">why</button><button aria-pressed="false">pages</button><button aria-pressed="false">impact</button>
+          <div class="bar"><svg aria-hidden="true"><use href="#lens"/></svg>Meridian <span>Sample AI queries</span></div>
+          <div class="query-tabs" aria-label="Choose a sample AI query" role="group" hidden>
+            <button aria-pressed="true">why</button><button aria-pressed="false">pages</button><button aria-pressed="false">context</button><button aria-pressed="false">impact</button>
           </div>
+          <p id="query-question" aria-live="polite">Why do we offer Sunday when Saturday is full?</p>
           <div class="command"><span aria-hidden="true">$</span> <code id="query-input">forma why meridian --key guide-trail/full</code></div>
           <div id="query-output" aria-live="polite" aria-atomic="true"><dl>
             <dt>Decision</dt><dd>Offer Sunday at the same time when Saturday is full.</dd>
@@ -196,7 +197,7 @@ npm start</code></pre>
         <details>
           <summary>Design with Codex</summary>
           <p>Keep the source folder from the browser setup. For direct requests on macOS, install the Codex CLI and sign in with your Codex account. Run <code>./Connect\ Forma.command</code> from the checkout to link the Forma skill. Codex usage may count toward your plan.</p>
-          <p>In a fresh conversation, start a brief with <code>$forma</code>. <a href="https://github.com/ebrahim-2/forma/blob/main/docs/workflow.md">Read the workflow</a></p>
+          <p>Once the examples are loaded, try this in a fresh Codex conversation. <code>$forma In Meridian, why do we offer Sunday when Saturday is full?</code> <a href="https://github.com/ebrahim-2/forma/blob/main/docs/workflow.md">Read the workflow</a></p>
         </details>
         <details>
           <summary>Build the Mac app from source</summary>

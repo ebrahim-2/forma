@@ -71,16 +71,21 @@ for (const engine of [chromium, webkit]) {
       assert.equal(await page.locator('.screenshot img').getAttribute('src'), target)
     }
     const results = new Set()
-    for (const name of ['pages', 'impact', 'why']) {
+    const questions = new Set()
+    for (const name of ['pages', 'context', 'impact', 'why']) {
       await page
         .locator('.query-tabs button')
         .filter({ hasText: new RegExp(name, 'i') })
         .click()
+      const question = (await page.locator('#query-question').innerText()).trim()
+      assert(question.endsWith('?'), 'Expected question for ' + name)
+      questions.add(question)
       const text = (await page.locator('#query-output').innerText()).trim()
       assert(text, 'Expected output for ' + name)
       results.add(text)
     }
-    assert.equal(results.size, 3)
+    assert.equal(questions.size, 4)
+    assert.equal(results.size, 4)
     assert(await page.evaluate(() => [...document.images].every((img) => img.naturalWidth > 0)))
     await page.getByText('Font licenses', { exact: true }).click()
     const licenses = await page.locator('details.wrap p').textContent()

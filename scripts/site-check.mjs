@@ -124,13 +124,15 @@ async function checkTour(pg) {
 
 async function checkQueries(pg) {
   const tabs = pg.locator('.query-tabs')
-  for (const [name, label] of [
-    ['pages', 'Artboard'],
-    ['impact', 'Potential impact'],
-    ['why', 'Decision'],
+  for (const [name, question, label] of [
+    ['pages', /sold-out screen/, 'Artboard'],
+    ['context', /switch dates/, 'Requirement'],
+    ['impact', /action color/, 'Potential impact'],
+    ['why', /offer Sunday/, 'Decision'],
   ]) {
     await tabs.getByRole('button', { name, exact: true }).press('Enter')
     assert.equal(await tabs.locator('[aria-pressed=true]').textContent(), name)
+    assert.match(await pg.locator('#query-question').textContent(), question)
     assert((await pg.locator('#query-input').textContent()).startsWith('forma ' + name + ' meridian '))
     assert.equal(await pg.locator('#query-output dt').first().textContent(), label)
     assert.equal(await pg.locator('#query-output dd').count(), 3)
@@ -212,7 +214,7 @@ try {
             overflow: document.documentElement.scrollWidth - innerWidth,
             boxes: Array.from(
               document.querySelectorAll(
-                '.screen,.plan,.terminal,.review,.brand,.hero,.views,.console,.tour-controls',
+                '.screen,.plan,.terminal,.review,.brand,.hero,.views,.console,.query-tabs,.tour-controls',
               ),
             )
               .filter((e) => e.offsetWidth + 2 < e.scrollWidth)
@@ -261,6 +263,7 @@ try {
         assert(await disabled.locator('#theme').isHidden())
         assert(await disabled.locator('#play-tour').isHidden())
         assert(await disabled.locator('.query-tabs').isHidden())
+        assert.match(await disabled.locator('#query-question').textContent(), /offer Sunday/)
         assert(await disabled.locator('#query-output').isVisible())
         assert(await disabled.locator('input').first().isDisabled())
         assert(await disabled.locator('.views a').first().isVisible())
