@@ -2,7 +2,7 @@
 
 **A design canvas you can query from code.** You see screens, try interactions and pin feedback. Codex sees the same artboards as a graph of states, requirements, decisions and tests.
 
-[Get the Mac app](#get-forma-for-mac) · [Offline tour](https://github.com/ebrahim-2/forma/releases/download/v2.4.0/Forma-tour.html) · [Run locally](#quick-start) · [Query the canvas](#query-the-canvas) · [FDL](#forma-design-language) · [Architecture](#how-it-works) · [Contribute](CONTRIBUTING.md)
+[Get the Mac app](#get-forma-for-mac) · [Live tour](https://ebrahim-2.github.io/forma/) · [Offline tour](https://github.com/ebrahim-2/forma/releases/download/v2.4.0/Forma-tour.html) · [Run locally](#quick-start) · [Query the canvas](#query-the-canvas) · [FDL](#forma-design-language) · [Architecture](#how-it-works) · [Contribute](CONTRIBUTING.md)
 
 [![Forma Canvas with the Meridian project open. Four artboards show the walk selection, a sold-out Saturday, Sunday availability and the final pass. The left sidebar lists pages and artboards.](site/canvas.png)](site/canvas.png)
 
@@ -96,9 +96,9 @@ Inspect [live typography, colors, spacing and SVG paths](docs/design-system.md).
 
 ## Get Forma for Mac
 
-[Download Forma 2.4 for Apple silicon](https://github.com/ebrahim-2/forma/releases/download/v2.4.0/Forma-2.4.0-macOS-arm64-local-adhoc.zip) · [Release notes and checksums](https://github.com/ebrahim-2/forma/releases/tag/v2.4.0) · [Source ZIP](https://github.com/ebrahim-2/forma/archive/refs/tags/v2.4.0.zip)
+[Download Forma 2.4 for Apple silicon](https://github.com/ebrahim-2/forma/releases/download/v2.4.0/Forma-2.4.0-macOS-arm64-notarized.zip) · [Release notes and checksums](https://github.com/ebrahim-2/forma/releases/tag/v2.4.0) · [Source ZIP](https://github.com/ebrahim-2/forma/archive/refs/tags/v2.4.0.zip)
 
-**Developer preview.** The app has a local ad hoc signature. Apple Developer ID signing and notarization are still pending. Unzip the archive and open **Forma.app**. If macOS blocks it, use the [browser setup](#quick-start) or [build locally](#build-the-mac-app).
+**Developer ID signed and notarized by Apple.** Unzip the download, drag **Forma.app** to Applications and open it. The ticket is attached to the app. Check the ZIP against [SHA256SUMS-notarized](https://github.com/ebrahim-2/forma/releases/download/v2.4.0/SHA256SUMS-notarized).
 
 | What you want to do | What you need |
 | --- | --- |

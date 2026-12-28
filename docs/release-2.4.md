@@ -40,4 +40,4 @@ This was a product review backed by automated checks. We still need feedback fro
 
 ## Distribution
 
-The Apple silicon ZIP is a developer preview with an ad hoc signature. It has no Developer ID signature or Apple notarization ticket. If macOS blocks the app, run the browser studio or build locally. The [release guide](release.md) covers verification and the separate signed distribution process.
+Use [Forma 2.4.0 for Apple silicon](https://github.com/ebrahim-2/forma/releases/download/v2.4.0/Forma-2.4.0-macOS-arm64-notarized.zip) on macOS 13 or later. The app is signed with Developer ID and includes a stapled Apple notarization ticket. We tested the extracted app on the build Mac using a temporary home folder. We have yet to test a separate clean Mac. The [release guide](release.md) explains how to verify the download.

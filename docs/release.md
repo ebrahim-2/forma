@@ -39,9 +39,25 @@ A fixed order, timestamps, modes and compression settings make local ZIP packagi
 
 The [read-only CI workflow](../.github/workflows/ci.yml) runs tests and packages version tags twice. It saves temporary ad hoc artifacts for maintainer review. It has no signing or publishing step. Action versions follow [checkout](https://github.com/actions/checkout/releases/tag/v7.0.1), [setup-node](https://github.com/actions/setup-node/releases/tag/v7.2.0) and [upload-artifact](https://github.com/actions/upload-artifact/releases/tag/v7.0.2).
 
-## Preview downloads
+## Verify a Mac download
 
-The 2.4.0 release is explicitly marked as a developer preview on GitHub. Its ZIP is locally signed. A release checksum verifies the archive bytes. Apple has not notarized that build. Use a new version tag when publishing a signed build. Keep previous download names stable and update the Mac requirements and links in the README and website together.
+The [2.4.0 release](https://github.com/ebrahim-2/forma/releases/tag/v2.4.0) contains two packages built from the same tagged source. Use the file ending in `-notarized.zip`. Its metadata is in `release-notarized.json`. The older `-local-adhoc.zip`, `release.json` and `SHA256SUMS` refer to the original developer preview. The source ZIP is identical for both.
+
+Download the notarized ZIP and [SHA256SUMS-notarized](https://github.com/ebrahim-2/forma/releases/download/v2.4.0/SHA256SUMS-notarized) into a new folder. Run these checks from there on macOS.
+
+```sh
+grep '  Forma-2.4.0-macOS-arm64-notarized.zip$' SHA256SUMS-notarized | shasum -a 256 -c -
+ditto -x -k Forma-2.4.0-macOS-arm64-notarized.zip .
+codesign --verify --deep --strict --all-architectures Forma.app
+spctl --assess --type execute -vv Forma.app
+xcrun stapler validate Forma.app
+```
+
+The last check requires Xcode and a working connection to Apple's ticket service. Expect Gatekeeper to report `Notarized Developer ID`.
+
+Maintainers can run [Verify public Mac download](https://github.com/ebrahim-2/forma/actions/workflows/verify-mac-download.yml) with the version number and SHA-256 from the original signed ZIP. A fresh Mac downloads the public asset without credentials, compares the digest, checks the bundle ID, version and architecture, then runs Apple's signature, ticket and distribution checks. This workflow does not launch the app.
+
+Use a new tag for changes to the app or its source. Keep download names stable and update the README and website together.
 
 For a specifically requested developer preview, the separate `prerelease` command verifies both archives and the remote tag. It labels the upload as a prerelease, excludes it from Latest and includes the signing limits in its notes. The regular `publish` command still requires notarization. The command below uploads files to GitHub. Use it only after a local installation test and review of the tagged sources.
 

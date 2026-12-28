@@ -68,7 +68,7 @@ codesign --verify --deep --strict src-tauri/target/release/bundle/macos/Forma.ap
 
 `desktop:check` compiles a test-only WebKit probe. It uses a private copy of the packaged resources and refuses to run without a marked test library. This command and the release build use the same target folder. Run the normal `desktop:build` last before copying the app.
 
-The [public Mac preview](../README.md#get-forma-for-mac) uses an ad hoc signature. It has no Apple notarization ticket or automatic updater. If macOS blocks launch, try the local browser studio or build from source. See the [release guide](release.md) for the separate Developer ID signing and notarization process.
+The [Mac download](../README.md#get-forma-for-mac) for Apple silicon is signed with Developer ID and includes a stapled Apple notarization ticket. Forma has no automatic updater. Get new versions from [GitHub Releases](https://github.com/ebrahim-2/forma/releases). See the [release guide](release.md) for verification steps.
 
 ## Scope
 

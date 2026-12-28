@@ -235,12 +235,12 @@ try {
         await pg.getByRole('link', { name: 'Get Forma for Mac' }).click()
         assert(pg.url().endsWith('#install'))
         assert.equal(
-          await pg.getByRole('link', { name: 'Download Mac preview' }).getAttribute('href'),
+          await pg.getByRole('link', { name: 'Download for Mac' }).getAttribute('href'),
           'https://github.com/ebrahim-2/forma/releases/download/v' +
             version +
             '/Forma-' +
             version +
-            '-macOS-arm64-local-adhoc.zip',
+            '-macOS-arm64-notarized.zip',
         )
         await pg.getByRole('button', { name: 'Copy setup commands' }).click()
         assert.equal(await pg.evaluate(() => window.__copied), await pg.locator('pre code').textContent())
