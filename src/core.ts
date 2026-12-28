@@ -244,6 +244,10 @@ export const ops = {
     'Check planning gaps, latest preview coverage and unresolved feedback before review.',
     { ...common, ...page },
   ],
+  'design-review': [
+    'Plan a blind visual review from saved previews. Group identical pixels, prioritize journeys and setbacks, and inspect coverage and capture settings. No rendering or approval.',
+    { ...common, ...page, run: runId.optional() },
+  ],
   patch: [
     'Apply typed design edits to this exact revision, with optional code files. Use preview mode for a dry run.',
     {
@@ -554,6 +558,10 @@ async function executeOperation(
       return why(s, a.key)
     case 'critique':
       return critique(s, a, reportFor(store, id, s.revision))
+    case 'design-review': {
+      const { designReview } = await import('./design-review.ts')
+      return designReview(store, s, a)
+    }
     case 'resume': {
       const current = progress(s, reportFor(store, id, s.revision))
       return {

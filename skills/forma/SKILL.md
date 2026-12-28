@@ -7,7 +7,7 @@ description: Design, redesign or improve apps in Forma. Work from a saved brief,
 
 Use the adjacent executable `scripts/forma` by absolute path. In these examples F means that executable. The current working directory determines relative paths. For an isolated exercise set FORMA_HOME to a new directory before the first command. The CLI, MCP and desktop app share the same library. macOS uses `~/Library/Application Support/dev.forma.studio/Library`. Other systems default to `.forma` in the source tree. Each project has separate history. Never edit a records directory by hand.
 
-For requests to find or show existing work, use [Canvas and design pages](#canvas-and-design-pages) directly. Start a design run for new work or revisions.
+For requests to find or show existing work, use [Canvas and design pages](#canvas-and-design-pages) directly. For critiques, use [Critique and review](#critique-and-review) without starting a new design run. Start a design run for new work or revisions.
 
 ## Respond to a shared canvas selection
 
@@ -27,9 +27,11 @@ You coordinate the work in this conversation. The desktop app is for exploring d
 
 ### Before layout
 
+For concept, redesign and critique work, read [creative direction and visual review](references/visual-review.md). Decide whether the brief preserves the current identity, allows an art direction change, or requests a scoped fix. When `run` reports `creativeBriefDrift`, reconcile the live brief with the earlier plan. Keep reviewer choices intact.
+
 - **discovery** — Run research and journey mapping in parallel. Use primary platform guidance, credible product references and authorized screenshots. Search with generic terms, omit private brief details and record actual URLs or local evidence. `F references PROJECT --revision SHA --key screen/state --sources @sources.json` compares supplied PNGs (docs/references.md). Label assumptions. Identify a measurable outcome, ordinary and failure paths, accessibility, content needs and acceptance checks.
 - For redesigns and enhancements inspect the existing experience first. Use `F inventory PROJECT --from REPO --platform web` with authorized sources. Record existing behaviors to preserve, data contracts and brand constraints. Plan a before/after test for each risky change. Keep enhancements focused.
-- **concepts** — Develop three materially different ways to complete the same task with the same realistic data and setback. Vary the decision model, hierarchy, interactions, type and visual identity. Explain the tradeoffs. Preserve the chosen direction for narrow enhancements. No interim approvals for routine decisions.
+- **concepts** — Develop three materially different ways to complete the same task with the same realistic data and setback. Vary the decision model, hierarchy and interactions. Explore distinct type and visual identities only within the allowed brand scope. Test one full decision and recovery before expanding. Explain the tradeoffs. Preserve the chosen direction for narrow enhancements. No interim approvals for routine decisions.
 
 ### Build and revise
 
@@ -37,7 +39,7 @@ You coordinate the work in this conversation. The desktop app is for exploring d
 - **feedback** — Read `F feedback PROJECT`. Inspect the original state, element and settings of each pin. Use `F context PROJECT --key screen/state`, `F why PROJECT --key screen/state` and focused `F inspect` queries. Address the requested scope, test with `F check PROJECT` and link the response with `F reply PROJECT --comment ID --revision NEW_SHA --note "Change and evidence" --resolve`. Keep unresolved requests open.
 - **expand** — Follow the human selection. Complete its linked states, component variants, realistic content, recovery and platform details. Publish changes before submitting the expansion report for the resulting revision. Check all returned keys and list real limitations. If a major navigation or identity change requires a fresh comparison use `propose --reopen`.
 - **verify** — Use the returned `F run PROJECT --revision SHA --mode advance` command to render, audit and record the outcome. For changed designs use `F audit`, `F report`, `F observe` and `F snapshot` to investigate. Review language, RTL, device sizes, keyboard, large text, touch targets and reduced motion where relevant.
-- **assess** — Give a fresh critic the task and actual screenshots before sharing the recommendation. Exercise the main path and setback in each candidate. Record what was inspected, evidence, impact, repairs, tradeoffs and whether the critique was independent. Use revise for material defects. Read further report pages as needed. For **repair**, fix causes, retest and publish a new revision. Never hide defects to pass a rule.
+- **assess** — Run `F design-review PROJECT --revision SHA`. Inspect the actual images with the returned snapshot commands. Check shared states, task recovery, system coverage, unusual target settings and the disposition of material findings. Give a fresh critic the task and actual screenshots before sharing the recommendation. Exercise the main path and setback in each candidate. Record what was inspected, evidence, impact, repairs, tradeoffs and whether the critique was independent. Use revise for material defects. Read further report pages as needed. For **repair**, fix causes, retest and publish a new revision. Never hide defects to pass a rule.
 - **present** — Use the returned advance command to post a verified review invitation. For **direction** or **handoff**, run `F show PROJECT --revision SHA`. Use `Open Forma.command` in the checkout to open the desktop app on macOS, or use `F serve --empty` and its URL with ?id=PROJECT. Summarize what to try, the main tradeoff and the requested choice. Let the person use the studio. Never simulate a human approval. While actively awaiting a response use the bounded `F watch PROJECT --cursor CURSOR --seconds 60` or resume later with run. Do not promise monitoring outside an active turn.
 - **approved** — Export only after exact approval, then check implementation evidence. Historical revisions are read-only. Never skip forward based on an old selection.
 
@@ -75,6 +77,8 @@ Use `F fdl-schema` and docs/fdl.md for responsive reusable layout, variants, bin
 - Give independently exploring agents the same task, states and sample data and separate draft files. One agent integrates revisions. Have another inspect rendered output before reading the rationale when possible. AI critique is separate from user research.
 
 ## Critique and review
+
+For a read-only review of existing work use `F design-review PROJECT` and the [visual review guide](references/visual-review.md). It groups identical images and reports which states the saved critique cites. Check the original task and compare an authorized baseline where available. A passing test or a repeated image alone does not tell you whether the design is good.
 
 - Run `F check PROJECT` or add `--baseline PREVIOUS_SHA`. For focused checks add `--targets '[{"key":"screen/state","width":340,"locale":"ar","theme":"dark","fontScale":1.25}]'`. Read the JSON ok field and findings even if the process exits successfully. Use `F snapshot PROJECT --key screen/state` or inspect actual images at the returned directory plus each screenshot name. Review the task as a journey, then layout, content, keyboard paths, motion, accessibility and failure recovery. Test other applicable viewports and themes. Recheck affected states after fixes. A subset run covers only those targets. Finish with a full check.
 - Run `F observe PROJECT --key screen/state --steps N --element DATA_ID` to inspect a rendered moment after the first N scripted actions. Inspect actual screenshots too. Compare focus, legibility, error recovery and touch targets. Keyboard, back gestures, safe areas, scaling and navigation expectations depend on the target platform. Keep native evidence separate.

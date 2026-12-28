@@ -107,7 +107,7 @@ On macOS, projects live in `~/Library/Application Support/dev.forma.studio/Libra
 
 - **Design with Codex** — [Workflow](docs/workflow.md) · [Canvas pages](docs/canvas-authoring.md) · [Design systems](docs/system-authoring.md) · [Forma Design Language](docs/fdl.md)
 - **Create assets** — [Brand kits and fonts](docs/assets.md) · [Rive animation](docs/motion.md)
-- **Verify a design** — [Visual audits](docs/audit.md) · [Preview checks](docs/qa.md) · [Native examples](docs/mobile.md)
+- **Verify a design** — [Creative review](docs/developers.md#visual-review) · [Visual audits](docs/audit.md) · [Preview checks](docs/qa.md) · [Native examples](docs/mobile.md)
 - **Build on Forma** — [CLI and MCP](docs/developers.md#agent-interface) · [Contributing](CONTRIBUTING.md) · [Release process](docs/release.md)
 
 ## License

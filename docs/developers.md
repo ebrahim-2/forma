@@ -31,6 +31,7 @@ F=./skills/forma/scripts/forma
 "$F" observe wayfare --key map-search/ready --steps 4 --element alternative-0
 "$F" impact wayfare --token brand --direction map
 "$F" critique wayfare
+"$F" design-review wayfare --limit 6
 "$F" inspect wayfare --key map-checkout/sold-out
 "$F" inspect wayfare --component primary-action
 "$F" feedback wayfare
@@ -42,6 +43,14 @@ F=./skills/forma/scripts/forma
 - **Review** uses `run`, `contribute`, `show`, `watch`, `feedback` and `reply`. Use `run --mode advance` with an exact revision for checks and invitations. The older `review` operation is for unmanaged imports. Read the JSON `ok` value even when the command finishes successfully. A targeted run covers only its specified targets. Return to a full run before presenting the project. For large results use `--offset` and `--limit` on the report.
 - **Handoff** uses `handoff` on an approved revision. Import observed implementation results with `record`. Unknown, linked, failed, missing, stale and excluded are distinct from verified behavior. Visual and release evidence have their own fields.
 - **MCP** uses the same operations prefixed with `forma_`. Configure a trusted stdio client with the absolute path to `skills/forma/scripts/forma` as the command and `["mcp"]` as its arguments. The optional `FORMA_WORKSPACE` limits file input and output to a dedicated working directory, defaulting to `workspace` in the store. `forma_snapshot` and image-enabled `forma_inspect_selection` include PNG content. Both interfaces share all local projects in the same store. Neither offers an approval operation.
+
+## Visual review
+
+Use `design-review PROJECT --revision SHA` to prioritize a [visual critique](../skills/forma/references/visual-review.md) from the saved QA report. It reads one revision, groups identical decoded images and provides representative snapshot commands. Use `--offset` and `--limit` to page through groups or `--run UUID` for a particular archived report. Review the requested targets and the actual rendered text and theme. Compare the primary decision and recovery manually.
+
+The MCP tool `forma_design-review` accepts the same query. It returns text by default. For trusted work, `{"id":"service","limit":3,"images":true}` also requests up to three **unmasked** saved previews (3 MiB total) from that page. The one-based `image` field links a group to its returned PNG. Oversized or unavailable images have no attachment. Check sharing permissions first.
+
+Counts of inspected states come from the saved assessment. An image counts as represented when at least one state in its group is cited. There is no evidence that a specific viewport was seen. Possible setbacks and references to visual identity are inferred from labels, IDs and paths. These hints can miss cases. They never change approvals, evidence or progress.
 
 ## Records and boundaries
 

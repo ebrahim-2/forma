@@ -4,6 +4,7 @@ import { join } from 'node:path'
 import { setTimeout as pause } from 'node:timers/promises'
 import { z } from 'zod'
 import { progress } from './pipeline.ts'
+import { creativeBriefDrift } from './creative-brief.ts'
 import type { Store } from './store.ts'
 import type { Summary } from './store-types.ts'
 import type { Inspection, Contribution } from './work-journal.ts'
@@ -36,11 +37,11 @@ const roles = {
   journey:
     'Define a measurable outcome, the steps to achieve it, an interruption and how to recover. Identify existing behaviors that must survive the change.',
   concepts:
-    'Use the research and journey reports to develop different interaction strategies. Hold task, setback and data constant. Vary the decision, information hierarchy and visual identity.',
+    'Use the research and journey reports to develop different interaction strategies. Hold task, setback and data constant. Name what stays fixed. Vary the decision and information hierarchy. Explore distinct visual identities only if the current brand constraints allow it.',
   expansion:
-    'Audit the chosen direction against every acceptance criterion. Build missing states and recovery paths, then record all checked state IDs and remaining limitations.',
+    'Audit the chosen direction against every acceptance criterion. Reuse established roles, test data and measured component rules. Build missing states and recovery paths. Verify the result of the action, then record checked state IDs and remaining limitations.',
   assessment:
-    'Inspect the rendered choices without reading the recommendation. Compare clarity of the next action, hierarchy, visual character, recovery, content and platform fit. Explain each concrete defect and how to repair it. State whether an independent agent performed this pass.',
+    'Inspect the rendered choices without reading the recommendation. Run design-review to cross-check repeated screens and review coverage. Compare clarity of the next action, hierarchy, visual character, recovery, content and platform fit. Explain each concrete defect and how to repair it. State whether an independent agent performed this pass.',
 }
 function assignment(kind: Contribution['kind']) {
   const schema = contribution.options.find((option) => option.shape.kind.value === kind)!
@@ -55,6 +56,7 @@ export function packet(store: Store, id: string, rev?: string) {
   const { phase } = status
   const p = s.project
   const updates = bridgeChanges(store, id)
+  const drift = creativeBriefDrift(store, s, status.planning)
   const base = {
     id,
     revision: s.revision,
@@ -63,6 +65,7 @@ export function packet(store: Store, id: string, rev?: string) {
     next: status.description,
     waitingForHuman: status.waiting,
     selected: s.selected,
+    ...(drift && { creativeBriefDrift: drift }),
     cursor: signature(s, report?.runs?.[0]?.at ?? report?.at, updates),
     ...(updates.length ? { studioUpdates: updates, studioCommand: 'review_status ' + id } : {}),
   }
@@ -113,11 +116,11 @@ export function packet(store: Store, id: string, rev?: string) {
             ? concepts.alternatives.map((c) => ({
                 ...c,
                 folder: 'directions/' + c.id,
-                rule: 'Author an isolated draft. Keep state IDs stable. Include a working failure and recovery path.',
+                rule: 'Author an isolated draft. Keep state IDs stable. Test a full decision and recovery with shared data before expanding. Include the contrast between this direction and the others.',
               }))
             : [],
         integration:
-          'One lead combines drafts, links requirements and decisions in project.product, removes discovery files, then uses propose or fdl against this revision. Preserve the brief and audience.',
+          'One lead combines drafts, links requirements and decisions in project.product, removes discovery files, then uses propose or fdl against this revision. Preserve the brief and audience. Document the shared roles, component states and exceptions in library.',
       }
     }
     case 'feedback':
@@ -175,6 +178,7 @@ export function packet(store: Store, id: string, rev?: string) {
         ...base,
         ...task,
         assignment: assignment('assessment'),
+        designReview: 'design-review ' + id + ' --revision ' + s.revision,
         submit,
         inspect: images
           .slice(0, 36)
