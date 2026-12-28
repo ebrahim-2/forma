@@ -10,8 +10,10 @@ const site = join(import.meta.dirname, '..', 'site')
 const source = readFileSync(join(site, 'index.html'), 'utf8')
 const externalLinks = [...source.matchAll(/<a [^>]*href="(https:\/\/[^"]+)"/g)].map((m) => m[1])
 const gallery = ['board.webp', 'notes.webp', 'system.png', 'relay.png']
+const families = ['Fraunces', 'Geist', 'Outfit']
 const bundle = readFileSync(process.argv[2], 'utf8')
-for (const name of [...gallery, 'yosemite.webp', 'night.webp']) {
+const fonts = families.map((family) => family.toLowerCase())
+for (const name of [...gallery, 'yosemite.webp', 'night.webp', ...fonts.map((font) => font + '.woff2')]) {
   const bytes = readFileSync(join(site, name)).toString('base64')
   assert.equal(bundle.split(bytes).length, 2, `Expected one embedded copy of ${name}`)
 }
@@ -37,13 +39,11 @@ for (const engine of [chromium, webkit]) {
     await page.goto(url)
     const links = await page.locator('a[href^="https:"]').evaluateAll((nodes) => nodes.map((n) => n.href))
     assert.deepEqual(links, externalLinks)
-    assert.equal(
-      await page.evaluate(async () => {
-        await document.fonts.ready
-        return [...document.fonts].filter((face) => face.status === 'loaded').length
-      }),
-      2,
-    )
+    const loaded = await page.evaluate(async () => {
+      await document.fonts.ready
+      return [...document.fonts].filter((face) => face.status === 'loaded').map((face) => face.family).sort()
+    })
+    assert.deepEqual(loaded, families)
     await page.locator('#theme').click()
     assert.equal(await page.locator('html').getAttribute('data-theme'), 'dark')
     await page.locator('#theme').click()
@@ -84,7 +84,7 @@ for (const engine of [chromium, webkit]) {
     assert(await page.evaluate(() => [...document.images].every((img) => img.naturalWidth > 0)))
     await page.getByText('Font licenses', { exact: true }).click()
     const licenses = await page.locator('details.wrap p').textContent()
-    for (const font of ['dm', 'fraunces']) {
+    for (const font of fonts) {
       assert(licenses.includes(readFileSync(join(site, font + '-OFL.txt'), 'utf8')))
     }
     await page.locator('.screenshot').click()

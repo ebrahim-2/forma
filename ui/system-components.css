@@ -5,10 +5,7 @@
   align-items: start;
   color: var(--ink);
   background: var(--surface);
-  font:
-    14px/1.45 'DM Sans Variable',
-    system-ui,
-    sans-serif;
+  font: 14px/1.45 var(--font-ui);
   overflow-wrap: anywhere;
 }
 .sysComponents :is(p, small) {

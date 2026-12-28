@@ -50,9 +50,7 @@
   color: var(--soft);
 }
 .projectSearch kbd {
-  font:
-    550 12px 'DM Sans Variable',
-    system-ui;
+  font: 550 12px var(--font-ui);
 }
 .projectSearch button {
   padding: 5px;
@@ -74,9 +72,9 @@
   margin-bottom: 24px;
 }
 .libraryTitle h1 {
-  font-size: 31px;
-  letter-spacing: -1.2px;
-  font-weight: 665;
+  font-size: 32px;
+  letter-spacing: -0.025em;
+  font-weight: 610;
 }
 .projectFilter[aria-pressed='true'] {
   background: var(--tint);
@@ -228,8 +226,8 @@ button.homeProject:hover:not(:disabled) {
 }
 .projectLabel {
   font-size: 16px;
-  letter-spacing: -0.35px;
-  font-weight: 650;
+  font-family: var(--font-display);
+  font-weight: 580;
   line-height: 1.4;
   text-overflow: ellipsis;
   overflow: hidden;
@@ -270,7 +268,7 @@ button.homeProject:hover:not(:disabled) {
 }
 .homeExamples h2 {
   font-size: 20px;
-  letter-spacing: -0.6px;
+  letter-spacing: -0.02em;
   margin-bottom: 18px;
 }
 .homeInner:has(.homeGuide) {
@@ -293,7 +291,7 @@ button.homeProject:hover:not(:disabled) {
 }
 .homeGuide h2 {
   font-size: 24px;
-  letter-spacing: -0.7px;
+  letter-spacing: -0.02em;
 }
 .homeGuide p {
   max-width: 45ch;

@@ -1,7 +1,13 @@
 @font-face {
-  font-family: DM;
-  src: url(dm.woff2) format('woff2');
-  font-weight: 100 1000;
+  font-family: Outfit;
+  src: url(outfit.woff2) format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: Geist;
+  src: url(geist.woff2) format('woff2');
+  font-weight: 100 900;
   font-display: swap;
 }
 @font-face {
@@ -21,10 +27,9 @@
   --accent: #4531c7;
   --panel: #fff;
   --mist: #f1f0ff;
-  font:
-    16px/1.5 DM,
-    system-ui,
-    sans-serif;
+  --font-ui: Geist, system-ui, sans-serif;
+  --font-display: Outfit, var(--font-ui);
+  font: 1rem/1.5 var(--font-ui);
   color: var(--ink);
   background: var(--paper);
   -webkit-font-smoothing: antialiased;
@@ -179,14 +184,21 @@ figcaption,
   line-height: 1.2;
   font-weight: 550;
   font-size: 15px;
-  letter-spacing: -0.025em;
+  letter-spacing: -0.018em;
+}
+.brand,
+h1,
+h2,
+summary,
+blockquote {
+  font-family: var(--font-display);
 }
 .brand {
   gap: 9px;
   font-size: 30px;
-  font-weight: 760;
+  font-weight: 690;
   line-height: 1;
-  letter-spacing: -0.048em;
+  letter-spacing: -0.032em;
 }
 .brand img {
   width: 34px;
@@ -256,13 +268,13 @@ footer a svg {
 }
 h1,
 h2 {
-  font-weight: 590;
+  font-weight: 550;
   text-wrap: balance;
 }
 h1 {
   font-size: clamp(60px, 6.72vw, 116px);
   line-height: 1.04;
-  letter-spacing: -0.036em;
+  letter-spacing: -0.037em;
   word-spacing: 0.024em;
   margin-right: 0.075em;
 }
@@ -270,11 +282,11 @@ h1 span {
   white-space: nowrap;
 }
 .hero p {
-  max-width: 620px;
+  max-width: 635px;
   margin: 22px auto 0;
   font-size: clamp(18px, 1.38vw, 22px);
   line-height: 1.45;
-  letter-spacing: -0.025em;
+  letter-spacing: -0.018em;
   color: #4d4d60;
   text-wrap: balance;
 }
@@ -289,8 +301,8 @@ h1 span {
   line-height: 1.2;
   min-height: 54px;
   font-size: 16px;
-  letter-spacing: -0.027em;
-  font-weight: 620;
+  letter-spacing: -0.018em;
+  font-weight: 550;
   border-radius: 100px;
   padding: 0 25px;
   transition:
@@ -406,7 +418,7 @@ h1 span {
   --tip: clamp(19px, 1.9vw, 30px);
   font-size: clamp(12px, 1.05vw, 16px);
   font-weight: 600;
-  letter-spacing: -0.025em;
+  letter-spacing: -0.018em;
   filter: drop-shadow(0 3px 3px #02032122);
 }
 .cursor svg {
@@ -460,7 +472,7 @@ h1 span {
   justify-content: center;
   gap: 5px;
   font-size: 15px;
-  letter-spacing: -0.024em;
+  letter-spacing: -0.015em;
 }
 .views a {
   padding: 12px 18px;
@@ -535,8 +547,8 @@ h1 span {
   margin-top: 11px;
   line-height: 1.35;
   font-size: 21px;
-  letter-spacing: -0.03em;
-  font-weight: 520;
+  letter-spacing: -0.012em;
+  font-weight: 490;
 }
 .pin {
   display: grid;
@@ -544,7 +556,7 @@ h1 span {
   width: 27px;
   height: 27px;
   border-radius: 50% 50% 50% 2px;
-  font: 600 13px/1 DM;
+  font: 600 13px/1 var(--font-ui);
   color: white;
   background: #5641e9;
 }
@@ -851,7 +863,7 @@ summary {
   list-style: none;
   font-size: 21px;
   font-weight: 600;
-  letter-spacing: -0.045em;
+  letter-spacing: -0.02em;
   padding: 21px 0;
 }
 summary::-webkit-details-marker {

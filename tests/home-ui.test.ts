@@ -40,6 +40,16 @@ test(
     const cards = page.locator('button[data-project]')
     await page.goto(site.origin)
     await page.getByText('Start your first project').waitFor()
+    const type = await page.evaluate(async () => {
+      await document.fonts.ready
+      const loaded = [...document.fonts].filter((font) => font.status === 'loaded')
+      return ['.brand', 'h1', '.projectSearch input'].map((selector) => {
+        const style = getComputedStyle(document.querySelector(selector)!)
+        const family = style.fontFamily.split(',')[0].replace(/['"]/g, '')
+        return loaded.some((font) => font.family.replace(/['"]/g, '') === family) ? family : 'fallback'
+      })
+    })
+    assert.deepEqual(type, ['Outfit Variable', 'Outfit Variable', 'Geist Variable'])
     const sample = store.create(readSource(join(base, 'examples/service')), 'example-service')
     const key = 'room-find/ready'
     await desktopRevision(store, sample.id, sample.revision)
@@ -64,6 +74,9 @@ test(
     assert.equal(await page.locator('iframe').count(), 0)
     assert.equal(await cards.count(), 4)
     assert.equal(await cards.first().getAttribute('data-project'), 'arabic')
+    const arabic = cards.first().locator('.projectLabel bdi')
+    assert.equal(await arabic.evaluate((el) => getComputedStyle(el).direction), 'rtl')
+    assert.equal(await arabic.evaluate((el) => getComputedStyle(el).letterSpacing), 'normal')
     assert.equal(await cards.last().getAttribute('data-project'), 'service')
     assert.equal(await page.locator('.homeExamples button').count(), 1)
     await page.getByLabel('Sort projects').selectOption('name')

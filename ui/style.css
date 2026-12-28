@@ -2,7 +2,10 @@
   box-sizing: border-box;
 }
 :root {
-  font: 14px/1.45 'DM Sans Variable', system-ui, sans-serif;
+  --font-ui: 'Geist Variable', system-ui, sans-serif;
+  --font-display: 'Outfit Variable', var(--font-ui);
+  font: 14px/1.45 var(--font-ui);
+  -webkit-font-smoothing: antialiased;
   color: var(--ink);
   background: var(--surface);
   color-scheme: light;
@@ -145,7 +148,7 @@ button {
   line-height: 19px;
   white-space: nowrap;
   font-size: 13px;
-  font-weight: 580;
+  font-weight: 520;
   justify-content: center;
   transition: background 0.14s, color 0.14s;
 }
@@ -201,27 +204,32 @@ select {
   height: max(680px, 100dvh);
   justify-content: center;
 }
+h1,
+h2,
+.brand {
+  font-family: var(--font-display);
+}
 h1 {
   font-size: 21px;
   line-height: 1.2;
-  letter-spacing: -0.75px;
-  font-weight: 675;
+  letter-spacing: -0.025em;
+  font-weight: 610;
 }
 h2 {
   font-size: 17px;
   line-height: 1.35;
-  letter-spacing: -0.42px;
-  font-weight: 660;
+  letter-spacing: -0.015em;
+  font-weight: 600;
 }
 h3 {
   font-size: 14px;
-  font-weight: 670;
+  font-weight: 600;
   letter-spacing: -0.12px;
   margin: 18px 0 6px;
 }
 strong,
 b {
-  font-weight: 670;
+  font-weight: 600;
 }
 p,
 li {
@@ -270,9 +278,9 @@ small {
   min-width: 0;
 }
 .brand {
-  font-size: 21px;
-  font-weight: 770;
-  letter-spacing: -1px;
+  font-size: 22px;
+  font-weight: 690;
+  letter-spacing: -0.032em;
   gap: 7px;
 }
 .brand img {
@@ -296,7 +304,8 @@ small {
   line-height: 18px;
   max-height: 50px;
   overflow: hidden;
-  font-weight: 620;
+  font-family: var(--font-display);
+  font-weight: 580;
   padding: 6px;
 }
 .top nav {

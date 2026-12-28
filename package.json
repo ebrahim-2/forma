@@ -42,8 +42,9 @@
     "release": "python3 scripts/release.py"
   },
   "dependencies": {
-    "@fontsource-variable/dm-sans": "^6.0.0",
+    "@fontsource-variable/geist": "^6.0.1",
     "@fontsource-variable/manrope": "^6.0.0",
+    "@fontsource-variable/outfit": "^6.0.0",
     "@iconify-json/hugeicons": "1.2.37",
     "@iconify-json/lucide": "1.2.169",
     "@iconify-json/tabler": "1.2.54",
