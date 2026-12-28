@@ -4,9 +4,11 @@ Start in a Codex conversation with the Forma skill enabled. The app on this Mac 
 
 > $forma Design a family reading app for web and iOS. Parents and children should be able to share a reading list without spoiling the ending. Show three ways to pick tonight’s story. Handle an offline device. Make a recommendation after testing.
 
-For a redesign, include the path to a checkout you can share, a task to improve and anything that must keep working. For a focused change, identify a screen or pin a comment on it. The desktop **New project** form is an optional place to save a brief.
+For a redesign, include the path to a checkout you can share, a task to improve and anything that must keep working. For a focused change, identify a screen or pin a comment on it. The desktop **New project → App design** form is an optional place to save a brief.
 
 For a worked example of how Codex explores alternatives, checks type weights, tests a setback and learns from feedback, see [creative review](creative-review.md).
+
+For a poster or video, choose **New project → Graphic** or **Motion video**. Open the editor’s **Codex** menu to work on a selected layer or frame. See [the media workflow](media.md#edit-with-codex).
 
 ## What you do
 

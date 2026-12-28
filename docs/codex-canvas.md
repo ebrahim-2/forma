@@ -23,7 +23,7 @@ The optional direct workflow requires a signed-in Codex CLI supporting the flags
 | **Edit label locally** | Preview a plain text replacement on a stable element. No model request. |
 | **Review request → Send to Codex** | Ask for a label or supported style change. Inspect the outbound image and full prompt first. The local worker checks the content again before invoking a separate ephemeral CLI turn. Changing content requires a fresh review. |
 | **Use existing chat → Copy request** | Send the selection reference to an existing Codex conversation. Share a frame for structural changes. This route can use typed edits or relevant source files, including shared components within scope. |
-| **New project** | Start a new product, redesign from a baseline or improve an existing task. Save assumptions, references and constraints. Give the brief to Codex for research, task mapping, interactive concepts and later approval. |
+| **New project → App design** | Start a new product, redesign from a baseline or improve an existing task. Save assumptions, references and constraints. Give the brief to Codex for research, task mapping, interactive concepts and later approval. |
 
 ![The direct request includes a masked image and expandable prompt](request-preview.png)
 

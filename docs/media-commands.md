@@ -1,6 +1,6 @@
 # Graphics and motion from Codex
 
-Your AI can compose a graphic or silent movie on the same Mac as Forma. Ask Codex to save editable layers and render a proof. You can review the result locally or share a copy with a teammate. No app project, service account or running server is required.
+Codex can compose a graphic or silent movie on the same Mac as Forma. Ask Codex to save editable layers and render a proof. You can review the result locally or share a copy with a teammate. No app project, service account or running server is required.
 
 > $forma Start a new movie called Opening credits from the Phase template. Change the first title to Orbit in purple (#4425cc). Show me the frame at two seconds before exporting the video.
 
@@ -9,6 +9,7 @@ Run these examples from the repository after [installing the dependencies](../RE
 ## Start from a movie
 
 ```sh
+node --import tsx src/cli.ts projects --type motion
 node --import tsx src/cli.ts media-list
 node --import tsx src/cli.ts media-create orbit --template phase --title "Opening credits"
 node --import tsx src/cli.ts media-read orbit

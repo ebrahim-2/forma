@@ -10,7 +10,9 @@ Use [System](design-system.md) to inspect a design direction and sample a render
 
 ## Save an optional brief
 
-Double-click **Forma.app**. Select **New project** on Home. Save the brief and send the generated prompt to Codex. To recover it, expand **Saved briefs** in the same menu.
+Double-click **Forma.app**. In the latest source build, select **New project → App design** on Home. In the signed 2.4.0 download, **New project** opens the brief directly. Save the brief and paste the generated request into Codex. To recover the request, open **Saved briefs** on Home.
+
+The source build also offers **Graphic** and **Motion video**. Choose a size and a template, then choose **Codex** in the editor to request an edit. [Home](studio.md#open-a-project) opens each saved project in the right workspace.
 
 The active agent reads the ticket, saves a working brief and records its assumptions, product decisions and requirements. A reviewable discovery draft is visible under **More → Project brief**. Once the agent publishes the first concepts, select the project and double-click a screen in **Canvas**. Compare alternatives under **Compare**. Check **More → Screen connections** for missing journeys. Use **Blind comparison** for an initial review without direction names or recommendations. Reveal the options to choose one. Approving a later handoff is a separate choice.
 

@@ -2,7 +2,7 @@
   "name": "forma-studio",
   "version": "2.4.0",
   "private": true,
-  "description": "A local-first design canvas your AI can query. Codex builds interactive prototypes and you review them on your Mac.",
+  "description": "A local-first design studio built for Codex. Create interactive app designs, layered graphics and motion videos on your Mac.",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/ebrahim-2/forma.git"

@@ -1,3 +1,4 @@
+import { checkProjects } from './site-projects-check.mjs'
 import { chromium, webkit } from 'playwright'
 import { readFileSync, existsSync, readdirSync } from 'node:fs'
 import { extname, join } from 'node:path'
@@ -231,6 +232,12 @@ try {
         assert(await pg.locator('#menu').isHidden())
         assert(await toggle.evaluate((el) => el === document.activeElement))
         await checkReview(pg, check)
+        await checkProjects(pg, check)
+        await pg.locator('#app .study-actions button').click()
+        assert.equal(
+          await pg.evaluate(() => window.__copied),
+          '$forma ' + (await pg.locator('#app blockquote').textContent()),
+        )
         await checkQueries(pg)
         await pg.setViewportSize({ width: 1280, height: 800 })
         await checkTour(pg)
@@ -261,11 +268,14 @@ try {
         await disabled.goto(url)
         assert(await disabled.locator('#revision').isHidden())
         assert(await disabled.locator('#theme').isHidden())
+        assert(await disabled.locator('.kinds').isHidden())
+        assert(await disabled.locator('#app').isVisible())
+        assert(await disabled.locator('#video').isHidden())
         assert(await disabled.locator('#play-tour').isHidden())
         assert(await disabled.locator('.query-tabs').isHidden())
         assert.match(await disabled.locator('#query-question').textContent(), /offer Sunday/)
         assert(await disabled.locator('#query-output').isVisible())
-        assert(await disabled.locator('input').first().isDisabled())
+        assert(await disabled.locator('#demo input').first().isDisabled())
         assert(await disabled.locator('.views a').first().isVisible())
         assert(await disabled.locator('pre').isVisible())
         await disabled.close()

@@ -1,11 +1,11 @@
 @font-face {
-  font-family: Outfit;
+  font-family: "Outfit Variable";
   src: url(outfit.woff2) format('woff2');
   font-weight: 100 900;
   font-display: swap;
 }
 @font-face {
-  font-family: Geist;
+  font-family: "Geist Variable";
   src: url(geist.woff2) format('woff2');
   font-weight: 100 900;
   font-display: swap;
@@ -27,8 +27,8 @@
   --accent: #4531c7;
   --panel: #fff;
   --mist: #f1f0ff;
-  --font-ui: Geist, system-ui, sans-serif;
-  --font-display: Outfit, var(--font-ui);
+  --font-ui: "Geist Variable", system-ui, sans-serif;
+  --font-display: "Outfit Variable", var(--font-ui);
   font: 1rem/1.5 var(--font-ui);
   color: var(--ink);
   background: var(--paper);
@@ -501,6 +501,324 @@ h1 span {
   letter-spacing: -0.015em;
   min-height: 3em;
   text-wrap: balance;
+}
+/* Working projects use the same local samples as the studio. */
+.projects {
+  margin-top: 48px;
+  padding-block: clamp(72px, 6.5vw, 104px) 32px;
+  max-width: 1140px;
+  border-top: 1px solid var(--line);
+}
+.project-switch,
+.kinds,
+.kinds button,
+.tones,
+.tones button,
+.movie-controls,
+.movie-controls button,
+.study-actions {
+  display: flex;
+  align-items: center;
+}
+.project-switch {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 24px;
+  margin-bottom: 40px;
+}
+.project-switch h2 {
+  font-size: clamp(39px, 4.1vw, 58px);
+  letter-spacing: -0.04em;
+  line-height: 1.05;
+}
+.kinds {
+  gap: 2px;
+  padding: 4px;
+  border-radius: 32px;
+  background: var(--panel);
+  box-shadow: 0 0 0 1px var(--line);
+}
+.kinds button {
+  gap: 8px;
+  padding: 11px 17px;
+  border-radius: 28px;
+  font-weight: 590;
+  color: var(--copy);
+  font-size: 15px;
+  letter-spacing: -0.015em;
+}
+.kinds button:hover {
+  background: var(--mist);
+  color: var(--accent);
+}
+.kinds button[aria-pressed='true'] {
+  background: var(--violet);
+  color: white;
+}
+.study {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(38px, 5vw, 82px);
+}
+.study-art {
+  border-radius: 22px;
+  height: clamp(436px, 40vw, 526px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.directions {
+  padding: 4%;
+  gap: 3%;
+  color: #304d48;
+  background: #e1eae2;
+  letter-spacing: -0.018em;
+  font-size: 14px;
+  font-weight: 570;
+  text-align: center;
+}
+.directions img,
+.poster canvas,
+.movie canvas {
+  box-shadow: 0 2px 4px #120f270c, 0 16px 32px -8px #120f273d;
+}
+.directions img {
+  width: 100%;
+  border-radius: 8% / 4%;
+  margin-bottom: 19px;
+}
+.study-info h3 {
+  margin: 0;
+  font: 560 32px/1.1 var(--font-display);
+  letter-spacing: -0.035em;
+}
+.study-info blockquote {
+  margin: 22px 0 14px;
+  padding-left: 18px;
+  border-left: 2px solid var(--accent);
+  font-size: clamp(21px, 1.8vw, 25px);
+  letter-spacing: -0.023em;
+  line-height: 1.33;
+  text-wrap: pretty;
+}
+.study-info p {
+  color: var(--copy);
+  font-size: 17px;
+  letter-spacing: -0.018em;
+}
+.study-info .read {
+  margin-top: 22px;
+  min-height: 35px;
+  color: var(--accent);
+}
+.study-info .walk-controls p {
+  font-size: 14px;
+  min-height: 3em;
+}
+.study-info .read:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.study-actions {
+  margin-bottom: 20px;
+  gap: 12px;
+}
+.study-actions button {
+  font-size: 14px;
+  font-weight: 580;
+  letter-spacing: -0.018em;
+  color: var(--accent);
+  padding-block: 6px;
+}
+.study-actions button:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.study-actions svg {
+  margin-right: 6px;
+}
+.study-info .study-actions p {
+  font-size: 14px;
+}
+.project-source {
+  margin-top: 22px;
+  color: var(--copy);
+  font-size: 14px;
+  letter-spacing: -0.015em;
+  text-wrap: pretty;
+}
+.project-source a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.project-source strong {
+  font-weight: 560;
+}
+.poster,
+.movie {
+  flex-direction: column;
+  gap: 24px;
+  padding: 24px;
+}
+.poster {
+  background: #f1e5d7;
+}
+.poster[data-tone='dusk'] {
+  background: #dbd9ef;
+}
+.poster[data-tone='lagoon'] {
+  background: #d1e7e3;
+}
+.poster canvas {
+  max-height: calc(100% - 68px);
+  max-width: 94%;
+  aspect-ratio: 4 / 5;
+  object-fit: contain;
+}
+.tones {
+  background: white;
+  border-radius: 30px;
+  padding: 4px;
+}
+.tones button {
+  gap: 7px;
+  padding: 8px 12px;
+  color: #404058;
+  border-radius: 24px;
+  font-weight: 550;
+  font-size: 14px;
+}
+.tones button:before {
+  content: '';
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: linear-gradient(130deg, #ffca92 50%, #bc5335 50%);
+}
+.tones button[data-tone='dusk']:before {
+  background: linear-gradient(130deg, #ffa2ad 50%, #45378c 50%);
+}
+.tones button[data-tone='lagoon']:before {
+  background: linear-gradient(130deg, #6cd5c6 50%, #076361 50%);
+}
+.tones button:hover {
+  color: #201a8e;
+}
+.tones button[aria-pressed='true'] {
+  background: #242538;
+  color: white;
+}
+.movie {
+  background: #dfdff0;
+  color: #151535;
+  gap: 18px;
+}
+.movie canvas {
+  width: 100%;
+  height: auto;
+  border-radius: 6px;
+}
+.movie-controls {
+  width: 100%;
+  gap: 12px;
+}
+.movie-controls button {
+  color: white;
+  background: #191934;
+  border-radius: 50%;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+}
+.movie-controls button:hover {
+  background: #4037bb;
+}
+.movie-controls input {
+  flex: 1;
+  min-width: 0;
+  height: 40px;
+  accent-color: #4325ec;
+  cursor: pointer;
+}
+.movie-controls span {
+  display: block;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+[data-theme='dark'] .directions {
+  background: #223937;
+  color: #e1eae2;
+}
+[data-theme='dark'] .movie {
+  background: #303052;
+  color: white;
+}
+@media (max-width: 1050px) {
+  .project-switch {
+    justify-content: center;
+  }
+  .project-switch h2 {
+    text-align: center;
+    font-size: clamp(39px, 6vw, 52px);
+    width: 100%;
+  }
+}
+@media (max-width: 900px) {
+  .projects {
+    max-width: 626px;
+    padding-bottom: 15px;
+  }
+  .study {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 30px;
+  }
+  .study-art {
+    height: clamp(322px, 79vw, 490px);
+  }
+}
+@media (max-width: 540px) {
+  .project-switch {
+    margin-bottom: 22px;
+  }
+  .kinds {
+    width: 100%;
+    justify-content: center;
+  }
+  .kinds button {
+    flex: 1 0 auto;
+    justify-content: center;
+    font-size: 14px;
+    padding-inline: 6px;
+  }
+  .kinds svg {
+    display: none;
+  }
+  .directions {
+    font-size: 12px;
+  }
+  .directions img {
+    margin-bottom: 12px;
+  }
+  .poster,
+  .movie {
+    padding: 14px;
+    gap: 16px;
+  }
+  .tones button {
+    padding: 8px;
+    gap: 5px;
+    font-size: 13px;
+  }
+  .movie-controls {
+    gap: 8px;
+  }
+  .movie-controls span {
+    font-size: 12px;
+  }
 }
 .split {
   max-width: 1140px;

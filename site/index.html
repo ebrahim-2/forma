@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Forma — Give Codex a canvas</title>
-  <meta name="description" content="Forma is an open-source design canvas your AI can query. Codex builds interactive screens and explains design decisions. You try the flows and review changes on Mac.">
+  <title>Forma — A design studio for Codex</title>
+  <meta name="description" content="Forma is a local-first design studio for Codex. Try interactive app prototypes, edit graphics and scrub motion videos. Free and open source for Mac.">
   <link rel="canonical" href="https://ebrahim-2.github.io/forma/">
   <link rel="icon" type="image/svg+xml" href="mark.svg">
-  <meta property="og:title" content="Forma — Give Codex a canvas">
-  <meta property="og:description" content="A design canvas your AI can query. Codex builds working screens. You try them, pin feedback and choose what to keep. Free and open source for Mac.">
+  <meta property="og:title" content="Forma — A design studio for Codex">
+  <meta property="og:description" content="Design apps, graphics and motion with Codex. Compare interactive prototypes and keep your projects on your Mac.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://ebrahim-2.github.io/forma/">
   <meta property="og:image" content="https://ebrahim-2.github.io/forma/preview.png">
@@ -19,10 +19,14 @@
   <link rel="preload" as="image" href="night.webp" media="(prefers-color-scheme: dark)">
   <script>document.documentElement.dataset.theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'</script>
   <link rel="stylesheet" href="site.css">
+  <script src="studies.js" defer></script>
   <script src="site.js" defer></script>
 </head>
 <body id="top">
   <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="picture" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="1.5"/><path d="m4 20 6-6 3 3 4-6 4 5"/></symbol>
+    <symbol id="film" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M10 9v6l5-3z"/></symbol>
+    <symbol id="save" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
     <symbol id="apple" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" d="M17.3 1.1c.1 1.3-.4 2.7-1.2 3.7-.9 1.1-2.2 1.8-3.5 1.7-.2-1.2.4-2.7 1.2-3.6.9-1 2.4-1.8 3.5-1.8ZM20 8.9c-2.9 1.7-2.6 6.3.8 7.7-.5 1.5-1.1 2.7-2.1 4.1-1.1 1.4-2.1 2.5-3.5 2.2-1.3-.2-2.6-1.7-5.5-.4C8 23.2 7 23 5.5 21 1.3 15.2 2.4 9.7 5.2 7.9c1.6-1 3.5-1.2 5.3-.5 1.8.7 1.9.7 3.4.1 2.2-.9 4.8-.6 6.1 1.4Z"/></symbol>
     <symbol id="git" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" d="M12 .8A11.5 11.5 0 0 0 8.4 23.2c.6.1.8-.2.8-.5v-2.2c-3.2.7-3.9-1.3-3.9-1.3-.5-1.3-1.3-1.7-1.3-1.7-1.1-.7.1-.7.1-.7 1.1.1 1.7 1.2 1.7 1.2 1 1.8 2.7 1.3 3.4 1 .1-.8.4-1.3.7-1.6-2.5-.3-5.2-1.3-5.2-5.7 0-1.3.4-2.3 1.2-3.1-.2-.3-.6-1.5.1-3.1 0 0 1-.3 3.2 1.2 1.9-.5 3.9-.5 5.8 0 2.2-1.5 3.2-1.2 3.2-1.2.7 1.6.3 2.8.1 3.1.8.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.5.4.8 1.1.8 2.2v3.1c0 .3.3.6.8.5A11.5 11.5 0 0 0 12 .8Z"/></symbol>
     <symbol id="external" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
@@ -50,7 +54,7 @@
       <header class="wrap navbar">
         <a class="brand" href="#top"><img src="mark.svg" width="32" height="32" alt="">Forma</a>
         <nav aria-label="Main" id="menu">
-          <a href="#tour">Product</a>
+          <a href="#projects">Projects</a>
           <a href="#workflow">How it works</a>
           <a href="#developers">Developers</a>
           <a href="https://github.com/ebrahim-2/forma/blob/main/docs/studio.md">Docs <svg aria-hidden="true"><use href="#external"/></svg></a>
@@ -60,8 +64,8 @@
         <button id="toggle" aria-label="Navigation menu" aria-expanded="false" aria-controls="menu" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 8h18M3 16h18"/></svg></button>
       </header>
       <div class="hero">
-        <h1 id="intro">Give Codex <span>a canvas.</span></h1>
-        <p>Codex builds interactive screens in Forma, an open-source design studio for Mac. You try them, pin feedback and choose what to keep.</p>
+        <h1 id="intro">A studio <span>for Codex.</span></h1>
+        <p>Ask Codex for an app prototype, a poster or a motion video. Forma is open source and keeps your projects on your Mac.</p>
         <div class="actions">
           <a class="button primary" href="#install"><svg aria-hidden="true"><use href="#apple"/></svg>Get Forma for Mac</a>
           <a class="button secondary" href="#tour"><svg aria-hidden="true"><use href="#play"/></svg>Take the tour</a>
@@ -89,6 +93,76 @@
         </div>
         <p id="tour-status" role="status">See every screen on one board. Open an artboard to try it.</p>
       </div>
+    </section>
+    <section id="projects" class="projects wrap" aria-labelledby="projects-title">
+      <div class="project-switch">
+        <h2 id="projects-title">What can Codex make?</h2>
+        <div class="kinds" role="group" aria-label="Project type" hidden>
+          <button aria-pressed="true" aria-controls="app"><svg aria-hidden="true"><use href="#board"/></svg>App design</button>
+          <button aria-pressed="false" aria-controls="graphic"><svg aria-hidden="true"><use href="#picture"/></svg>Graphic</button>
+          <button aria-pressed="false" aria-controls="video"><svg aria-hidden="true"><use href="#film"/></svg>Motion video</button>
+        </div>
+      </div>
+      <article id="app" class="study" aria-labelledby="app-title">
+        <div class="study-art directions">
+          <div><img src="guide.png" width="390" height="806" alt="Field guide opens on a painting of Valley Falls"><span>Field guide</span></div>
+          <div><img src="map.png" width="390" height="806" alt="Trail map shows the route to the waterfall"><span>Trail map</span></div>
+          <div><img src="sun.png" width="390" height="806" alt="Daylight compares morning and evening walks"><span>Daylight</span></div>
+        </div>
+        <template id="walk-steps">
+          <img src="guide-full.png" alt="Field guide offers the same trail on Sunday">
+          <img src="map-full.png" alt="Trail map offers the same trail on Sunday">
+          <img src="sun-full.png" alt="Daylight offers the same trail on Sunday">
+          <img src="guide-ready.png" alt="Field guide confirms availability for two hikers">
+          <img src="map-ready.png" alt="Trail map confirms availability for two hikers">
+          <img src="sun-ready.png" alt="Daylight confirms availability for two hikers">
+          <img src="guide-pass.png" alt="Field guide pass for two on Sunday at 8:30 AM">
+          <img src="map-pass.png" alt="Trail map pass for two on Sunday at 8:30 AM">
+          <img src="sun-pass.png" alt="Daylight pass for two on Sunday at 8:30 AM">
+        </template>
+        <div class="study-info">
+          <h3 id="app-title">Meridian</h3>
+          <blockquote>Design a hiking app. Show three ways to choose a trail. Test what happens if Saturday sells out.</blockquote>
+          <p>Compare the same task in three directions. In Forma, Codex can replay the booking flow and check whether both hikers keep their trail.</p>
+          <div class="walk-controls" hidden>
+            <button class="read" id="next-step"><span>Choose a date</span><svg aria-hidden="true"><use href="#right"/></svg></button>
+            <p role="status">Start at Valley Falls.</p>
+          </div>
+        </div>
+      </article>
+      <article id="graphic" class="study" aria-labelledby="graphic-title" hidden>
+        <div class="study-art poster">
+          <canvas width="800" height="1000" role="img" aria-label="Afterglow cover with layered peaks and a sun reflected in the lake"></canvas>
+          <div class="tones" role="group" aria-label="Cover palette">
+            <button aria-pressed="true" data-tone="amber">Amber</button>
+            <button aria-pressed="false" data-tone="dusk">Dusk</button>
+            <button aria-pressed="false" data-tone="lagoon">Lagoon</button>
+          </div>
+        </div>
+        <div class="study-info">
+          <h3 id="graphic-title">Afterglow</h3>
+          <blockquote>Illustrate a mountain lake for the cover of The Field Journal. Keep the lettering and each ridge editable.</blockquote>
+          <p>Switch palettes on the 14-layer cover. Bring your favorite into Forma, ask Codex for a revision and export a PNG or SVG.</p>
+          <button class="read get-copy"><svg aria-hidden="true"><use href="#save"/></svg>Download graphic project</button>
+        </div>
+      </article>
+      <article id="video" class="study" aria-labelledby="video-title" hidden>
+        <div class="study-art movie">
+          <canvas width="1280" height="720" role="img" aria-label="Phase Shift title sequence with interlocking blue and orange ellipses"></canvas>
+          <div class="movie-controls">
+            <button aria-label="Play Phase Shift"><svg aria-hidden="true"><use href="#play"/></svg></button>
+            <input type="range" aria-label="Phase Shift timeline" min="0" max="6" value="0" step="0.01">
+            <span aria-hidden="true"></span>
+          </div>
+        </div>
+        <div class="study-info">
+          <h3 id="video-title">Phase Shift</h3>
+          <blockquote>Animate a six-second title sequence. Slide the words into place as 28 rings turn in orbit.</blockquote>
+          <p>Scrub the actual keyframes. In Forma, review a specific frame with a teammate and export the silent video as MP4 or WebM.</p>
+          <button class="read get-copy"><svg aria-hidden="true"><use href="#save"/></svg>Download video project</button>
+        </div>
+      </article>
+      <p class="project-source">In the <a href="#install">latest source build</a>, Home opens the right editor for each project. Import .forma.json files with <strong>New project → Open a copy</strong>.</p>
     </section>
     <section class="workflow wrap split" id="workflow" aria-labelledby="work-title">
       <div class="story">
@@ -149,13 +223,13 @@
     <section class="data" id="developers" aria-labelledby="data-title">
       <div class="wrap split">
         <div class="story">
-          <h2 id="data-title">A canvas <br>your AI can query.</h2>
+          <h2 id="data-title">A canvas <br>Codex can query.</h2>
           <p>Ask Codex why a screen works the way it does. Even in a fresh session, it can trace the artboard back to the original requirements, decisions and feedback.</p>
-          <a class="read" href="https://github.com/ebrahim-2/forma#how-your-ai-queries-the-canvas">See CLI and MCP examples <svg aria-hidden="true"><use href="#right"/></svg></a>
+          <a class="read" href="https://github.com/ebrahim-2/forma#how-codex-queries-the-canvas">See CLI and MCP examples <svg aria-hidden="true"><use href="#right"/></svg></a>
         </div>
         <div class="console">
-          <div class="bar"><svg aria-hidden="true"><use href="#lens"/></svg>Meridian <span>Sample AI queries</span></div>
-          <div class="query-tabs" aria-label="Choose a sample AI query" role="group" hidden>
+          <div class="bar"><svg aria-hidden="true"><use href="#lens"/></svg>Meridian <span>Codex queries</span></div>
+          <div class="query-tabs" aria-label="Choose a sample Codex query" role="group" hidden>
             <button aria-pressed="true">why</button><button aria-pressed="false">pages</button><button aria-pressed="false">context</button><button aria-pressed="false">impact</button>
           </div>
           <p id="query-question" aria-live="polite">Why do we offer Sunday when Saturday is full?</p>
@@ -172,18 +246,18 @@
     <section class="install wrap split" id="install" aria-labelledby="install-title">
       <div class="story">
         <img class="app-logo" src="mark.svg" alt="" width="62" height="62">
-        <h2 id="install-title">Make it yours.</h2>
-        <p>Start with seven example projects. Review them offline on an Apple silicon Mac with macOS 13 or later and space for a 1200 × 680 window.</p>
+        <h2 id="install-title">Start with Forma.</h2>
+        <p>AI design in Forma requires Codex. Connect the Forma skill to start creating, or review seven app projects offline without an account.</p>
         <div class="download">
           <a class="button primary" href="https://github.com/ebrahim-2/forma/releases/download/v2.4.0/Forma-2.4.0-macOS-arm64-notarized.zip"><svg aria-hidden="true"><use href="#apple"/></svg>Download for Mac</a>
           <a class="read" href="https://github.com/ebrahim-2/forma/releases/tag/v2.4.0">Release notes <svg aria-hidden="true"><use href="#external"/></svg></a>
         </div>
-        <p class="notice">Forma 2.4.0 · Signed with Developer ID and notarized by Apple. Unzip and drag Forma to Applications.</p>
+        <p class="notice">The 2.4.0 download supports app design only. Requires Apple silicon, macOS 13 or later and a 1200 × 680 window. Developer ID signed and notarized by Apple. Unzip and drag Forma to Applications.</p>
       </div>
       <div class="setup">
         <details open>
-          <summary>Run in a desktop browser</summary>
-          <p>Install Git, Node.js 24.13+ and npm. The commands below install Chromium with Playwright and start a local server. Open <code>http://127.0.0.1:4318</code> on the same computer.</p>
+          <summary>Run the latest studio from source</summary>
+          <p>The main branch includes one Home for app designs, graphics and motion videos. Install Git, Node.js 24.13+ and npm. The commands below install Chromium with Playwright and start a local server. Open <code>http://127.0.0.1:4318</code> on the same computer.</p>
           <div class="terminal">
             <pre><code>git clone https://github.com/ebrahim-2/forma.git
 cd forma
@@ -195,14 +269,14 @@ npm start</code></pre>
           <p role="status" class="clipboard"></p>
         </details>
         <details>
-          <summary>Design with Codex</summary>
-          <p>Keep the source folder from the browser setup. For direct requests on macOS, install the Codex CLI and sign in with your Codex account. Run <code>./Connect\ Forma.command</code> from the checkout to link the Forma skill. Codex usage may count toward your plan.</p>
+          <summary>Connect Codex</summary>
+          <p>Keep the source folder from the steps above. For direct requests on macOS, install the Codex CLI and sign in with your Codex account. Run <code>./Connect\ Forma.command</code> from the checkout to link the Forma skill. Codex usage may count toward your plan.</p>
           <p>Once the examples are loaded, try this in a fresh Codex conversation. <code>$forma In Meridian, why do we offer Sunday when Saturday is full?</code> <a href="https://github.com/ebrahim-2/forma/blob/main/docs/workflow.md">Read the workflow</a></p>
         </details>
         <details>
           <summary>Build the Mac app from source</summary>
-          <p>For a native build, add Rust, Cargo and Xcode Command Line Tools to the browser setup. From the checkout, run <code>npm run desktop:build</code>. Find <code>Forma.app</code> in <code>src-tauri/target/release/bundle/macos/</code>.</p>
-          <p><a href="https://github.com/ebrahim-2/forma/archive/refs/tags/v2.4.0.zip">Download source</a> or read the <a href="https://github.com/ebrahim-2/forma/blob/main/docs/developers.md">developer guide</a>.</p>
+          <p>For a native build, add Rust, Cargo and Xcode Command Line Tools to the source setup. From the checkout, run <code>npm run desktop:build</code>. Find <code>Forma.app</code> in <code>src-tauri/target/release/bundle/macos/</code>.</p>
+          <p><a href="https://github.com/ebrahim-2/forma/archive/refs/heads/main.zip">Download main</a> or read the <a href="https://github.com/ebrahim-2/forma/blob/main/docs/developers.md">developer guide</a>.</p>
         </details>
       </div>
     </section>

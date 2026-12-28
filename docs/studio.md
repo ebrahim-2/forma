@@ -2,7 +2,15 @@
 
 ## Open a project
 
-Home shows saved previews of current projects. Select a project to open the canvas, or type part of its name and press Enter. Choose **Home** to return. A design without a preview remains available. Projects at the planning stage open their brief.
+Home combines app designs, graphics and motion videos in the [latest build](../README.md#quick-start). Select a project or press **⌘K**, type part of its name and press **Enter**. Filter by type, sort by name or last edit, or select **Starred**. If names match, paste an exact Codex project key such as `app:orbit` or `media:orbit`.
+
+![The three project types on Home](projects-home.png)
+
+App designs open on their canvas. A project still in discovery opens its brief. A graphic opens in the layer editor and a motion video opens with its timeline. A graphic gains a timeline when you choose **Animate design** and keeps the same star. A missing preview never blocks opening a project.
+
+For a new design choose **New project** and select **App design**, **Graphic** or **Motion video**. To bring in a teammate’s editable graphic or video, use **Open a copy**. See [graphics and motion](media.md) for the export and review steps.
+
+## Review an app
 
 The three main tools are **Canvas**, **Compare** and **System**. A single design uses **Preview** in place of Compare. The **…** menu is labeled **More**. It keeps extra information out of your way until you need it.
 
@@ -26,7 +34,7 @@ Begin with `$forma` in [Codex](workflow.md). Use **More → Codex activity** to 
 
 ### Optional desktop intake
 
-On Home, choose **New project**. Give the agent a product name, the audience, a task, target platforms and the kind of change. For redesigns, describe what people already depend on and what should stay intact. Save the brief, then use **Copy for Codex** in a Codex conversation. Use **Saved briefs** to return to any earlier prompt. Saving creates an item in the local inbox. It does not start an agent or send the brief anywhere.
+On Home, choose **New project → App design**. Give Codex a product name, the audience, a task, target platforms and the kind of change. For redesigns, describe what people already depend on and what should stay intact. Save the brief, then use **Copy for Codex** in a Codex conversation. Use **Saved briefs** to return to any earlier prompt. Saving creates an item in the local inbox. It does not start an agent or send the brief anywhere.
 
 ## Check the goal
 

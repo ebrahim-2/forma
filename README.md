@@ -1,12 +1,14 @@
 # <img src="ui/mark.svg" width="36" height="36" alt=""> Forma
 
-**A design canvas your AI can query.** Give Codex a brief. It builds interactive screens, tests the flows and records the decisions behind them. You try the designs, pin feedback and choose what to keep.
+**Forma is a local-first design studio built for Codex.** Give Codex a brief and ask for three working app designs, a layered poster or a motion video. Try the flow, mark a layer or pause on a frame. Codex can read the exact project and revision behind your feedback.
 
-[Get the Mac app](#get-forma-for-mac) · [Live tour](https://ebrahim-2.github.io/forma/) · [Offline tour](https://github.com/ebrahim-2/forma/releases/download/v2.4.0/Forma-tour.html) · [Run locally](#quick-start) · [Connect Codex](#connect-codex) · [How your AI queries the canvas](#how-your-ai-queries-the-canvas) · [FDL](#forma-design-language) · [Architecture](#how-it-works) · [Contribute](CONTRIBUTING.md)
+**Codex is the only integrated AI assistant.** [Connect the Forma skill](#connect-codex) to design from a Codex chat. You can explore examples, review saved work and export media offline. The [source build](#quick-start) includes all three project types. The [notarized Mac download](#get-forma-for-mac) is version 2.4.0 and covers app design only.
+
+[Get the Mac app](#get-forma-for-mac) · [Try all three projects](https://ebrahim-2.github.io/forma/#projects) · [Offline tour](https://github.com/ebrahim-2/forma/releases/download/v2.4.0/Forma-tour.html) · [Run locally](#quick-start) · [Connect Codex](#connect-codex) · [How Codex queries the canvas](#how-codex-queries-the-canvas) · [FDL](#forma-design-language) · [Architecture](#how-it-works) · [Contribute](CONTRIBUTING.md)
 
 [![Forma Canvas with the Meridian project open. Four artboards show the walk selection, a sold-out Saturday, Sunday availability and the final pass. The left sidebar lists pages and artboards.](site/canvas.png)](site/canvas.png)
 
-*Meridian, one of seven bundled projects. Move the second artboard anywhere on the canvas and your AI can still find it by its stable key, `guide-trail/full`.*
+*Meridian, one of seven bundled projects. Move the second artboard anywhere on the canvas and Codex can still find it by its stable key, `guide-trail/full`.*
 
 ## Why I built Forma
 
@@ -16,9 +18,34 @@ Take the screen above. Saturday has sold out. The button says **Switch to Sunday
 
 I wanted that decision to live alongside the screen. So I built Forma with Codex around a shared project model. The agent can look up the decision, change the interaction, run the journey and bring back a draft. I can try it on the canvas, point to the exact element that feels wrong and decide what to keep. The next session can pick up from that revision.
 
-<a id="query-the-canvas"></a>
+## One Home for every project
 
-## How your AI queries the canvas
+[![Home with an Afterglow poster, a six-second Phase Shift movie and Meridian app designs alongside the bundled examples](docs/projects-home.png)](docs/projects-home.png)
+
+Choose [**New project**](docs/project-picker.png) once. When you come back, select a thumbnail or press **⌘K**, type a name and press **Enter**. Forma opens the workspace for the saved project.
+
+| Project type | What to ask Codex | Where you review it |
+| --- | --- | --- |
+| App design | “Design three ways to book this walk. Show me what happens when Saturday sells out.” | Start with a brief. Open the canvas to compare working screens and pin feedback. |
+| Graphic | “Make a mountain poster with a bold title. Keep the sky, ridges and lettering on separate layers.” | Inspect the layers and export PNG or SVG. |
+| Motion video | “Turn the booking screens into a six-second demo. Hold the final pass long enough to read it.” | Scrub the timeline, comment on a frame and export silent MP4 or WebM. |
+
+[Try the examples in your browser](https://ebrahim-2.github.io/forma/#projects). Compare the same booking flow in three designs, change the poster palette or play the title sequence. Bring a downloaded poster or video into **New project → Open a copy**.
+
+### How Codex finds your work
+
+Ask Codex `$forma Find my latest motion video. Tell me its dimensions and duration before making any changes.` The [project catalog](src/project-cards.ts) gives Home and Codex the same names, types and search rules. Codex can use `forma_projects` over MCP or run the corresponding CLI command.
+
+```sh
+./skills/forma/scripts/forma projects --type motion --limit 1
+```
+
+An app and a graphic can share an ID. The catalog distinguishes `app:orbit` from `media:orbit`. A graphic keeps its ID, version history and star when you add a timeline. The catalog reports its new type as `motion` without loading the artwork into the Codex response.
+
+<a id="query-the-canvas"></a>
+<a id="how-your-ai-queries-the-canvas"></a>
+
+## How Codex queries the canvas
 
 Once you [connect Codex](#connect-codex), try asking about the screen above in a fresh conversation.
 
@@ -26,7 +53,7 @@ Once you [connect Codex](#connect-codex), try asking about the screen above in a
 
 Codex can trace `guide-trail/full` to the recorded decision, `next-day`. It can explain why returning to the trail list would make both hikers choose their walk again, even if the original conversation is long gone.
 
-| What you ask about Meridian | Query your AI can use | What Forma returns |
+| What you ask about Meridian | Query Codex can use | What Forma returns |
 | --- | --- | --- |
 | Where is the sold-out screen? | `pages` | The position, size and open comment count for **Saturday full**, one of 12 artboards. |
 | Why do we offer Sunday? | `why` | The incoming action, the `recover` requirement, the `next-day` decision and the rejected alternative. |
@@ -58,7 +85,7 @@ The canvas and the query engine call the same [geometry function](src/canvas-geo
 }
 ```
 
-Your AI can also use the [Model Context Protocol server](src/mcp.ts). It shares **typed operations** with the [CLI](src/cli.ts) through one [operation registry](src/core.ts) and Zod input schemas. To answer the Sunday question over MCP, an agent calls `forma_why` with `{"id":"meridian","key":"guide-trail/full"}`. Configure a stdio client to run `./skills/forma/scripts/forma mcp` from this checkout. See the [agent interface](docs/developers.md#agent-interface) for file access and pagination.
+Codex can also use the [Model Context Protocol server](src/mcp.ts). It shares **typed operations** with the [CLI](src/cli.ts) through one [operation registry](src/core.ts) and Zod input schemas. To answer the Sunday question over MCP, Codex calls `forma_why` with `{"id":"meridian","key":"guide-trail/full"}`. Configure a stdio client to run `./skills/forma/scripts/forma mcp` from this checkout. See the [agent interface](docs/developers.md#agent-interface) for file access and pagination.
 
 ## Forma Design Language
 
@@ -80,7 +107,7 @@ Codex can write a screen in **FDL v2**, Forma’s JSON design language for reusa
 ./skills/forma/scripts/forma fdl --from examples/field-notes --mode preview
 ```
 
-For custom interactions, your AI can use React, CSS and SVG. Field Notes combines FDL with a [hand-coded bird illustration](examples/field-notes/Plate.tsx). [Meridian](examples/meridian/) uses React and `project.json` directly. Both paths support the same queries, comments and checks. [Read the FDL guide](docs/fdl.md).
+For custom interactions, Codex can use React, CSS and SVG. Field Notes combines FDL with a [hand-coded bird illustration](examples/field-notes/Plate.tsx). [Meridian](examples/meridian/) uses React and `project.json` directly. Both paths support the same queries, comments and checks. [Read the FDL guide](docs/fdl.md).
 
 ## How it works
 
@@ -114,7 +141,7 @@ Ask Codex to build a poster, animate a title or bring an app screen into a produ
 
 > $forma Make a six-second title sequence for Orbit using the Phase template. Show me a still at two seconds before exporting the movie.
 
-Open **Home → Graphics & motion** to inspect the layers and scrub through the timeline. The desktop app works offline without a Forma account. Send a teammate an editable copy when you want feedback. Review the returned changes by layer and time before accepting them.
+Select the new video on **Home** to inspect its layers and scrub through the timeline. The desktop app works offline without a Forma account. Send a teammate an editable copy when you want feedback. Review the returned changes by layer and time before accepting them.
 
 The [same document](src/media-model.ts) drives the preview, standalone SVG, PNG and silent MP4 or WebM. [Mediabunny](https://github.com/Vanilagy/mediabunny) packages the movie on the device. The [SQLite library](src/media.sql) keeps local versions, and [eight Codex tools](docs/media-commands.md) read and edit those versions without starting the app.
 
@@ -136,7 +163,7 @@ The [same document](src/media-model.ts) drives the preview, standalone SVG, PNG 
 
 ## Quick start
 
-Run the studio locally from a checkout. No API keys are needed to explore it.
+Run the latest studio locally from a checkout of `main`. Exploring it needs no API keys. For AI design, [connect Codex](#connect-codex) after setup.
 
 ```sh
 git clone https://github.com/ebrahim-2/forma.git
@@ -166,7 +193,7 @@ The script checks the authoring tools and links the [Forma skill](skills/forma/S
 
 > $forma Design an app for finding a quiet place to study. Show three interactive directions. Let me try a full venue, a denied location request and a lost connection. Wait for me to choose a direction.
 
-To resume later, give Codex the project name and ask it to read the latest pins. You can also choose **New project → Copy for Codex**. Saving a brief or comment alone never starts a model.
+To resume later, give Codex the project name and ask it to read the latest pins. To start from Home instead, choose **New project → App design**, save your brief and choose **Copy for Codex**. Saving a brief or comment alone never starts a model.
 
 Forma is free and open source. Reviewing the examples, leaving comments and running local checks require no model account. Codex usage depends on your plan. Projects live in `~/Library/Application Support/dev.forma.studio/Library` on macOS and `.forma/` in the checkout elsewhere. Set an absolute `FORMA_HOME` to isolate a test library.
 

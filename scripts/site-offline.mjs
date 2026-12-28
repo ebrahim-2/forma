@@ -41,7 +41,7 @@ const css = read('site.css').replace(
   /url\(\s*["']?([\w.-]+)["']?\s*\)/g,
   (_, name) => 'url(' + embed(name) + ')',
 )
-const js = read('site.js')
+const js = read('studies.js') + '\n' + read('site.js')
 if (/<\/style/i.test(css) || /<\/script/i.test(js)) throw Error('Unexpected closing tag in inline assets')
 const notices = [...licenses].map(read).join('\n\n').replaceAll('&', '&amp;').replaceAll('<', '&lt;')
 const source = read('index.html')
@@ -50,6 +50,7 @@ if (!board) throw Error('Missing gallery screenshot')
 const html = source
   .replace(/<link rel="preload"[^>]*>/g, '')
   .replace('<link rel="stylesheet" href="site.css">', () => '<style>' + css + '</style>')
+  .replace('<script src="studies.js" defer></script>', '')
   .replace('<script src="site.js" defer></script>', '')
   .replaceAll('href="./"', 'href="#top"')
   .replace(/(src|href)="([\w.-]+\.(?:svg|png|webp))"/g, (_, attr, name) => {
@@ -75,7 +76,7 @@ const html = source
     <p style="white-space:pre-wrap;overflow-wrap:anywhere">${notices}</p>
   </details></main>`,
   )
-  .replace('</body>', () => `<script>;(${enableScreenshots})()\n${js}\n</script></body>`)
+  .replace('</body>', () => `<script>;(${enableScreenshots})();\n${js}\n</script></body>`)
 
 if (/\b(?:src|href)="(?!data:|#|https:\/\/)/i.test(html)) throw Error('Unresolved relative URL in tour')
 writeFileSync(output, html, { flag: 'wx' })

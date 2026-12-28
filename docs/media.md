@@ -4,7 +4,9 @@ This workspace ships in the main branch after 2.4.0. Use the [local setup](../RE
 
 ## Make something
 
-Open **Home → Graphics & motion**. Each starter opens a new editable design. Try Phase Shift for a six-second animation, Afterglow for a poster or Open studio for a square post. You can also start from a blank graphic or movie.
+Choose **Home → New project → Graphic** or **Motion video**. Enter a name, choose the canvas size and pick a starting point. Try Phase Shift for a six-second animation, Afterglow for a poster or Open studio for a square post. Choose **Create graphic** or **Create video** to save a new local project. In the editor choose **Codex** to prepare a request for the connected Forma skill.
+
+Select an existing design on Home to open its latest version. Videos open with their timeline. Move across a motion thumbnail to preview frames when reduced motion is off.
 
 ![Editing animated vector layers in Forma](media-workspace.png)
 
@@ -38,7 +40,7 @@ You decide when to exchange files. There is no background sync, presence trackin
 
 1. Choose **Share** to add a note at the current time on the selected layer. Reviewers enter their own display names. Forma does not verify identities.
 2. Use **Export a copy**. The editable `.forma.json` contains the current design, including hidden layers, embedded images and all notes. Earlier versions stay in your library. Review the file and use a channel you trust. For a flattened proof send a PNG or movie instead.
-3. Your teammate uses **Open a copy → Save to library** in Graphics & motion. A duplicate can be opened as a local branch. Try that to review a change on one computer. Each person works independently.
+3. Your teammate uses **Home → New project → Open a copy → Save to library**. A duplicate can be opened as a local branch. Try that to review a change on one computer. Each person works independently.
 4. Your teammate exports a new copy. In your original choose **Share → Review a copy**. Review the changes, choose how to resolve any collisions, then apply. Forma checks the shared base against your saved version. If that base cannot be verified you choose each difference explicitly.
 
 Product projects still use their own canvas, pinned comments and client review. Editable file merging covers graphics and motion designs.

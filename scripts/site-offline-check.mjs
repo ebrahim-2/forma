@@ -1,3 +1,4 @@
+import { checkProjects } from './site-projects-check.mjs'
 import assert from 'node:assert/strict'
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -10,10 +11,13 @@ const site = join(import.meta.dirname, '..', 'site')
 const source = readFileSync(join(site, 'index.html'), 'utf8')
 const externalLinks = [...source.matchAll(/<a [^>]*href="(https:\/\/[^"]+)"/g)].map((m) => m[1])
 const gallery = ['board.webp', 'notes.webp', 'system.png', 'relay.png']
-const families = ['Fraunces', 'Geist', 'Outfit']
+const meridian = ['guide', 'map', 'sun'].flatMap((direction) =>
+  ['', '-full', '-ready', '-pass'].map((step) => direction + step + '.png'),
+)
+const families = ['Fraunces', 'Geist Variable', 'Outfit Variable']
 const bundle = readFileSync(process.argv[2], 'utf8')
-const fonts = families.map((family) => family.toLowerCase())
-for (const name of [...gallery, 'yosemite.webp', 'night.webp', ...fonts.map((font) => font + '.woff2')]) {
+const fonts = families.map((family) => family.split(' ')[0].toLowerCase())
+for (const name of [...gallery, ...meridian, 'yosemite.webp', 'night.webp', ...fonts.map((font) => font + '.woff2')]) {
   const bytes = readFileSync(join(site, name)).toString('base64')
   assert.equal(bundle.split(bytes).length, 2, `Expected one embedded copy of ${name}`)
 }
@@ -41,7 +45,10 @@ for (const engine of [chromium, webkit]) {
     assert.deepEqual(links, externalLinks)
     const loaded = await page.evaluate(async () => {
       await document.fonts.ready
-      return [...document.fonts].filter((face) => face.status === 'loaded').map((face) => face.family).sort()
+      return [...document.fonts]
+        .filter((face) => face.status === 'loaded')
+        .map((face) => face.family.replaceAll('"', ''))
+        .sort()
     })
     assert.deepEqual(loaded, families)
     await page.locator('#theme').click()
@@ -70,6 +77,7 @@ for (const engine of [chromium, webkit]) {
       assert.equal(mime, gallery[i].endsWith('.webp') ? 'image/webp' : 'image/png')
       assert.equal(await page.locator('.screenshot img').getAttribute('src'), target)
     }
+    await checkProjects(page)
     const results = new Set()
     const questions = new Set()
     for (const name of ['pages', 'context', 'impact', 'why']) {

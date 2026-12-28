@@ -27,7 +27,7 @@ node --import tsx --test tests/canvas-camera.test.ts tests/canvas-layout.test.ts
 Run `npm test` for the full application suite. Add a regression test for a bug. For Home or canvas changes, check WebKit too.
 
 ```sh
-FORMA_CANVAS_ENGINE=webkit node --import tsx --test tests/canvas-release.test.ts tests/home-ui.test.ts
+FORMA_CANVAS_ENGINE=webkit node --import tsx --test tests/canvas-release.test.ts tests/home-ui.test.ts tests/unified-home.test.ts
 ```
 
 - For desktop changes, follow the [macOS build and acceptance instructions](docs/desktop.md#build-verify-and-distribute-locally). Run the normal build last to replace the test probe.
@@ -44,11 +44,13 @@ The [CI workflow](.github/workflows/ci.yml) runs quick checks on Linux. The macO
 
 | Area | Start here | Focused check |
 | --- | --- | --- |
-| Home, keyboard access or denied permissions | [Home](ui/Home.tsx), [Quick actions](ui/QuickActions.tsx), [feedback](ui/Feedback.tsx) | `node --import tsx --test tests/{home-guide,quick-actions,feedback}.test.ts` |
+| Home, keyboard access or denied permissions | [Home](ui/Home.tsx), [project types](src/project-cards.ts), [Quick actions](ui/QuickActions.tsx), [feedback](ui/Feedback.tsx) | `node --import tsx --test tests/{home-guide,unified-home,quick-actions,feedback}.test.ts` |
 | Canvas navigation | [Canvas](ui/Canvas.tsx), [camera](ui/canvas-camera.ts) | `node --import tsx --test tests/canvas-release.test.ts` |
 | An interactive example | [Meridian](examples/meridian/), [Relay](examples/relay/) | `npm run matrix` with an isolated library |
 | A Codex operation | [CLI](src/cli.ts), [MCP](src/mcp.ts), [skill](skills/forma/SKILL.md) | `node --import tsx --test tests/codex-studio.test.ts` |
 | Static website | [HTML, CSS and JS](site/), [website checks](scripts/site-check.mjs), [offline tour](scripts/site-offline.mjs) | `npm run site:check` |
+
+Home and Codex share [project metadata and search rules](src/project-cards.ts). Keep app revisions and media versions separate. Cover overlapping IDs and a graphic gaining a timeline in tests. If you change the media renderer or either demo template, run `node scripts/site-studies.mjs` to rebuild [the tour samples](site/studies.js). Run `npm run site:check` to verify that the poster and movie downloads still open as Forma projects.
 
 For web-only edits, serve the static directory with `python3 -m http.server 8080 --bind 127.0.0.1 --directory site`. No app build or account is required. The [Pages workflow](.github/workflows/pages.yml) publishes only the contents of that directory on changes merged to main. Keep links relative to the project site. Confirm the Mac download target and use only English captures from an isolated example library.
 
