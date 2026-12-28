@@ -1,8 +1,37 @@
-import { useEffect, useRef, useState } from 'react'
-import { Clapperboard, ArrowUpRight, ChevronDown, CircleHelp, FileText, Inbox, Plus, Search, SearchX, Star, X } from 'lucide-react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import {
+  ArrowLeft,
+  Clapperboard,
+  LayoutGrid,
+  PanelsTopLeft,
+  Shapes,
+  ArrowUpRight,
+  ChevronDown,
+  CircleHelp,
+  FileText,
+  Inbox,
+  Plus,
+  Search,
+  SearchX,
+  Star,
+  X,
+} from 'lucide-react'
 import type { HomeProject } from '../src/home'
 import { Layer, params } from './shared'
 import { picture } from './transport'
+import { NewProject } from './NewProject'
+import { MediaReel } from './MediaReel'
+import { HomeMediaCover } from './HomeMediaCover'
+import { saveMedia } from './media-library'
+import {
+  filterCards,
+  projectCards,
+  typeLabels,
+  useHomeMedia,
+  type Filter,
+  type ProjectCard,
+} from './home-library'
+import type { Snapshot } from './shared'
 import { NewBrief } from './NewBrief'
 import { Appearance } from './appearance'
 import { Loading, Problem } from './Feedback'
@@ -18,7 +47,7 @@ const platforms = new Map([
 ])
 const date = new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short', year: 'numeric' })
 
-function modified(value: string) {
+function modified(value: number) {
   const when = new Date(value)
   if (!Number.isFinite(when.getTime())) return ''
   const today = new Date()
@@ -115,39 +144,60 @@ function Cover({ project }: { project: HomeProject }) {
   )
 }
 
+const kinds = [
+  ['all', 'All', LayoutGrid],
+  ['app', 'Apps', PanelsTopLeft],
+  ['graphic', 'Graphics', Shapes],
+  ['motion', 'Motion', Clapperboard],
+] as const
+
+function detail(item: ProjectCard) {
+  if (item.type !== 'app') {
+    const { width, height, duration } = item.media
+    return (duration ? duration + ' s · ' : '') + width + ' × ' + height
+  }
+  const { screens, briefOnly } = item.app
+  return briefOnly ? 'Brief' : screens + (screens === 1 ? ' screen' : ' screens')
+}
+
 type GalleryProps = {
-  items: HomeProject[]
-  choose: (id: string) => void
+  items: ProjectCard[]
+  choose: (project: ProjectCard) => void
   favorites?: Pick<ReturnType<typeof useHomePreferences>, 'starred' | 'toggleStar'>
 }
 
 function Gallery({ items, choose, favorites }: GalleryProps) {
   return (
     <div className="homeGrid">
-      {items.map((project) => {
-        const devices = project.platforms.map((p) => platforms.get(p) ?? p).join(', ')
-        const detail = project.briefOnly
-          ? 'Design brief'
-          : project.screens + (project.screens === 1 ? ' screen' : ' screens')
-        const starred = favorites?.starred.has(project.id)
-        const action = (starred ? 'Unstar ' : 'Star ') + project.name
+      {items.map((item) => {
+        const starred = favorites?.starred.has(item.key)
+        const action = (starred ? 'Unstar ' : 'Star ') + item.name
+        const secondary =
+          item.example && item.type === 'app'
+            ? item.app.platforms.map((p) => platforms.get(p) ?? p).join(', ')
+            : modified(item.updated)
         return (
-          <div className="projectTile" key={project.id}>
+          <div className="projectTile" key={item.key}>
             <button
               className="homeProject"
-              data-project={project.id}
-              aria-label={'Open ' + project.name}
-              aria-describedby={'project-info-' + project.id}
-              title={project.name}
-              onClick={() => choose(project.id)}
+              data-project={item.id}
+              data-type={item.type}
+              aria-label={'Open ' + item.name}
+              aria-describedby={'project-info-' + item.key}
+              title={item.name + ' · ' + typeLabels[item.type]}
+              onClick={() => choose(item)}
             >
-              <Cover key={project.revision} project={project} />
+              {item.type === 'app' ? (
+                <Cover key={item.app.revision} project={item.app} />
+              ) : (
+                <HomeMediaCover key={item.media.version} entry={item.media} />
+              )}
               <span className="projectLabel">
-                <bdi>{project.name}</bdi>
+                <bdi>{item.name}</bdi>
               </span>
             </button>
-            <span className="projectInfo" id={'project-info-' + project.id}>
-              {[detail, project.example ? devices : modified(project.updated)].filter(Boolean).join(' · ')}
+            <span className="projectInfo" id={'project-info-' + item.key}>
+              {[typeLabels[item.type], detail(item), secondary].filter(Boolean).join(' · ')}
             </span>
             {favorites && (
               <button
@@ -155,7 +205,7 @@ function Gallery({ items, choose, favorites }: GalleryProps) {
                 aria-label={action}
                 title={action}
                 data-starred={starred}
-                onClick={() => favorites.toggleStar(project.id)}
+                onClick={() => favorites.toggleStar(item.key)}
               >
                 <Star fill={starred ? 'currentColor' : 'none'} />
               </button>
@@ -168,16 +218,20 @@ function Gallery({ items, choose, favorites }: GalleryProps) {
 }
 
 type Props = {
-  openMedia: () => void
+  openMedia: (id: string) => void
   projects?: HomeProject[]
+  source?: Snapshot
   choose: (id: string) => void
   notice: React.ReactNode
   error: string
   retry: () => void
 }
 
-export function Home({ openMedia, projects, choose, notice, error, retry }: Props) {
-  const [modal, open] = useState<'create' | 'saved'>()
+export function Home({ openMedia, projects, source, choose, notice, error, retry }: Props) {
+  const [modal, open] = useState<'create' | 'app' | 'graphic' | 'motion' | 'saved'>()
+  const [kind, setKind] = useState<Filter>('all')
+  const media = useHomeMedia()
+  const items = useMemo(() => projectCards(projects ?? [], media.items ?? []), [projects, media.items])
   const [search, filter] = useState('')
   const preferences = useHomePreferences()
   const [starredOnly, showStarred] = useState(false)
@@ -187,21 +241,27 @@ export function Home({ openMedia, projects, choose, notice, error, retry }: Prop
   const input = useRef<HTMLInputElement>(null)
   useEffect(() => {
     function focus(e: KeyboardEvent) {
-      if ((e.metaKey || e.ctrlKey) && ['k', 'f'].includes(e.key.toLowerCase()) && !modal) {
+      if (
+        (e.metaKey || e.ctrlKey) &&
+        ['k', 'f'].includes(e.key.toLowerCase()) &&
+        !document.querySelector('dialog[open]')
+      ) {
         e.preventDefault()
         input.current?.select()
       }
     }
     window.addEventListener('keydown', focus)
     return () => window.removeEventListener('keydown', focus)
-  }, [modal])
+  }, [])
   const query = search.trim().toLocaleLowerCase()
-  const hasProjects = projects?.some((p) => !p.example)
+  const loading = (!projects && !error) || (!media.items && !media.error)
+  const hasProjects = items.some((p) => !p.example)
   const sample =
     projects?.find((p) => p.example && p.id === 'meridian') ??
     projects?.find((p) => p.example && p.id === 'service') ??
     projects?.find((p) => p.example)
-  const guideOpen = !!projects && (guide ?? (!hasProjects && !preferences.dismissGuide && !query))
+  const guideOpen =
+    !source && !loading && (guide ?? (!hasProjects && !preferences.dismissGuide && !query && kind === 'all'))
   function toggleGuide() {
     if (guideOpen) {
       preferences.change({ dismissGuide: true })
@@ -214,28 +274,35 @@ export function Home({ openMedia, projects, choose, notice, error, retry }: Prop
     filter('')
     input.current?.focus()
   }
-  const results = (projects ?? []).filter((p) => {
-    if (starredOnly && (p.example || !preferences.starred.has(p.id))) return false
-    return p.name.toLocaleLowerCase().includes(query) || p.id.toLocaleLowerCase().includes(query)
-  })
-  const byName = (a: HomeProject, b: HomeProject) =>
-    a.name.localeCompare(b.name, undefined, { numeric: true })
-  const own = results
-    .filter((p) => !p.example)
-    .sort((a, b) =>
-      preferences.sort === 'name'
-        ? byName(a, b)
-        : Date.parse(b.updated) - Date.parse(a.updated) || byName(a, b),
-    )
-  const examples = results.filter((p) => p.example).sort(byName)
-  const first = own[0] ?? examples[0]
+  const { own, examples, first } = filterCards(
+    items,
+    kind,
+    query,
+    starredOnly ? preferences.starred : undefined,
+    preferences.sort,
+  )
+  function visit(item: ProjectCard) {
+    if (item.type === 'app') choose(item.id)
+    else openMedia(item.id)
+  }
+  const newType = kind === 'all' ? undefined : kind
+  const createLabel = newType ? 'New ' + typeLabels[newType].toLowerCase() : 'Choose a project type'
+  const filteredEmpty = newType
+    ? { app: 'No app designs yet', graphic: 'No graphics yet', motion: 'No motion videos yet' }[newType]
+    : 'Start your first project'
   return (
     <div className="studio home">
       <header className="top">
-        <div className="brand">
-          <img src="/mark.svg" alt="" />
-          Forma
-        </div>
+        {source ? (
+          <button className="backToProject" onClick={() => choose(source.project.id)}>
+            <ArrowLeft /> Back to <bdi>{source.project.name}</bdi>
+          </button>
+        ) : (
+          <div className="brand">
+            <img src="/mark.svg" alt="" />
+            Forma
+          </div>
+        )}
         <div className="projectSearch">
           <Search size={17} />
           <input
@@ -251,7 +318,7 @@ export function Home({ openMedia, projects, choose, notice, error, retry }: Prop
                 filter('')
                 input.current?.blur()
               }
-              if (e.key === 'Enter' && first) choose(first.id)
+              if (e.key === 'Enter' && first) visit(first)
             }}
           />
           {search ? (
@@ -263,24 +330,27 @@ export function Home({ openMedia, projects, choose, notice, error, retry }: Prop
           )}
         </div>
         <div className="row actions">
-          <button
-            className="icon"
-            ref={help}
-            aria-label="Getting started"
-            title="Getting started"
-            aria-expanded={guideOpen}
-            disabled={!projects}
-            onClick={toggleGuide}
-          >
-            <CircleHelp />
-          </button>
+          {!source && (
+            <button
+              className="icon"
+              ref={help}
+              aria-label="Getting started"
+              title="Getting started"
+              aria-expanded={guideOpen}
+              disabled={!projects}
+              onClick={toggleGuide}
+            >
+              <CircleHelp />
+            </button>
+          )}
           <Appearance />
           <span className="divider" />
-          <button onClick={openMedia}><Clapperboard />Graphics &amp; motion</button>
-          <button onClick={() => open('saved')}>
-            <Inbox />
-            Saved briefs
-          </button>
+          {!source && (
+            <button onClick={() => open('saved')}>
+              <Inbox />
+              Saved briefs
+            </button>
+          )}
           <button className="primary" onClick={() => open('create')}>
             <Plus />
             New project
@@ -296,8 +366,17 @@ export function Home({ openMedia, projects, choose, notice, error, retry }: Prop
       <main className="projectLibrary" ref={library}>
         <div className="homeInner">
           <div className="libraryTitle">
-            <h1>{query ? 'Search results' : 'Projects'}</h1>
+            <h1>{query ? 'Search results' : source ? 'Graphics & motion' : 'Projects'}</h1>
             <div className="row">
+              <div role="group" aria-label="Project type" className="projectTypes">
+                {kinds.map(([id, title, Icon]) =>
+                  source && id === 'app' ? null : (
+                    <button key={id} aria-pressed={kind === id} onClick={() => setKind(id)}>
+                      <Icon /> {title}
+                    </button>
+                  ),
+                )}
+              </div>
               {(hasProjects || starredOnly) && (
                 <button
                   aria-pressed={starredOnly}
@@ -312,7 +391,9 @@ export function Home({ openMedia, projects, choose, notice, error, retry }: Prop
                   <select
                     aria-label="Sort projects"
                     value={preferences.sort}
-                    onChange={(e) => preferences.change({ sort: e.target.value === 'name' ? 'name' : 'recent' })}
+                    onChange={(e) =>
+                      preferences.change({ sort: e.target.value === 'name' ? 'name' : 'recent' })
+                    }
                   >
                     <option value="recent">Recently edited</option>
                     <option value="name">Name</option>
@@ -322,8 +403,20 @@ export function Home({ openMedia, projects, choose, notice, error, retry }: Prop
               )}
             </div>
           </div>
-          {error && <Problem error={error} action="Load projects" retry={retry} />}
-          {!projects && !error && <Loading label="Loading projects" layout="cards" />}
+          {source && (
+            <MediaReel
+              project={source}
+              create={async (doc) => {
+                const saved = await saveMedia(doc, 0)
+                openMedia(saved.doc.id)
+              }}
+            />
+          )}
+          {error && <Problem error={error} action="Load apps" retry={retry} />}
+          {media.error && (
+            <Problem error={media.error} action="Load graphics and motion" retry={media.retry} />
+          )}
+          {loading && !first && <Loading label="Loading projects" layout="cards" />}
           {guideOpen && (
             <HomeGuide
               firstProject={!hasProjects}
@@ -333,44 +426,68 @@ export function Home({ openMedia, projects, choose, notice, error, retry }: Prop
               dismiss={toggleGuide}
             />
           )}
-          {projects && !first && (query || starredOnly || !guideOpen) && (
+          {!loading && !first && (query || starredOnly || !guideOpen) && !error && !media.error && (
             <div className="libraryEmpty" role="status">
               {query ? <SearchX /> : starredOnly ? <Star /> : <FileText />}
               <h2>
-                {query ? 'No matching projects' : starredOnly ? 'No starred projects yet' : 'Start your first project'}
+                {query ? 'No matching projects' : starredOnly ? 'No starred projects yet' : filteredEmpty}
               </h2>
-              {query && (
+              {query ? (
                 <>
                   <p>Try a different project name or ID.</p>
-                  <button className="border" onClick={clearSearch}>Reset search</button>
+                  <button className="border" onClick={clearSearch}>
+                    Reset search
+                  </button>
                 </>
-              )}
-              {!query && starredOnly && (
+              ) : starredOnly ? (
                 <>
                   <p>Use the star beside a project name to keep it here.</p>
-                  <button className="border" onClick={() => showStarred(false)}>Show all projects</button>
+                  <button
+                    className="border"
+                    onClick={() => {
+                      showStarred(false)
+                      setKind('all')
+                    }}
+                  >
+                    Show all projects
+                  </button>
                 </>
-              )}
-              {!query && !starredOnly && (
+              ) : (
                 <>
-                  <p>Save a brief, then paste the request into Codex to begin.</p>
-                  <button className="border" onClick={() => open('create')}>Create a brief</button>
+                  <p>
+                    {kind === 'app'
+                      ? 'Save a brief and take it to Codex.'
+                      : kind === 'all'
+                        ? 'Choose what to design with Codex.'
+                        : 'Start with a template or a blank canvas.'}
+                  </p>
+                  <button className="border" onClick={() => open(newType ?? 'create')}>
+                    {createLabel}
+                  </button>
                 </>
               )}
             </div>
           )}
-          {own.length > 0 && <Gallery items={own} choose={choose} favorites={preferences} />}
+          {own.length > 0 && <Gallery items={own} choose={visit} favorites={preferences} />}
           {examples.length > 0 && (
             <section className="homeExamples">
               <h2>Examples</h2>
-              <Gallery items={examples} choose={choose} />
+              <Gallery items={examples} choose={visit} />
             </section>
           )}
         </div>
       </main>
       {modal && (
-        <Layer title={modal === 'create' ? 'New project' : 'Saved briefs'} close={() => open(undefined)}>
-          <NewBrief start={modal} close={() => open(undefined)} create={() => open('create')} key={modal} />
+        <Layer title={modal === 'saved' ? 'Saved briefs' : 'New project'} close={() => open(undefined)}>
+          {modal === 'saved' ? (
+            <NewBrief start="saved" close={() => open(undefined)} create={() => open('app')} />
+          ) : (
+            <NewProject
+              close={() => open(undefined)}
+              initialKind={modal === 'create' ? undefined : modal}
+              openMedia={openMedia}
+            />
+          )}
         </Layer>
       )}
     </div>

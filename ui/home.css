@@ -5,7 +5,7 @@
 .home .actions {
   gap: 6px;
 }
-.home .actions .icon[aria-expanded="true"] {
+.home .actions .icon[aria-expanded='true'] {
   background: var(--tint);
   color: var(--blue);
 }
@@ -235,10 +235,12 @@ button.homeProject:hover:not(:disabled) {
 }
 .projectInfo {
   display: block;
+  padding-right: 34px;
+  font-variant-numeric: tabular-nums;
   font-size: 13px;
   font-weight: 450;
   color: var(--soft);
-  padding-inline: 1px;
+  padding-inline-start: 1px;
   white-space: normal;
 }
 .coverMark,
@@ -376,4 +378,71 @@ button.homeProject:hover:not(:disabled) {
   padding-bottom: 16px;
   margin-bottom: -10px;
   flex-direction: row-reverse;
+}
+
+.backToProject {
+  justify-self: start;
+  min-width: 0;
+}
+.backToProject bdi {
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.projectTypes {
+  display: flex;
+  gap: 2px;
+  margin-right: 8px;
+  border-radius: 10px;
+  padding: 3px;
+  background: var(--canvas);
+}
+.projectTypes button {
+  font-weight: 500;
+  font-size: 14px;
+  padding: 7px 12px;
+  color: var(--subtle);
+  gap: 7px;
+}
+.projectTypes button[aria-pressed='true'] {
+  background: var(--surface-raised);
+  box-shadow:
+    0 1px 4px #0a173c1c,
+    0 0 0 1px var(--rule);
+  color: var(--ink);
+}
+.projectTypes button svg {
+  width: 16px;
+  height: 16px;
+}
+.homeProject .designCover {
+  z-index: 1;
+  align-items: center;
+  background: color-mix(in srgb, var(--paper) 31%, var(--canvas));
+}
+.designCover canvas {
+  max-width: 100%;
+  max-height: 87%;
+  height: auto;
+  width: auto;
+  box-shadow:
+    0 2px 5px #1c13300d,
+    0 10px 24px #231c3d24;
+}
+.homeProject[data-type='motion'] canvas {
+  width: 100%;
+  height: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  box-shadow: none;
+}
+.coverProgress {
+  position: absolute;
+  inset: auto 0 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .designCover[data-status='ready']:hover .coverProgress {
+    height: 4px;
+    background: linear-gradient(to right, var(--blue) var(--position, 0%), #7778 0);
+  }
 }

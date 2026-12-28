@@ -36,6 +36,7 @@ test('New project to inbox, discovery and a reopened portable preview', { timeou
   await page.getByText('No saved briefs yet.').waitFor()
   await button('Close').click()
   await button('New project').click()
+  await button('App design').click()
   const name = page.getByLabel('Product name')
   await button('Save brief').click()
   assert.ok(await name.evaluate((el) => (el as HTMLInputElement).validity.valueMissing))

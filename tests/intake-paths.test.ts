@@ -32,6 +32,7 @@ test(
     await page.goto(app.origin)
     const button = (name: string) => page.getByRole('button', { name, exact: true })
     await button('New project').click()
+    await button('App design').click()
     await page.getByLabel('Product name').fill('Bookings')
     const mode = page.getByLabel('What are we designing?')
     await page.getByLabel('Reference or inspiration').waitFor()

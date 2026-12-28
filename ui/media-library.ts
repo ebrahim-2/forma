@@ -1,7 +1,7 @@
 import { api, desktop } from './transport'
-import { parseMedia, type MediaDoc } from '../src/media-model'
+import { parseMedia, type MediaDoc, type MediaEntry } from '../src/media-model'
 
-export type Entry = { id: string; title: string; version: number; updated: number }
+export type Entry = MediaEntry
 export type Saved = { doc: MediaDoc; version: number }
 export const message = (e: unknown) => (e instanceof Error ? e.message : String(e))
 export const listMedia = async (id?: string): Promise<Entry[]> =>

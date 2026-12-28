@@ -387,18 +387,18 @@ export function MediaEditor({
   }
   const screens = project?.report?.cases.filter((c) => c.screenshot) ?? []
   return (
-    <div className="mediaSpace">
+    <div className="mediaSpace" data-type={doc.duration ? "motion" : "graphic"}>
       <header className="row mediaBar">
         <button
           disabled={leaving || pending}
-          aria-label="Back to designs"
+          aria-label={project ? "Back to graphics and motion" : "Home"}
           onClick={() => {
             if (m.modified && (m.problem || m.changed)) show('discard')
             else leave(true)
           }}
         >
           <ChevronLeft />
-          Designs
+          {project ? "Graphics & motion" : "Home"}
         </button>
         <span className="slash" />
         <input

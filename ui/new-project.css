@@ -1,0 +1,169 @@
+.sheet:has(> section > .newProject > .projectChoices) {
+  width: 720px;
+}
+.projectChoices,
+.starterGrid {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+.projectChoices > div,
+.starterGrid button {
+  display: block;
+  border-radius: 13px;
+  border: 1px solid var(--rule);
+  padding: 0;
+  text-align: left;
+  overflow: hidden;
+  white-space: normal;
+}
+.projectChoices > div:hover,
+.starterGrid button:hover:not(:disabled) {
+  border-color: var(--accent-border);
+  background: var(--canvas);
+}
+.projectChoices > div {
+  position: relative;
+}
+.projectChoices button {
+  display: block;
+  width: 100%;
+  padding: 0;
+  text-align: left;
+}
+.projectChoices button::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.projectChoices button:hover:not(:disabled) {
+  background: transparent;
+}
+.projectChoices > div:has(:focus-visible) {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+.projectChoices button:focus-visible {
+  outline: none;
+}
+.projectArt {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: var(--canvas);
+  height: 144px;
+}
+.projectArt canvas {
+  max-width: 88%;
+  max-height: 116px;
+  box-shadow:
+    0 6px 14px #10142724,
+    0 0 0 1px #1919380d;
+}
+.projectArt.app {
+  background: #bde9d3;
+}
+.projectArt.app svg {
+  width: 100%;
+  height: 100%;
+}
+.projectArt.graphic {
+  background: #ffe0cb;
+}
+.projectArt.graphic canvas {
+  transform: rotate(-9deg);
+}
+.projectArt.motion {
+  background: #d5ceff;
+}
+.projectArt.motion canvas {
+  transform: rotate(5deg);
+  max-width: 80%;
+}
+.projectChoices strong {
+  display: block;
+  font: 590 17px/22px var(--font-display);
+  letter-spacing: -0.015em;
+  margin: 13px 15px 4px;
+}
+.projectChoices > div > span {
+  display: block;
+  color: var(--subtle);
+  font-size: 13px;
+  font-weight: 420;
+  margin: 0 15px 16px;
+}
+.projectOpenCopy {
+  margin-top: 20px;
+  color: var(--subtle);
+  font-size: 13px;
+}
+.sheet:has(> section > .newProject > .projectSetup) {
+  width: 610px;
+}
+.projectRoute {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: -6px 0 0 -8px;
+  font-size: 13px;
+  font-weight: 550;
+}
+.projectRoute button {
+  color: var(--blue);
+  padding-inline: 8px;
+}
+.projectRoute button::after {
+  content: '';
+  border-right: 1px solid var(--track);
+  height: 15px;
+  transform: skew(-16deg);
+  margin-left: 6px;
+}
+.projectFields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 210px;
+  gap: 16px;
+  margin: 14px 0 20px;
+}
+.projectFields label {
+  display: grid;
+  gap: 5px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.projectFields input,
+.projectFields select {
+  background: var(--field);
+  border: 1px solid var(--field-border);
+  border-radius: 8px;
+  padding: 9px 11px;
+  min-width: 0;
+  height: 40px;
+  font-size: 14px;
+  font-weight: 400;
+}
+.starterGrid {
+  margin-bottom: 14px;
+}
+.starterGrid button[aria-pressed='true'] {
+  color: var(--blue);
+  border-color: var(--focus);
+  box-shadow: 0 0 0 1px var(--focus);
+}
+.starterGrid button > span:last-child {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 9px 12px;
+}
+.blankArt {
+  display: grid;
+  place-items: center;
+  height: 88px;
+  max-width: 88%;
+  color: var(--muted-icon);
+  background: var(--surface-raised);
+  border: 1px dashed var(--track);
+}

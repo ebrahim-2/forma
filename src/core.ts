@@ -13,6 +13,8 @@ import { queryCanvas } from './canvas-query.ts'
 import { studioOps, studioOperation } from './studio-ops.ts'
 import { motionOps, motionOperation } from './motion.ts'
 import { mediaOps, mediaOperation } from './media-commands.ts'
+import { mediaEntries } from './media-store.ts'
+import { byRecent, matchingCards, projectCards, projectRecord } from './project-cards.ts'
 import { auditOps, auditOperation } from './audit.ts'
 import { syncOps, syncOperation } from './sync.ts'
 import { workOps, contribution } from './work-journal.ts'
@@ -236,7 +238,11 @@ export const ops = {
     { id: slug, ticket: inboxId },
   ],
   'desktop-sync': ['Rebuild local desktop previews for a project or all projects.', { id: slug.optional() }],
-  list: ['List local projects and current revisions.', {}],
+  projects: [
+    'Find local apps, graphics and motion videos by name, ID or exact key (app:ID or media:ID). Use the returned id with pages for apps or media-read for graphics and motion.',
+    { type: z.enum(['app', 'graphic', 'motion']).optional(), query: z.string().max(300).optional(), ...page },
+  ],
+  list: ['List local app projects and current revisions.', {}],
   schema: ['Get the manifest JSON schema and authoring contract.', {}],
   brief: [
     'Create a working discovery brief. Separate platform names with commas.',
@@ -474,6 +480,13 @@ async function executeOperation(
       })
       const draft = workingBrief(args)
       return store.beginTicket(draft, ticket.id, await preflight(draft))
+    }
+    case 'projects': {
+      const apps = !a.type || a.type === 'app' ? store.home({ covers: false }) : []
+      const media = a.type === 'app' ? [] : mediaEntries(store.root)
+      const matches = matchingCards(projectCards(apps, media), a.type ?? 'all', a.query ?? '')
+      const page = select(matches.sort(byRecent))
+      return { ...page, items: page.items.map(projectRecord) }
     }
     case 'list':
       return store.list()

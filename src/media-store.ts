@@ -3,11 +3,13 @@ import { createHash } from 'node:crypto'
 import { join } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import { z } from 'zod'
+import type { MediaEntry } from './media-model.ts'
 import { assert, regular } from './store-history.ts'
 
 // The native app and Codex access the same library without a running server.
 // A document is an opaque snapshot. Its renderer validates the creative schema.
 const schema = readFileSync(new URL('./media.sql', import.meta.url), 'utf8')
+const card = 'SELECT id,title,version,updated,width,height,duration FROM '
 const id = z.string().regex(/^[a-z0-9][a-z0-9-]{0,63}$/)
 const request = z.discriminatedUnion('op', [
   z.object({ op: z.literal('list') }),
@@ -97,21 +99,20 @@ export function mediaRequest(root: string, payload: unknown): unknown {
   for (const suffix of ['', '-journal', '-wal', '-shm']) {
     const entry = lstatSync(path + suffix, { throwIfNoEntry: false })
     assert(!entry || (entry.isFile() && entry.nlink === 1), 'Invalid media library file')
+    if (!entry && !suffix && input.op === 'list') return []
   }
   const db = new DatabaseSync(path, { timeout: 4000 })
   try {
     db.exec(schema)
     if (input.op === 'list') {
       return db
-        .prepare(
-          'SELECT id,title,version,updated FROM media_versions WHERE seq IN (SELECT max(seq) FROM media_versions GROUP BY id) ORDER BY seq DESC',
-        )
+        .prepare(card + 'media_latest ORDER BY seq DESC')
         .all()
         .map((row) => ({ ...row }))
     }
     if (input.op === 'history') {
       return db
-        .prepare('SELECT id,title,version,updated FROM media_versions WHERE id=? ORDER BY version DESC')
+        .prepare(card + 'media_cards WHERE id=? ORDER BY seq DESC')
         .all(input.id)
         .map((row) => ({ ...row }))
     }
@@ -138,13 +139,9 @@ export function mediaRequest(root: string, payload: unknown): unknown {
     assert((latest?.version ?? 0) === input.base, 'Version conflict. Reload or save a copy.')
     const version = input.base + 1
     const updated = Date.now()
-    db.prepare('INSERT INTO media_versions(id,version,title,updated,doc) VALUES(?,?,?,?,?)').run(
-      id,
-      version,
-      title,
-      updated,
-      text,
-    )
+    const { lastInsertRowid } = db
+      .prepare('INSERT INTO media_versions(id,version,title,updated,doc) VALUES(?,?,?,?,?)')
+      .run(id, version, title, updated, text)
     if (images.length) {
       const known = db.prepare('SELECT 1 FROM media_assets WHERE id=? AND digest=?')
       const insert = db.prepare('INSERT INTO media_assets(id,digest,src) VALUES(?,?,?)')
@@ -154,9 +151,15 @@ export function mediaRequest(root: string, payload: unknown): unknown {
         link.run(id, version, index, hash)
       }
     }
+    const result = db.prepare(card + 'media_cards WHERE id=? AND seq=?').get(id, lastInsertRowid)
+    assert(result, 'Missing saved composition')
     db.exec('COMMIT')
-    return { id, title, version, updated }
+    return { ...result }
   } finally {
     db.close()
   }
+}
+
+export function mediaEntries(root: string, id?: string): MediaEntry[] {
+  return mediaRequest(root, id === undefined ? { op: 'list' } : { op: 'history', id }) as MediaEntry[]
 }

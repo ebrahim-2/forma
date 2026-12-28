@@ -165,10 +165,10 @@ export class Store {
       .map(({ name }) => name)
   }
 
-  home() {
+  home({ covers = true } = {}) {
     return this.projectIds()
       .sort()
-      .map((id) => withDB(this.folder(id), false, (db) => homeProject(db, this.root, id)))
+      .map((id) => withDB(this.folder(id), false, (db) => homeProject(db, this.root, id, covers)))
   }
 
   list(): ProjectRef[] {

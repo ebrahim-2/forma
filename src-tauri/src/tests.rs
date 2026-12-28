@@ -540,6 +540,7 @@ fn media_history_survives_reopen_and_allows_exactly_one_concurrent_writer() -> R
     let doc = json!({"id":id,"title":"صباح الخير","layers":[{"start":0.2,"x":1439.5820189865447}]});
     let save = json!({"op":"save","id":id,"doc":doc,"base":0});
     assert_eq!(media(&lib, json!({"op":"list"}))?, json!([]));
+    assert!(!lib.root.join("media.sqlite").exists());
     let first = media(&lib, save.clone())?;
     assert_eq!(first["version"], 1);
     assert!(media(&lib, save)
@@ -583,6 +584,29 @@ fn media_history_survives_reopen_and_allows_exactly_one_concurrent_writer() -> R
         assert!(media(&lib, invalid).is_err());
     }
     assert_eq!(media(&lib, json!({"op":"list"}))?, json!([latest]));
+    Ok(())
+}
+
+#[test]
+fn media_cards_show_dimensions_and_fractional_durations_for_each_version() -> Result<()> {
+    let (_scratch, lib, _db) = fixture()?;
+    let doc = json!({"id":"demo","title":"Demo","width":720,"height":1280,
+        "duration":2.75,"layers":[{"kind":"image","src":"data:image/png;base64,AQ=="}]});
+    let save = |base, doc| media(&lib, json!({"op":"save","id":"demo","base":base,"doc":doc}));
+    let movie = save(0, doc.clone())?;
+    assert_eq!(movie["duration"], 2.75);
+    assert_eq!(movie["width"], 720);
+    assert_eq!(movie["height"], 1280);
+    assert!(movie["updated"].as_i64().unwrap() > 1_000_000_000_000);
+    assert!(movie.get("doc").is_none());
+    let mut graphic = doc;
+    graphic["duration"] = json!(0);
+    let still = save(1, graphic)?;
+    assert_eq!(still["duration"], 0.0);
+    assert_eq!(media(&lib, json!({"op":"list"}))?, json!([still]));
+    let history = media(&lib, json!({"op":"history","id":"demo"}))?;
+    assert_eq!(history, json!([still, movie]));
+    assert!(!history.to_string().contains("base64"));
     Ok(())
 }
 

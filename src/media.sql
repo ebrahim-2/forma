@@ -14,6 +14,25 @@ CREATE TABLE IF NOT EXISTS media_versions (
 ) STRICT;
 CREATE INDEX IF NOT EXISTS media_heads ON media_versions (id);
 
+-- Index only small scalar values. Creating the index also covers existing
+-- versions without rewriting their snapshots. Keep the view expressions
+-- identical to the index so listing cards never loads layer or image data.
+CREATE INDEX IF NOT EXISTS media_card_fields ON media_versions (
+  id, seq, title, version, updated,
+  CAST(CASE WHEN json_valid(doc) THEN json_extract(doc, '$.width') END AS INTEGER),
+  CAST(CASE WHEN json_valid(doc) THEN json_extract(doc, '$.height') END AS INTEGER),
+  CAST(CASE WHEN json_valid(doc) THEN json_extract(doc, '$.duration') END AS REAL)
+);
+CREATE VIEW IF NOT EXISTS media_cards AS
+SELECT seq, id, title, version, updated,
+  coalesce(CAST(CASE WHEN json_valid(doc) THEN json_extract(doc, '$.width') END AS INTEGER), 0) AS width,
+  coalesce(CAST(CASE WHEN json_valid(doc) THEN json_extract(doc, '$.height') END AS INTEGER), 0) AS height,
+  coalesce(CAST(CASE WHEN json_valid(doc) THEN json_extract(doc, '$.duration') END AS REAL), 0) AS duration
+FROM media_versions INDEXED BY media_card_fields;
+CREATE VIEW IF NOT EXISTS media_latest AS
+SELECT * FROM media_cards
+WHERE (id, seq) IN (SELECT id, max(seq) FROM media_versions GROUP BY id);
+
 -- Keep image references outside editable JSON. Only the storage writers
 -- create these links, always within the same composition and transaction.
 CREATE TABLE IF NOT EXISTS media_assets (

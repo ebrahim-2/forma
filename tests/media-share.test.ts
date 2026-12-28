@@ -210,6 +210,7 @@ test(
     mediaRequest(owner.root, { op: 'save', id, base: 0, doc: original })
     const copy = await encodeShare(original, 1)
     await page.goto(second.origin + '/?media=')
+    await button('New project').click()
     await button('Open a copy').waitFor()
     await page.locator('input[type="file"][accept*="json"]').setInputFiles({
       name: 'tour.forma.json',
@@ -252,7 +253,8 @@ test(
     assert.equal(saved(guest).title, 'Guest title')
     // The same workflow is available without a second device. A duplicate
     // creates a local branch only after an explicit choice.
-    await button('Back to designs').click()
+    await button('Home').click()
+    await button('New project').click()
     await page.locator('input[type="file"][accept*="json"]').setInputFiles({
       name: 'saved.forma.json',
       mimeType: 'application/json',

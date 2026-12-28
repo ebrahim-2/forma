@@ -11,6 +11,7 @@ import { execute } from '../src/core.ts'
 import { mediaOps } from '../src/media-commands.ts'
 import { templateDoc } from '../src/media-templates.ts'
 import { Store } from '../src/store.ts'
+import { readSource } from '../src/validate.ts'
 
 const cwd = resolve(import.meta.dirname, '..')
 const args = ['--import', 'tsx', 'src/cli.ts']
@@ -128,4 +129,53 @@ test('CLI and MCP edit the same library and MCP confines incoming files to its w
   assert.deepEqual(previous.doc, templateDoc('phase', id))
   const next = await cli('media-edit', id, '--base', '2', '--changes', JSON.stringify(changes))
   assert.equal(next.version, 3)
+  const result = await client.callTool({ name: 'forma_projects', arguments: { type: 'motion', query: id } })
+  assert(!result.isError)
+  const [item] = result.content as { text: string }[]
+  const catalog = await cli('projects', '--type', 'motion', '--query', id)
+  assert.deepEqual(JSON.parse(item.text), catalog)
+  assert.equal(catalog.items[0].key, 'media:' + id)
+  assert.equal(catalog.items[0].version, 3)
+})
+
+test('Project catalog disambiguates IDs, paginates and keeps media identity when a timeline changes', async (t) => {
+  const local = store(t)
+  const find = (input = {}) => execute(local, 'projects', input)
+  assert.deepEqual(await find(), { offset: 0, total: 0, items: [] })
+  // App and media IDs live in separate stores and may legitimately collide.
+  const app = local.create(readSource(join(cwd, 'examples/wayfare')), 'example-wayfare')
+  await execute(local, 'media-create', { id, template: 'phase' })
+  await execute(local, 'media-create', { id: app.id, template: 'afterglow', title: 'Travel poster' })
+  const all = await find()
+  assert.equal(all.total, 3)
+  const times = all.items.map(({ updated }: { updated: string }) => Date.parse(updated))
+  assert(times[0] >= times[1] && times[1] >= times[2])
+  const graphic = (await find({ query: 'media:wayfare' })).items[0]
+  assert.equal(graphic.key, 'media:wayfare')
+  assert.equal(graphic.type, 'graphic')
+  assert.equal(graphic.duration, 0)
+  assert.equal(graphic.width, 1200)
+  assert.equal(graphic.height, 1500)
+  assert.equal(graphic.version, 1)
+  assert.equal(graphic.name, 'Travel poster')
+  assert(!/layers|data:image|covers|brief"|notes"/.test(JSON.stringify(all)))
+  const apps = await find({ query: 'app:wayfare' })
+  assert.equal(apps.total, 1)
+  assert.equal(apps.items[0].revision, app.revision)
+  assert.equal(apps.items[0].type, 'app')
+  assert.equal(apps.items[0].example, true)
+  assert.deepEqual((await find({ query: ' POSTER ', type: 'graphic' })).items, [graphic])
+  assert.equal((await find({ query: 'WAYFARE' })).total, 2)
+  const movies = await find({ type: 'motion' })
+  assert.equal(movies.total, 1)
+  assert.equal(movies.items[0].duration, 6)
+  assert.equal(movies.items[0].key, 'media:' + id)
+  const page = await find({ offset: 1, limit: 1 })
+  assert.deepEqual(page, { offset: 1, total: 3, items: [all.items[1]] })
+  await assert.rejects(find({ type: 'video' }))
+  await assert.rejects(find({ limit: 101 }))
+  await execute(local, 'media-save', { id, base: 1, document: templateDoc('print', id) })
+  const updated = await find({ query: movies.items[0].key })
+  assert.equal(updated.items[0].type, 'graphic')
+  assert.equal(updated.items[0].version, 2)
 })

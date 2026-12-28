@@ -240,7 +240,7 @@
     await event('approve', { scope: 'direction:map' })
     await event('approve', { scope: 'handoff' })
     await click('Project Wayfare')
-    await click('New project')
+    await click('New app brief')
     const form = el('.briefForm')
     for (const [name, value] of Object.entries({
       name: 'Studio test',
@@ -441,8 +441,10 @@
     }
     // Exercise the packaged codec under the real WebView origin and CSP.
     await click('Home')
-    await click('Graphics & motion')
-    await click('Use Phase Shift')
+    await click('New project')
+    await click('Motion video')
+    await click('Phase Shift')
+    await click('Create video')
     await wait(() => el('.mediaArt canvas')?.width > 100, 'native media canvas')
     await click('Export')
     await click('Save PNG')
@@ -456,8 +458,15 @@
     }
     const media = (await api({ action: 'media', payload: { op: 'list' } })).data
     if (media.length !== 1 || media[0].title !== 'Phase Shift') throw Error('Missing local movie')
+    if (media[0].duration !== 6 || media[0].width !== 1920) throw Error('Missing movie metadata')
+    await click('Close')
+    await click('Home')
+    await click('Motion')
+    await wait(() => el('.homeProject[data-type="motion"] [data-status="ready"]'), 'movie on Home')
+    await click('Open Phase Shift')
+    await wait(() => el('.mediaTimeline'), 'reopened timeline')
     await finish({
-      media: { still: true, movie: true, version: media[0].version },
+      media: { still: true, movie: true, reopened: true, version: media[0].version },
       home,
       canvasChecks,
       codexBridge,

@@ -14,7 +14,7 @@ function receipt(item: Focus, status: 'visible' | 'rejected' | 'deferred', page?
 }
 function occupied() {
   return (
-    !!document.querySelector('dialog[open],.briefForm,.picking,.playingBoard,.desk iframe') ||
+    !!document.querySelector('dialog[open],.mediaSpace,.briefForm,.picking,.playingBoard,.desk iframe') ||
     document.activeElement?.matches('input,textarea,select,[contenteditable]')
   )
 }

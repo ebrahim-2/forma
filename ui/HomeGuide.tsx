@@ -14,10 +14,10 @@ export function HomeGuide({ firstProject, sample, create, choose, dismiss }: Pro
     <section className="homeGuide" aria-label="Getting started">
       <div>
         <h2>{firstProject ? 'Start your first project' : 'Design with Codex'}</h2>
-        <p>Bring a product idea or an existing app. Try working designs here and decide what to keep.</p>
+        <p>Create an app, a graphic or a motion video with Codex. Your projects stay on this device.</p>
         <div className="row">
           <button className="primary" onClick={create}>
-            <Plus /> Create a brief
+            <Plus /> Choose a project type
           </button>
           {sample && (
             <button className="border" onClick={() => choose(sample.id)}>
@@ -30,22 +30,22 @@ export function HomeGuide({ firstProject, sample, create, choose, dismiss }: Pro
         <li>
           <FileText />
           <div>
-            <strong>Save a brief</strong>
-            Describe who will use the product and what they need to do.
+            <strong>Choose what to make</strong>
+            Write an app brief or start a graphic or video from a template.
           </div>
         </li>
         <li>
           <Copy />
           <div>
             <strong>Start a Codex conversation</strong>
-            Choose Copy for Codex, then paste the request into a new chat.
+            Copy the request from your brief or the editor’s Codex menu into a chat.
           </div>
         </li>
         <li>
           <MousePointer2 />
           <div>
-            <strong>Try it on the canvas</strong>
-            Double-click a screen to play it. Press C on the canvas to pin feedback.
+            <strong>Review the result</strong>
+            Try the app flow, inspect the artwork or play the timeline.
           </div>
         </li>
       </ol>

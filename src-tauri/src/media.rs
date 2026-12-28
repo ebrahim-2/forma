@@ -51,22 +51,26 @@ fn database(root: &Path) -> Result<Connection> {
     Ok(db)
 }
 
+fn card(row: &rusqlite::Row<'_>) -> rusqlite::Result<Value> {
+    Ok(json!({
+        "id": row.get::<_, String>("id")?,
+        "title": row.get::<_, String>("title")?,
+        "version": row.get::<_, i64>("version")?,
+        "updated": row.get::<_, i64>("updated")?,
+        "width": row.get::<_, i64>("width")?,
+        "height": row.get::<_, i64>("height")?,
+        "duration": row.get::<_, f64>("duration")?,
+    }))
+}
+
 fn metadata(db: &Connection, id: Option<&str>) -> Result<Value> {
     let query = if id.is_some() {
-        "SELECT id,title,version,updated FROM media_versions WHERE id=? ORDER BY version DESC"
+        "SELECT * FROM media_cards WHERE id=? ORDER BY seq DESC"
     } else {
-        "SELECT id,title,version,updated FROM media_versions
-         WHERE seq IN (SELECT max(seq) FROM media_versions GROUP BY id) ORDER BY seq DESC"
+        "SELECT * FROM media_latest ORDER BY seq DESC"
     };
     let mut statement = db.prepare(query)?;
-    let rows = statement.query_map(rusqlite::params_from_iter(id), |row| {
-        Ok(json!({
-            "id": row.get::<_, String>(0)?,
-            "title": row.get::<_, String>(1)?,
-            "version": row.get::<_, i64>(2)?,
-            "updated": row.get::<_, i64>(3)?,
-        }))
-    })?;
+    let rows = statement.query_map(rusqlite::params_from_iter(id), card)?;
     Ok(Value::Array(rows.collect::<rusqlite::Result<Vec<_>>>()?))
 }
 
@@ -216,6 +220,7 @@ fn save(db: &mut Connection, id: &str, base: i64, doc: Value) -> Result<Value> {
         "INSERT INTO media_versions(id,version,title,updated,doc) VALUES(?,?,?,?,?)",
         (id, version, &title, updated, text),
     )?;
+    let seq = tx.last_insert_rowid();
     if !images.is_empty() {
         let mut known = tx.prepare("SELECT 1 FROM media_assets WHERE id=? AND digest=?")?;
         let mut insert = tx.prepare("INSERT INTO media_assets(id,digest,src) VALUES(?,?,?)")?;
@@ -228,8 +233,13 @@ fn save(db: &mut Connection, id: &str, base: i64, doc: Value) -> Result<Value> {
             link.execute((id, version, image.index, image.digest))?;
         }
     }
+    let result = tx.query_row(
+        "SELECT * FROM media_cards WHERE id=? AND seq=?",
+        (id, seq),
+        card,
+    )?;
     tx.commit()?;
-    Ok(json!({"id":id,"title":title,"version":version,"updated":updated}))
+    Ok(result)
 }
 
 fn validate_name(name: &str) -> Result<()> {
@@ -345,7 +355,10 @@ pub fn request(root: &Path, payload: Value) -> Result<Value> {
         ensure!(slug(id) && id.len() <= 64, "Invalid composition ID");
     }
     let data = match op {
-        Operation::List => metadata(&database(root)?, None)?,
+        Operation::List => match root.join("media.sqlite").symlink_metadata() {
+            Err(e) if e.kind() == ErrorKind::NotFound => json!([]),
+            _ => metadata(&database(root)?, None)?,
+        },
         Operation::History { id } => metadata(&database(root)?, Some(&id))?,
         Operation::Read { id, version } => read(&database(root)?, &id, version)?,
         Operation::Save { id, base, doc } => save(&mut database(root)?, &id, base, doc)?,

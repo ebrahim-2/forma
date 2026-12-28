@@ -72,7 +72,12 @@ const projectID = new URLSearchParams(location.search).get('id')
 type Ref = { id: string; name: string; revision: string }
 function Main() {
   const [media, showMedia] = useState(new URLSearchParams(location.search).get('media'))
-  const openMedia = () => showMedia('')
+  function openMedia(id: string) {
+    const query = new URLSearchParams(project ? params(project) : '')
+    query.set('media', id)
+    window.history.replaceState(null, '', '?' + query)
+    showMedia(id)
+  }
   const [projects, setProjects] = useState<Ref[]>([]),
     [project, select] = useState(projectID || ''),
     [past, setPast] = useState(''),
@@ -84,6 +89,7 @@ function Main() {
   const current = useRef<Snapshot | undefined>(undefined)
   const [newer, waiting] = useState(false)
   const choose = (id: string, target?: Focus) => {
+    showMedia(null)
     if (id !== project) {
       set(undefined)
       current.current = undefined
@@ -183,11 +189,22 @@ function Main() {
       clearInterval(t)
     }
   }, [project, past, attempt])
-  if (media !== null) return <MediaWorkspace initial={media} project={snap} close={() => { showMedia(null); window.history.replaceState(null, "", project ? params(project) : location.pathname) }}/>
-  if (!project)
+  if (media)
     return (
-      <Home openMedia={openMedia}
-        projects={gallery}
+      <MediaWorkspace
+        id={media}
+        project={snap}
+        close={() => project ? openMedia('') : choose('')}
+      />
+    )
+  const fromApp = !!project && media === '' && snap?.project.id === project
+  if (!project || fromApp)
+    return (
+      <Home
+        key={project}
+        openMedia={openMedia}
+        source={fromApp ? snap : undefined}
+        projects={fromApp ? [] : gallery}
         choose={choose}
         error={error}
         retry={() => retry((n) => n + 1)}
@@ -217,7 +234,8 @@ function Main() {
       </main>
     )
   return (
-    <Studio openMedia={openMedia}
+    <Studio
+      openMedia={() => openMedia('')}
       s={snap}
       key={project}
       {...{ incoming, newer }}

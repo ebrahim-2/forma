@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Plus, ArrowRight, Copy, Check, ChevronRight, Inbox } from 'lucide-react'
+import { Plus, ArrowLeft, ArrowRight, Copy, Check, ChevronRight, Inbox } from 'lucide-react'
 import { api, when } from './shared'
 import { Loading, Problem } from './Feedback'
 import './brief.css'
@@ -137,10 +137,12 @@ function BriefForm({
   saved,
   cancel,
   standalone,
+  changeType,
 }: {
   saved: (ticket: Ticket) => void
   cancel: () => void
   standalone?: boolean
+  changeType?: () => void
 }) {
   const [busy, setBusy] = useState(false)
   const [mode, setMode] = useState<Mode>('new')
@@ -184,6 +186,14 @@ function BriefForm({
       }}
     >
       {!standalone && <h3>New project brief</h3>}
+      {changeType && (
+        <div className="projectRoute">
+          <button type="button" aria-label="Back to project types" disabled={busy} onClick={changeType}>
+            <ArrowLeft /> Project types
+          </button>
+          App design
+        </div>
+      )}
       <label className="briefHalf">
         Product name
         <input name="name" dir="auto" required maxLength={100} placeholder="Field notes" />
@@ -295,9 +305,9 @@ function BriefForm({
   )
 }
 
-type Props = { start?: 'create' | 'saved'; close?: () => void; create?: () => void }
+type Props = { start?: 'create' | 'saved'; close?: () => void; create?: () => void; changeType?: () => void }
 
-export function NewBrief({ start, close, create }: Props = {}) {
+export function NewBrief({ start, close, create, changeType }: Props = {}) {
   const [creating, setCreating] = useState(start === 'create')
   const [ticket, setTicket] = useState<Ticket>()
   const [expanded, setExpanded] = useState(false)
@@ -310,6 +320,7 @@ export function NewBrief({ start, close, create }: Props = {}) {
     return (
       <BriefForm
         standalone={start === 'create'}
+        changeType={changeType}
         cancel={close ?? (() => setCreating(false))}
         saved={(item) => {
           setCreating(false)
@@ -321,7 +332,7 @@ export function NewBrief({ start, close, create }: Props = {}) {
     <div className="briefActions">
       <button className="border" onClick={() => setCreating(true)}>
         <Plus />
-        New project
+        New app brief
       </button>
       <details open={expanded} onToggle={(e) => setExpanded(e.currentTarget.open)}>
         <summary>

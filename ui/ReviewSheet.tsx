@@ -84,7 +84,7 @@ export function ReviewSheet({
       close={hide}
       title={
         {
-          projects: 'Projects',
+          projects: 'App projects',
           history: 'Version history',
           brief: 'Design brief',
           comments: 'Comments',

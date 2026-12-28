@@ -1,8 +1,8 @@
 import { lstatSync, readFileSync } from 'node:fs'
 import { z } from 'zod'
-import { mediaId, parseMedia, type MediaDoc } from './media-model.ts'
+import { mediaId, parseMedia, type MediaDoc, type MediaEntry } from './media-model.ts'
 import { decodeShare, encodeShare, maxShareBytes } from './media-share.ts'
-import { mediaRequest } from './media-store.ts'
+import { mediaEntries, mediaRequest } from './media-store.ts'
 import { mediaTemplates, templateDoc } from './media-templates.ts'
 import type { Store } from './store.ts'
 
@@ -57,10 +57,11 @@ export const mediaOps = {
   ],
 } as const
 
-type Entry = { id: string; version: number; title: string; updated: number }
-
 function load(root: string, id: string, version?: number) {
-  const record = mediaRequest(root, { op: 'read', id, version }) as Omit<Entry, 'title'> & { doc: unknown }
+  const record = mediaRequest(root, { op: 'read', id, version }) as Pick<
+    MediaEntry,
+    'id' | 'version' | 'updated'
+  > & { doc: unknown }
   const doc = parseMedia(record.doc)
   if (doc.id !== id) throw Error('Unexpected composition ID.')
   return { ...record, doc }
@@ -68,7 +69,7 @@ function load(root: string, id: string, version?: number) {
 
 function save(root: string, id: string, base: number, input: unknown) {
   const doc = parseMedia(input)
-  return mediaRequest(root, { op: 'save', id, base, doc }) as Entry
+  return mediaRequest(root, { op: 'save', id, base, doc }) as MediaEntry
 }
 
 function current(root: string, id: string, base: number) {
@@ -110,10 +111,10 @@ export async function mediaOperation(
   const { root } = store
   switch (op) {
     case 'media-list':
-      return mediaRequest(root, { op: 'list' }) as Entry[]
+      return mediaEntries(root)
     case 'media-history': {
       const { id } = z.strictObject(mediaOps[op][1]).parse(input)
-      return mediaRequest(root, { op: 'history', id }) as Entry[]
+      return mediaEntries(root, id)
     }
     case 'media-read': {
       const { id, version, detail } = z.strictObject(mediaOps[op][1]).parse(input)

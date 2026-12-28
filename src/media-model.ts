@@ -79,6 +79,10 @@ const documentSchema = z.strictObject({
   lineage: z.string().max(1024).optional(),
 })
 export type MediaDoc = z.infer<typeof documentSchema>
+export type MediaEntry = Pick<MediaDoc, 'id' | 'title' | 'width' | 'height' | 'duration'> & {
+  version: number
+  updated: number // Unix milliseconds, shared by the desktop and Node stores.
+}
 
 // Reject active formats, remote URLs and oversized raster headers before any decoder sees them.
 function pixels(url: string) {

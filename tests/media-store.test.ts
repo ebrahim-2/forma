@@ -4,7 +4,7 @@ import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync 
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { DatabaseSync } from 'node:sqlite'
-import { mediaRequest } from '../src/media-store.ts'
+import { mediaEntries, mediaRequest } from '../src/media-store.ts'
 import { serve } from '../src/server.ts'
 import { Store } from '../src/store.ts'
 
@@ -15,16 +15,18 @@ function library(t: TestContext) {
 }
 
 const id = '4a57cbb9-bd4a-4fc8-bd7f-050803142862'
-const doc = { id, title: 'صباح الخير', layers: [{ id: 'intro', start: 0.2 }] }
+const geometry = { width: 1280, height: 720, duration: 2.75 }
+const doc = { id, title: 'صباح الخير', ...geometry, layers: [{ id: 'intro', start: 0.2 }] }
 const create = { op: 'save', id, base: 0, doc }
 
 test('Compositions retain immutable history across library reopens and reject stale writers', (t) => {
   const root = library(t)
   const run = (payload: unknown) => mediaRequest(root, payload)
   assert.deepEqual(run({ op: 'list' }), [])
+  assert.deepEqual(readdirSync(root), [])
   assert.throws(() => run({ op: 'read', id }), /not found/)
   const initial = run(create) as { updated: number }
-  assert.deepEqual(initial, { id, title: doc.title, version: 1, updated: initial.updated })
+  assert.deepEqual(initial, { id, title: doc.title, ...geometry, version: 1, updated: initial.updated })
   const second = run({ ...create, id: 'print', doc: { id: 'print', title: 'Poster' } })
   assert.deepEqual(run({ op: 'list' }), [second, initial])
   assert.throws(() => run(create), /conflict/)
@@ -47,6 +49,37 @@ test('Compositions retain immutable history across library reopens and reject st
     assert.throws(() => run({ ...create, ...invalid }))
   }
   assert.deepEqual(run({ op: 'history', id }), [next, initial])
+})
+
+test('Existing compositions gain compact gallery metadata without changing snapshots or reading assets', (t) => {
+  const root = library(t)
+  const path = join(root, 'media.sqlite')
+  const old = new DatabaseSync(path)
+  old.exec(`CREATE TABLE media_versions (
+    seq INTEGER PRIMARY KEY, id TEXT NOT NULL, version INTEGER NOT NULL, title TEXT NOT NULL,
+    updated INTEGER NOT NULL, doc TEXT NOT NULL, UNIQUE(id,version)) STRICT`)
+  const src = 'data:image/png;base64,' + 'A'.repeat(256000)
+  const original = JSON.stringify({ ...doc, layers: [{ kind: 'image', src }] })
+  old
+    .prepare('INSERT INTO media_versions(id,version,title,updated,doc) VALUES(?,1,?,42,?)')
+    .run(id, doc.title, original)
+  old.close()
+
+  const movie = { id, title: doc.title, ...geometry, version: 1, updated: 42 }
+  assert.deepEqual(mediaEntries(root), [movie])
+  const still = mediaRequest(root, { ...create, base: 1, doc: { ...doc, duration: 0 } }) as typeof movie
+  assert.equal(still.duration, 0)
+  assert(still.updated > 1_000_000_000_000)
+  assert.deepEqual(mediaEntries(root), [still])
+  assert.deepEqual(mediaEntries(root, id), [still, movie])
+
+  const db = new DatabaseSync(path, { readOnly: true })
+  t.after(() => db.close())
+  assert.equal(db.prepare('SELECT doc FROM media_versions WHERE version=1').get()?.doc, original)
+  assert.equal(db.prepare('SELECT count(*) AS n FROM media_versions').get()?.n, 2)
+  // The list must not reparse each saved document at every Home refresh.
+  const plan = db.prepare('EXPLAIN SELECT * FROM media_latest ORDER BY seq DESC').all()
+  assert(!plan.some((row) => String(row.p4).startsWith('json_')))
 })
 
 test('Images are shared across versions but never resolved from imported references', (t) => {

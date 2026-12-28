@@ -19,14 +19,14 @@ export type HomeProject = {
 const summary = readFileSync(new URL('./home.sql', import.meta.url), 'utf8')
 const candidates = readFileSync(new URL('./home-covers.sql', import.meta.url), 'utf8')
 
-export function homeProject(db: DatabaseSync, root: string, id: string): HomeProject {
+export function homeProject(db: DatabaseSync, root: string, id: string, covers = true): HomeProject {
   const row = db.prepare(summary).get()
   assert(row, 'Missing project')
   const project = JSON.parse(String(row.card)) as HomeProject
   assert(project.id === id, 'Project ID mismatch')
   const directory = join(root, 'reports', id, sha(project.revision))
   project.covers = []
-  if (project.briefOnly) return project
+  if (!covers || project.briefOnly) return project
   const states = new Set<string>()
   const query = db.prepare(candidates)
   try {
