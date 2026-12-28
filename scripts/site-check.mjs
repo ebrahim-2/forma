@@ -8,12 +8,123 @@ const site = join(base, 'site')
 const { version } = JSON.parse(readFileSync(join(base, 'package.json'), 'utf8'))
 const types = {
   '.png': 'image/png',
+  '.webp': 'image/webp',
   '.svg': 'image/svg+xml',
   '.woff2': 'font/woff2',
   '.html': 'text/html',
   '.css': 'text/css',
   '.js': 'text/javascript',
 }
+
+async function checkTheme(pg, colorScheme) {
+  const theme = pg.locator('#theme')
+  const opposite = colorScheme === 'dark' ? 'light' : 'dark'
+  assert(await theme.isVisible())
+  assert.equal(await pg.locator('html').getAttribute('data-theme'), colorScheme)
+  for (const expected of [opposite, colorScheme]) {
+    assert.equal(await theme.getAttribute('aria-label'), 'Switch to ' + expected + ' mode')
+    await theme.press('Enter')
+    assert.equal(await pg.locator('html').getAttribute('data-theme'), expected)
+    assert.equal(await pg.evaluate(() => getComputedStyle(document.documentElement).colorScheme), expected)
+  }
+}
+
+async function checkReview(pg, checkAccessibility) {
+  const valley = pg.locator('#demo fieldset').first()
+  const dates = pg.locator('#demo output')
+  const revision = pg.locator('#revision')
+  const keep = pg.locator('#keep')
+  assert(await keep.isHidden())
+  await valley.locator('input[value="17"]').check()
+  assert.deepEqual(await dates.allInnerTexts(), ['Full', 'Open'])
+  await pg.getByRole('button', { name: 'Preview change' }).click()
+  const durations = pg.locator('.duration:visible')
+  assert.deepEqual(
+    (await durations.allInnerTexts()).map((s) => s.trim()),
+    ['2 hours', '90 min'],
+  )
+  await checkAccessibility('mobile revised')
+  await pg.getByRole('button', { name: 'Show original' }).click()
+  assert(await pg.locator('.duration').first().isHidden())
+  assert(await keep.isHidden())
+  await revision.press('Enter')
+  await pg.getByRole('button', { name: 'Keep change' }).press('Space')
+  assert(await keep.isHidden())
+  assert(await pg.getByRole('button', { name: 'Undo change' }).isVisible())
+  assert(await revision.evaluate((el) => el === document.activeElement))
+  assert.match(await pg.locator('#demo-status').innerText(), /kept/i)
+  assert.equal(await durations.count(), 2)
+  assert.deepEqual(await dates.allInnerTexts(), ['Full', 'Open'])
+  await pg.keyboard.press('Enter')
+  assert.equal(await durations.count(), 0)
+  assert.deepEqual(await dates.allInnerTexts(), ['Full', 'Open'])
+  await valley.locator('input:checked').press('ArrowRight')
+  assert.deepEqual(await dates.allInnerTexts(), ['Open', 'Open'])
+}
+
+async function checkTour(pg) {
+  const tour = pg.getByRole('link', { name: 'Take the tour' })
+  const play = pg.locator('#play-tour')
+  await tour.click()
+  await pg.waitForURL(url + '#tour')
+  assert(await play.isVisible())
+  assert.equal(await play.getAttribute('aria-pressed'), 'false')
+  const views = pg.locator('.views a')
+  const screenshot = pg.locator('.screenshot')
+  const image = screenshot.locator('img')
+  const active = pg.locator('.views a[aria-current="true"]')
+  async function checkView(file) {
+    assert.equal(await active.getAttribute('href'), file)
+    assert(await active.evaluate((el) => el === document.activeElement))
+    assert.equal(
+      await pg.locator('#tour-status').textContent(),
+      await active.getAttribute('data-description'),
+    )
+    assert.equal(await screenshot.evaluate((el) => el.href), url + file)
+    assert.equal(await image.evaluate((img) => img.src), url + file)
+    const width = await image.evaluate(async (img) => {
+      await img.decode()
+      return img.naturalWidth
+    })
+    assert.equal(width, file.endsWith('.webp') ? 3008 : 1440)
+  }
+  assert.equal(await views.count(), 4)
+  await views.first().focus()
+  for (const file of ['notes.webp', 'system.png', 'relay.png', 'board.webp']) {
+    await pg.keyboard.press('ArrowRight')
+    await checkView(file)
+  }
+  await pg.keyboard.press('ArrowLeft')
+  await checkView('relay.png')
+  await views.first().press('Enter')
+  await checkView('board.webp')
+  await pg.emulateMedia({ reducedMotion: 'no-preference' })
+  await tour.click()
+  assert.equal(await play.getAttribute('aria-pressed'), 'true')
+  await pg.clock.fastForward(5000)
+  assert.equal(await active.getAttribute('href'), 'notes.webp')
+  await play.press('Enter')
+  assert.equal(await play.getAttribute('aria-pressed'), 'false')
+  await pg.clock.fastForward(5000)
+  assert.equal(await active.getAttribute('href'), 'notes.webp')
+  await pg.emulateMedia({ reducedMotion: 'reduce' })
+}
+
+async function checkQueries(pg) {
+  const tabs = pg.locator('.query-tabs')
+  for (const [name, label] of [
+    ['pages', 'Artboard'],
+    ['impact', 'Potential impact'],
+    ['why', 'Decision'],
+  ]) {
+    await tabs.getByRole('button', { name, exact: true }).press('Enter')
+    assert.equal(await tabs.locator('[aria-pressed=true]').textContent(), name)
+    assert((await pg.locator('#query-input').textContent()).startsWith('forma ' + name + ' meridian '))
+    assert.equal(await pg.locator('#query-output dt').first().textContent(), label)
+    assert.equal(await pg.locator('#query-output dd').count(), 3)
+  }
+}
+
 const host = createServer((req, res) => {
   const name = req.url.replace(/^\/forma\//, '') || 'index.html'
   if (!readdirSync(site).includes(name)) {
@@ -77,49 +188,38 @@ try {
           console.log(engine.name(), colorScheme, name, 'axe', JSON.stringify(result))
           if (result.length) errors.push('axe failures')
         }
+        await pg.clock.install()
         await pg.goto(url)
         await pg.evaluate(() => document.fonts.ready)
         await pg.addScriptTag({ path: join(base, 'node_modules/axe-core/axe.min.js') })
         await check('baseline')
-        for (const width of [1440, 1200, 1000, 901, 768, 561, 560, 430, 390, 375, 320]) {
+        await checkTheme(pg, colorScheme)
+        for (const width of [1440, 1200, 1091, 1000, 901, 900, 768, 741, 740, 541, 540, 430, 390, 375, 320]) {
           await pg.setViewportSize({ width, height: 900 })
           const { overflow, boxes } = await pg.evaluate(() => ({
             overflow: document.documentElement.scrollWidth - innerWidth,
-            boxes: Array.from(document.querySelectorAll('.screen,.plan,.terminal,.review,.brand,.hero'))
+            boxes: Array.from(
+              document.querySelectorAll(
+                '.screen,.plan,.terminal,.review,.brand,.hero,.views,.console,.tour-controls',
+              ),
+            )
               .filter((e) => e.offsetWidth + 2 < e.scrollWidth)
               .map((e) => e.className),
           }))
           if (overflow > 0 || boxes.length) errors.push({ width, overflow, boxes })
         }
         await pg.setViewportSize({ width: 375, height: 820 })
-        const valley = pg.locator('fieldset').first()
-        await valley.locator('input[value="17"]').check()
-        assert.equal(await valley.locator('output').innerText(), 'Full')
-        assert.equal(await pg.locator('output').last().innerText(), 'Open')
-        await pg.getByRole('button', { name: 'Preview change' }).click()
-        assert.deepEqual(await pg.locator('.duration').allInnerTexts(), ['2 hours', '90 min'])
-        await check('mobile revised')
-        await pg.getByRole('button', { name: 'Show original' }).click()
-        assert(await pg.locator('.duration').first().isHidden())
-        assert.equal(await valley.locator('output').innerText(), 'Full')
+        const toggle = pg.locator('#toggle')
+        await toggle.press('Enter')
+        assert.equal(await toggle.getAttribute('aria-expanded'), 'true')
+        assert(await pg.locator('#menu').isVisible())
+        await pg.keyboard.press('Escape')
+        assert(await pg.locator('#menu').isHidden())
+        assert(await toggle.evaluate((el) => el === document.activeElement))
+        await checkReview(pg, check)
+        await checkQueries(pg)
         await pg.setViewportSize({ width: 1280, height: 800 })
-        await valley.locator('input:checked').focus()
-        await pg.keyboard.press('ArrowRight')
-        assert.equal(await valley.locator('output').innerText(), 'Open')
-        await pg.getByRole('link', { name: 'Explore the app' }).click()
-        assert(pg.url().endsWith('#tour'))
-        for (const name of ['compare', 'system', 'relay', 'canvas']) {
-          await pg.locator('.views a[href="' + name + '.png"]').focus()
-          await pg.keyboard.press('Enter')
-          await pg.waitForFunction(
-            (name) =>
-              document.querySelector('.screenshot img').src.endsWith(name + '.png') &&
-              document.querySelector('.screenshot img').naturalWidth === 1440,
-            name,
-          )
-          assert.equal(await pg.locator('.screenshot').getAttribute('href'), url + name + '.png')
-          assert.equal(await pg.locator('[aria-current]').count(), 1)
-        }
+        await checkTour(pg)
         await pg.getByRole('link', { name: 'Get Forma for Mac' }).click()
         assert(pg.url().endsWith('#install'))
         assert.equal(
@@ -146,6 +246,10 @@ try {
         const disabled = await browser.newPage({ javaScriptEnabled: false, colorScheme })
         await disabled.goto(url)
         assert(await disabled.locator('#revision').isHidden())
+        assert(await disabled.locator('#theme').isHidden())
+        assert(await disabled.locator('#play-tour').isHidden())
+        assert(await disabled.locator('.query-tabs').isHidden())
+        assert(await disabled.locator('#query-output').isVisible())
         assert(await disabled.locator('input').first().isDisabled())
         assert(await disabled.locator('.views a').first().isVisible())
         assert(await disabled.locator('pre').isVisible())

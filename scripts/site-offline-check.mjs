@@ -9,6 +9,12 @@ const url = pathToFileURL(process.argv[2]).href
 const site = join(import.meta.dirname, '..', 'site')
 const source = readFileSync(join(site, 'index.html'), 'utf8')
 const externalLinks = [...source.matchAll(/<a [^>]*href="(https:\/\/[^"]+)"/g)].map((m) => m[1])
+const gallery = ['board.webp', 'notes.webp', 'system.png', 'relay.png']
+const bundle = readFileSync(process.argv[2], 'utf8')
+for (const name of [...gallery, 'yosemite.webp', 'night.webp']) {
+  const bytes = readFileSync(join(site, name)).toString('base64')
+  assert.equal(bundle.split(bytes).length, 2, `Expected one embedded copy of ${name}`)
+}
 
 for (const engine of [chromium, webkit]) {
   const opts = {}
@@ -31,29 +37,50 @@ for (const engine of [chromium, webkit]) {
     await page.goto(url)
     const links = await page.locator('a[href^="https:"]').evaluateAll((nodes) => nodes.map((n) => n.href))
     assert.deepEqual(links, externalLinks)
-    assert.equal(await page.evaluate(async () => {
-      await document.fonts.ready
-      return [...document.fonts].filter((face) => face.status === 'loaded').length
-    }), 2)
-    await page.locator('fieldset').first().locator('[value="17"]').check()
-    assert.deepEqual(await page.locator('output').allInnerTexts(), ['Full', 'Open'])
+    assert.equal(
+      await page.evaluate(async () => {
+        await document.fonts.ready
+        return [...document.fonts].filter((face) => face.status === 'loaded').length
+      }),
+      2,
+    )
+    await page.locator('#theme').click()
+    assert.equal(await page.locator('html').getAttribute('data-theme'), 'dark')
+    await page.locator('#theme').click()
+    await page.locator('#demo fieldset').first().locator('[value="17"]').check()
+    assert.deepEqual(await page.locator('#demo output').allInnerTexts(), ['Full', 'Open'])
     await page.getByRole('button', { name: 'Preview change' }).click()
     assert(await page.locator('.duration').first().isVisible())
     await page.getByRole('button', { name: 'Show original' }).click()
     assert(await page.locator('.duration').first().isHidden())
-    await page.getByRole('link', { name: 'Explore the app' }).click()
+    await page.getByRole('link', { name: 'Take the tour' }).click()
     assert(page.url().endsWith('#tour'))
     const views = await page.locator('.views a').all()
-    assert(views.length >= 4)
-    for (const view of views) {
+    assert.equal(views.length, gallery.length)
+    for (const [i, view] of views.entries()) {
       await view.focus()
       await page.keyboard.press('Enter')
       const target = await view.getAttribute('href')
       assert.match(target, /^blob:/)
       assert.equal(await page.locator('.screenshot').getAttribute('href'), target)
-      await page.locator('.screenshot img').evaluate((img) => img.decode())
+      const mime = await page.locator('.screenshot img').evaluate(async (img) => {
+        await img.decode()
+        return (await fetch(img.src)).headers.get('content-type')
+      })
+      assert.equal(mime, gallery[i].endsWith('.webp') ? 'image/webp' : 'image/png')
       assert.equal(await page.locator('.screenshot img').getAttribute('src'), target)
     }
+    const results = new Set()
+    for (const name of ['pages', 'impact', 'why']) {
+      await page
+        .locator('.query-tabs button')
+        .filter({ hasText: new RegExp(name, 'i') })
+        .click()
+      const text = (await page.locator('#query-output').innerText()).trim()
+      assert(text, 'Expected output for ' + name)
+      results.add(text)
+    }
+    assert.equal(results.size, 3)
     assert(await page.evaluate(() => [...document.images].every((img) => img.naturalWidth > 0)))
     await page.getByText('Font licenses', { exact: true }).click()
     const licenses = await page.locator('details.wrap p').textContent()
@@ -62,8 +89,22 @@ for (const engine of [chromium, webkit]) {
     }
     await page.locator('.screenshot').click()
     await page.waitForURL(/^blob:/)
-    await page.locator('img').first().evaluate((img) => img.decode())
+    await page
+      .locator('img')
+      .first()
+      .evaluate((img) => img.decode())
     assert.deepEqual(errors, [])
+    const plain = await browser.newPage({ offline: true, javaScriptEnabled: false })
+    await plain.goto(url)
+    await plain.locator('.screenshot').click()
+    assert(plain.url().endsWith('#offline-board'))
+    await plain.locator('#offline-close').click()
+    assert(plain.url().endsWith('#tour'))
+    assert.deepEqual(
+      await plain.locator('.views a[download]').evaluateAll((links) => links.map((a) => a.download)),
+      gallery.slice(1),
+    )
+    await plain.close()
     console.log(engine.name(), 'offline tour passed')
   } finally {
     await browser.close()

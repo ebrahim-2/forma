@@ -3,59 +3,108 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Forma — A design canvas for Codex</title>
-  <meta name="description" content="Compare working prototypes, pin feedback to a screen and review the changes with Codex. Forma is a free, open-source design studio for the desktop.">
+  <title>Forma — Give Codex a canvas</title>
+  <meta name="description" content="An open-source Mac design studio for Codex. Try real screens, pin a change and inspect the decisions behind a design.">
   <link rel="canonical" href="https://ebrahim-2.github.io/forma/">
   <link rel="icon" type="image/svg+xml" href="mark.svg">
-  <meta property="og:title" content="Forma — A design canvas for Codex">
-  <meta property="og:description" content="Try working designs, pin feedback and choose what goes into the next version. Free and open source.">
+  <meta property="og:title" content="Forma — Give Codex a canvas">
+  <meta property="og:description" content="Design, try and review interfaces with Codex. Free and open source for Mac.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://ebrahim-2.github.io/forma/">
   <meta property="og:image" content="https://ebrahim-2.github.io/forma/preview.png">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="preload" as="font" href="dm.woff2" type="font/woff2" crossorigin>
+  <link rel="preload" as="image" href="yosemite.webp" media="(prefers-color-scheme: light)">
+  <link rel="preload" as="image" href="night.webp" media="(prefers-color-scheme: dark)">
+  <script>document.documentElement.dataset.theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'</script>
   <link rel="stylesheet" href="site.css">
   <script src="site.js" defer></script>
 </head>
 <body id="top">
   <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="apple" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" d="M17.3 1.1c.1 1.3-.4 2.7-1.2 3.7-.9 1.1-2.2 1.8-3.5 1.7-.2-1.2.4-2.7 1.2-3.6.9-1 2.4-1.8 3.5-1.8ZM20 8.9c-2.9 1.7-2.6 6.3.8 7.7-.5 1.5-1.1 2.7-2.1 4.1-1.1 1.4-2.1 2.5-3.5 2.2-1.3-.2-2.6-1.7-5.5-.4C8 23.2 7 23 5.5 21 1.3 15.2 2.4 9.7 5.2 7.9c1.6-1 3.5-1.2 5.3-.5 1.8.7 1.9.7 3.4.1 2.2-.9 4.8-.6 6.1 1.4Z"/></symbol>
+    <symbol id="git" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" d="M12 .8A11.5 11.5 0 0 0 8.4 23.2c.6.1.8-.2.8-.5v-2.2c-3.2.7-3.9-1.3-3.9-1.3-.5-1.3-1.3-1.7-1.3-1.7-1.1-.7.1-.7.1-.7 1.1.1 1.7 1.2 1.7 1.2 1 1.8 2.7 1.3 3.4 1 .1-.8.4-1.3.7-1.6-2.5-.3-5.2-1.3-5.2-5.7 0-1.3.4-2.3 1.2-3.1-.2-.3-.6-1.5.1-3.1 0 0 1-.3 3.2 1.2 1.9-.5 3.9-.5 5.8 0 2.2-1.5 3.2-1.2 3.2-1.2.7 1.6.3 2.8.1 3.1.8.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.5.4.8 1.1.8 2.2v3.1c0 .3.3.6.8.5A11.5 11.5 0 0 0 12 .8Z"/></symbol>
     <symbol id="external" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
-    <symbol id="download" viewBox="0 0 24 24"><path d="M4 15v5h16v-5M6 10l6 6 6-6M12 16V3"/></symbol>
-    <symbol id="play" viewBox="0 0 24 24"><path d="M6 4v16l13-8Z"/></symbol>
+    <symbol id="down" viewBox="0 0 24 24"><path d="M12 3v17m-7-7 7 7 7-7"/></symbol>
+    <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" d="M6 4v16l13-8Z"/></symbol>
+    <symbol id="pause" viewBox="0 0 24 24"><path stroke-width="4" d="M8 5v14m8-14v14"/></symbol>
     <symbol id="time" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
-    <symbol id="mountain" viewBox="0 0 24 24"><path d="M2 20 10 4l4 8 3-4 5 12ZM6 12l4-3 4 3"/></symbol>
+    <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.6 1.6M18.4 18.4 20 20M4 20l1.6-1.6M18.4 5.6 20 4"/></symbol>
+    <symbol id="moon" viewBox="0 0 24 24"><path d="M21 14A9.5 9.5 0 0 1 10 3a9.5 9.5 0 1 0 11 11Z"/></symbol>
     <symbol id="redo" viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 3 8M3 4v7h7"/></symbol>
     <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4q0-1-1-1H4q-1 0-1 1v11q0 1 1 1h1"/></symbol>
     <symbol id="expand" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></symbol>
+    <symbol id="board" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M9 9v12"/></symbol>
+    <symbol id="comment" viewBox="0 0 24 24"><path d="M20 13a6 6 0 0 1-6 6H9l-6 3V9a6 6 0 0 1 6-6h5a6 6 0 0 1 6 6zM8 9h7M8 13h4"/></symbol>
+    <symbol id="system" viewBox="0 0 24 24"><path d="m12 2 5 3v6l-5 3-5-3V5zM7 5l5 3 5-3m-5 3v6m-5-3-5 3v5l5 3 5-3v-5l5-3 5 3v5l-5 3-5-3M2 14l5 3 5-3 5 3 5-3M7 17v5m10-5v5"/></symbol>
+    <symbol id="mountain" viewBox="0 0 24 24"><path d="M2 20 10 4l4 8 3-4 5 12ZM6 12l4-3 4 3"/></symbol>
+    <symbol id="pointer" viewBox="0 0 34 36"><path stroke="#fff" stroke-width="2.2" stroke-linejoin="round" fill="currentColor" d="M2 2 32 21 17 23 10 35Z"/></symbol>
+    <symbol id="lens" viewBox="0 0 24 24"><path d="M3 6h18v13H3zM7 10l3 2.5L7 15m6 0h4"/></symbol>
+    <symbol id="right" viewBox="0 0 24 24"><path d="M4 12h16M13 5l7 7-7 7"/></symbol>
   </svg>
   <a class="skip" href="#main">Skip to content</a>
-  <header class="wrap">
-    <a class="brand" href="./"><img src="mark.svg" width="32" height="32" alt="">Forma</a>
-    <nav aria-label="Main">
-      <a href="#tour">Tour</a>
-      <a class="docs" href="https://github.com/ebrahim-2/forma/blob/main/docs/studio.md">Docs</a>
-      <a href="https://github.com/ebrahim-2/forma">GitHub <svg aria-hidden="true"><use href="#external"/></svg></a>
-      <a class="button dark" href="#install">Get Forma</a>
-    </nav>
-  </header>
   <main id="main">
-    <section class="hero wrap" aria-labelledby="intro">
-      <div class="intro">
-        <h1 id="intro">A design canvas for <span>Codex.<svg class="pointer" aria-hidden="true" viewBox="0 0 48 52"><path fill="currentColor" stroke="white" stroke-width="3" d="M4 4 42 22 25 27 17 44Z"/></svg></span></h1>
-        <p>Describe your app in Codex. Try each design in Forma, pin feedback to a screen, and choose which changes to keep.</p>
+    <section class="opening" aria-labelledby="intro">
+      <div class="scenery" aria-hidden="true"></div>
+      <header class="wrap navbar">
+        <a class="brand" href="#top"><img src="mark.svg" width="32" height="32" alt="">Forma</a>
+        <nav aria-label="Main" id="menu">
+          <a href="#tour">Product</a>
+          <a href="#workflow">How it works</a>
+          <a href="#developers">Developers</a>
+          <a href="https://github.com/ebrahim-2/forma/blob/main/docs/studio.md">Docs <svg aria-hidden="true"><use href="#external"/></svg></a>
+        </nav>
+        <a class="github" href="https://github.com/ebrahim-2/forma"><svg aria-hidden="true"><use href="#git"/></svg>GitHub <svg aria-hidden="true"><use href="#external"/></svg></a>
+        <button id="theme" aria-label="Switch to dark mode" hidden><svg aria-hidden="true"><use href="#moon"/></svg></button>
+        <button id="toggle" aria-label="Navigation menu" aria-expanded="false" aria-controls="menu" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 8h18M3 16h18"/></svg></button>
+      </header>
+      <div class="hero">
+        <h1 id="intro">Give Codex <span>a canvas.</span></h1>
+        <p>Forma is an open-source design studio for Mac. Explore working interfaces, pin feedback, and review every change with Codex.</p>
         <div class="actions">
-          <a class="button" href="#install"><svg aria-hidden="true"><use href="#download"/></svg> Get Forma for Mac</a>
-          <a href="#tour">Explore the app</a>
+          <a class="button primary" href="#install"><svg aria-hidden="true"><use href="#apple"/></svg>Get Forma for Mac</a>
+          <a class="button secondary" href="#tour"><svg aria-hidden="true"><use href="#play"/></svg>Take the tour</a>
         </div>
-        <p class="meta">Free and open source. Apple silicon, macOS&nbsp;13+.</p>
       </div>
-      <figure class="demo" id="demo" aria-labelledby="demo-title">
-        <figcaption>
-          <img src="mark.svg" width="20" height="20" alt="">
-          <strong id="demo-title">Meridian</strong>
-          <span class="slash">/</span> Design review
-          <span class="sample">Example</span>
-        </figcaption>
+      <div class="gallery" id="tour" role="region" aria-label="Product tour">
+        <div class="frame">
+          <a class="screenshot" href="board.webp" aria-label="Open the canvas screenshot at full size">
+            <img src="board.webp" width="3008" height="1828" alt="Meridian on the Forma canvas with three screens and the selected artboard’s details" fetchpriority="high">
+            <span class="expand"><svg aria-hidden="true"><use href="#expand"/></svg></span>
+          </a>
+          <div class="cursors" aria-hidden="true">
+            <span class="cursor maker"><svg><use href="#pointer"/></svg><span>Codex</span></span>
+            <span class="cursor owner"><svg><use href="#pointer"/></svg><span>You</span></span>
+          </div>
+        </div>
+        <div class="tour-controls">
+          <button id="play-tour" aria-pressed="false" aria-label="Play tour" hidden><svg aria-hidden="true"><use href="#play"/></svg></button>
+          <div class="views" role="group" aria-label="Studio views">
+            <a href="board.webp" aria-current="true" data-description="See every screen on one board. Open an artboard to try it."><svg aria-hidden="true"><use href="#board"/></svg><strong>Canvas</strong></a>
+            <a href="notes.webp" data-description="Pin a comment to an element and keep the screen state attached."><svg aria-hidden="true"><use href="#comment"/></svg><strong>Feedback</strong></a>
+            <a href="system.png" data-description="Inspect the type, color and spacing that the project actually renders."><svg aria-hidden="true"><use href="#system"/></svg><strong>Design system</strong></a>
+            <a href="relay.png" data-description="Play through a launch delay in Relay, one of seven included projects."><svg aria-hidden="true"><use href="#play"/></svg><strong>Preview</strong></a>
+          </div>
+        </div>
+        <p id="tour-status" role="status">See every screen on one board. Open an artboard to try it.</p>
+      </div>
+    </section>
+    <section class="workflow wrap split" id="workflow" aria-labelledby="work-title">
+      <div class="story">
+        <h2 id="work-title">Point to it. <br>See it change.</h2>
+        <p>Pin a note to the interface. Codex gets the exact element, screen and version. Try the draft before you keep it.</p>
+        <div class="note">
+          <div><span class="pin" aria-hidden="true">1</span> You <span class="muted">on Valley Falls</span></div>
+          <blockquote>“Show how long each hike takes before I pick a date.”</blockquote>
+        </div>
+        <div class="review">
+          <button class="button primary" id="revision" hidden><svg aria-hidden="true"><use href="#play"/></svg><span>Preview change</span></button>
+          <button id="keep" class="button secondary" hidden>Keep change</button>
+        </div>
+        <p class="feedback" id="demo-status" role="status">This example runs locally. No account needed.</p>
+      </div>
+      <figure class="demo" id="demo">
+        <figcaption><span><img src="mark.svg" width="18" height="18" alt=""> Meridian</span><span class="sample">Interactive example</span></figcaption>
         <div class="canvas">
           <div class="artboard">
             <p>01 &nbsp; Valley</p>
@@ -93,62 +142,43 @@
             </div>
           </div>
         </div>
-        <div class="review">
-          <span class="pin" aria-hidden="true">1</span>
-          <div><strong>Review note</strong><p>Show how long each hike takes.</p></div>
-          <button class="button" id="revision" hidden>
-            <svg aria-hidden="true"><use href="#play"/></svg><span>Preview change</span>
-          </button>
-          <span class="visually-hidden" id="demo-status" role="status"></span>
-        </div>
       </figure>
     </section>
 
-    <section class="tour" id="tour" aria-labelledby="tour-title">
-      <div class="wrap">
-        <h2 id="tour-title">Inside Forma</h2>
-        <div class="walkthrough">
-          <div class="views">
-            <a href="canvas.png" aria-current="true">
-              <strong>Follow a task on the canvas</strong>
-              <span>Double-click a Meridian screen to try a booking. Back on the canvas, press C to pin feedback where you got stuck.</span>
-            </a>
-            <a href="compare.png">
-              <strong>Compare working designs</strong>
-              <span>Try booking with a field guide, a trail map and a schedule. Which makes it easiest to switch dates when a walk is full?</span>
-            </a>
-            <a href="system.png">
-              <strong>Inspect the design system</strong>
-              <span>Inspect a color on a screen, preview Google Fonts with your own text, and copy the original SVG icons.</span>
-            </a>
-            <a href="relay.png">
-              <strong>Test a setback in Relay</strong>
-              <span>Follow a simulated launch. When lightning delays the flight, try changing time zones and setting a reminder for the new window.</span>
-            </a>
-          </div>
-          <a class="screenshot" href="canvas.png" aria-label="Open the Canvas screenshot at full size">
-            <img src="canvas.png" loading="lazy" width="1440" height="918" alt="Meridian screens on the Forma canvas">
-            <span><svg aria-hidden="true"><use href="#expand"/></svg></span>
-          </a>
+    <section class="data" id="developers" aria-labelledby="data-title">
+      <div class="wrap split">
+        <div class="story">
+          <h2 id="data-title">A canvas <br>you can query.</h2>
+          <p>Why does a sold-out Saturday offer Sunday? Ask the project. Forma stores the reason alongside the artboard, ready for your next Codex session.</p>
+          <a class="read" href="https://github.com/ebrahim-2/forma#query-the-canvas">Explore the CLI and MCP <svg aria-hidden="true"><use href="#right"/></svg></a>
         </div>
-        <p class="visually-hidden" role="status" id="tour-status"></p>
+        <div class="console">
+          <div class="bar"><svg aria-hidden="true"><use href="#lens"/></svg>Meridian <span>Sample queries</span></div>
+          <div class="query-tabs" aria-label="Choose a sample query" role="group" hidden>
+            <button aria-pressed="true">why</button><button aria-pressed="false">pages</button><button aria-pressed="false">impact</button>
+          </div>
+          <div class="command"><span aria-hidden="true">$</span> <code id="query-input">forma why meridian --key guide-trail/full</code></div>
+          <div id="query-output" aria-live="polite" aria-atomic="true"><dl>
+            <dt>Decision</dt><dd>Offer Sunday at the same time when Saturday is full.</dd>
+            <dt>Reason</dt><dd>The group can keep its chosen walk and change one part of the plan.</dd>
+            <dt>Rejected</dt><dd>Returning both hikers to the trail list.</dd>
+          </dl></div>
+        </div>
       </div>
     </section>
 
-    <section class="install wrap" id="install" aria-labelledby="install-title">
-      <div>
-        <h2 id="install-title">Get Forma</h2>
-        <p>Start with the examples. You can explore them without a Codex account.</p>
-        <p class="source"><a href="https://github.com/ebrahim-2/forma/blob/main/CONTRIBUTING.md">Contribute to Forma <svg aria-hidden="true"><use href="#external"/></svg></a></p>
-      </div>
-      <div>
-        <h3>Mac preview</h3>
-        <p>Apple silicon, macOS 13 or later, and a workspace of at least 1200 × 680. Desktop review runs locally without Node or Rust.</p>
-        <p class="notice"><strong>Preview build.</strong> This app has an ad hoc signature. macOS may block it until Apple Developer ID signing and notarization are complete. If blocked, use the browser version below.</p>
-        <div class="actions">
-          <a class="button" href="https://github.com/ebrahim-2/forma/releases/download/v2.4.0/Forma-2.4.0-macOS-arm64-local-adhoc.zip"><svg aria-hidden="true"><use href="#download"/></svg>Download Mac preview</a>
-          <a href="https://github.com/ebrahim-2/forma/releases/tag/v2.4.0">Release notes</a>
+    <section class="install wrap split" id="install" aria-labelledby="install-title">
+      <div class="story">
+        <img class="app-logo" src="mark.svg" alt="" width="62" height="62">
+        <h2 id="install-title">Make it yours.</h2>
+        <p>Start with seven example projects. Review them offline on an Apple silicon Mac with macOS 13 or later and space for a 1200 × 680 window.</p>
+        <div class="download">
+          <a class="button primary" href="https://github.com/ebrahim-2/forma/releases/download/v2.4.0/Forma-2.4.0-macOS-arm64-local-adhoc.zip"><svg aria-hidden="true"><use href="#apple"/></svg>Download Mac preview</a>
+          <a class="read" href="https://github.com/ebrahim-2/forma/releases/tag/v2.4.0">Release notes <svg aria-hidden="true"><use href="#external"/></svg></a>
         </div>
+        <p class="notice">This preview is ad hoc signed. If macOS blocks it, use the browser setup or build from source.</p>
+      </div>
+      <div class="setup">
         <details open>
           <summary>Run in a desktop browser</summary>
           <p>Install Git, Node.js 24.13+ and npm. The commands below install Chromium with Playwright and start a local server. Open <code>http://127.0.0.1:4318</code> on the same computer.</p>
@@ -174,12 +204,17 @@ npm start</code></pre>
         </details>
       </div>
     </section>
+    <footer>
+      <div class="wrap">
+        <a class="brand" href="#top"><img alt="" src="mark.svg" width="32" height="32">Forma</a>
+        <div>
+          <a href="https://github.com/ebrahim-2/forma/blob/main/LICENSE">Apache 2.0</a>
+          <a href="https://github.com/ebrahim-2/forma/blob/main/CONTRIBUTING.md">Contribute</a>
+          <a href="https://github.com/ebrahim-2/forma/issues">Issues</a>
+          <a href="https://github.com/ebrahim-2/forma">GitHub <svg aria-hidden="true"><use href="#external"/></svg></a>
+        </div>
+      </div>
+    </footer>
   </main>
-  <footer class="wrap">
-    <a class="brand" href="./"><img alt="" src="mark.svg" width="28" height="28">Forma</a>
-    <a href="https://github.com/ebrahim-2/forma/blob/main/LICENSE">Apache 2.0</a>
-    <a href="https://github.com/ebrahim-2/forma/issues">Issues</a>
-    <a href="https://github.com/ebrahim-2/forma">GitHub <svg aria-hidden="true"><use href="#external"/></svg></a>
-  </footer>
 </body>
 </html>

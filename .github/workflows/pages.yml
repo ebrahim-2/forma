@@ -26,7 +26,7 @@ jobs:
         run: |
           test -s index.html
           test -z "$(find . -type l -print -quit)"
-          test -z "$(find . -type f ! -name '*.html' ! -name '*.css' ! -name '*.js' ! -name '*.woff2' ! -name '*-OFL.txt' ! -name '*.svg' ! -name '*.png' -print -quit)"
+          test -z "$(find . -type f ! -name '*.html' ! -name '*.css' ! -name '*.js' ! -name '*.woff2' ! -name '*-OFL.txt' ! -name '*.svg' ! -name '*.png' ! -name '*.webp' -print -quit)"
           {
             echo 'checksums<<END'
             find . -type f -exec sha256sum {} +
