@@ -1,0 +1,45 @@
+name: Verify public Mac download
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Forma release version without the v prefix
+        required: true
+        type: string
+      sha256:
+        description: SHA-256 from the original notarized build
+        required: true
+        type: string
+
+permissions: {}
+
+jobs:
+  verify:
+    runs-on: macos-15
+    timeout-minutes: 10
+    steps:
+      - name: Download the public ZIP and check its original digest
+        env:
+          VERSION: ${{ inputs.version }}
+          SHA256: ${{ inputs.sha256 }}
+        run: |
+          set -euo pipefail
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          [[ "$SHA256" =~ ^[0-9a-f]{64}$ ]]
+          asset="Forma-$VERSION-macOS-arm64-notarized.zip"
+          curl --fail --location --silent --show-error --retry 3 \
+            "https://github.com/$GITHUB_REPOSITORY/releases/download/v$VERSION/$asset" -o Forma.zip
+          echo "$SHA256  Forma.zip" | shasum -a 256 -c -
+      - name: Verify the extracted app without opening it
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          ditto -x -k Forma.zip .
+          test "$(plutil -extract CFBundleIdentifier raw Forma.app/Contents/Info.plist)" = dev.forma.studio
+          test "$(plutil -extract CFBundleShortVersionString raw Forma.app/Contents/Info.plist)" = "$VERSION"
+          test "$(lipo -archs Forma.app/Contents/MacOS/forma-desktop)" = arm64
+          codesign --verify --strict --deep --all-architectures --verbose=2 Forma.app
+          xcrun stapler validate Forma.app
+          spctl --assess --type execute -vv Forma.app
+          syspolicy_check distribution Forma.app
