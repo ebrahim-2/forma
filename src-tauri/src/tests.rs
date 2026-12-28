@@ -524,3 +524,165 @@ fn home_shows_the_current_design_even_without_cover_images() -> Result<()> {
     assert_eq!(read()?["covers"], json!([]));
     Ok(())
 }
+
+fn media(lib: &Library, payload: Value) -> Result<Value> {
+    let req = serde_json::from_value(json!({"action":"media","payload":payload}))?;
+    Ok(lib.request(req)?["data"].take())
+}
+
+#[test]
+fn media_history_survives_reopen_and_allows_exactly_one_concurrent_writer() -> Result<()> {
+    let root = Scratch(std::env::temp_dir().join(format!("forma-test-{}", Uuid::new_v4())));
+    let lib = Library::open(root.0.join("library"), None)?;
+    let id = Uuid::new_v4().to_string();
+    // Preserve this JS-generated coordinate exactly. A one-bit rounding
+    // difference would invalidate a collaborator's base-document digest.
+    let doc = json!({"id":id,"title":"صباح الخير","layers":[{"start":0.2,"x":1439.5820189865447}]});
+    let save = json!({"op":"save","id":id,"doc":doc,"base":0});
+    assert_eq!(media(&lib, json!({"op":"list"}))?, json!([]));
+    let first = media(&lib, save.clone())?;
+    assert_eq!(first["version"], 1);
+    assert!(media(&lib, save)
+        .unwrap_err()
+        .to_string()
+        .contains("conflict"));
+    let reopened = Library::open(lib.root.clone(), None)?;
+    assert_eq!(media(&reopened, json!({"op":"list"}))?, json!([first]));
+    let results = std::thread::scope(|scope| {
+        let save = |title: &str| {
+            media(
+                &reopened,
+                json!({"op":"save","id":id,"base":1,"doc":{"id":id,"title":title}}),
+            )
+        };
+        let a = scope.spawn(move || save("Morning"));
+        let b = scope.spawn(move || save("Evening"));
+        [a.join().unwrap(), b.join().unwrap()]
+    });
+    assert_eq!(results.iter().filter(|r| r.is_ok()).count(), 1);
+    let latest = results.iter().find_map(|r| r.as_ref().ok()).unwrap();
+    assert_eq!(latest["version"], 2);
+    assert_eq!(
+        media(&lib, json!({"op":"history","id":id}))?,
+        json!([latest, first])
+    );
+    assert_eq!(
+        media(&lib, json!({"op":"read","id":id,"version":1}))?["doc"],
+        doc
+    );
+    assert_eq!(
+        media(&lib, json!({"op":"read","id":id}))?["doc"]["title"],
+        latest["title"]
+    );
+    for invalid in [
+        json!({"op":"read","id":id,"version":3}),
+        json!({"op":"save","id":id,"base":2,"doc":{"id":"different","title":"Hello"}}),
+        json!({"op":"save","id":id,"base":2,"doc":{"id":id,"title":" "}}),
+        json!({"op":"save","id":"../outside","base":0,"doc":{"id":"../outside","title":"Test"}}),
+    ] {
+        assert!(media(&lib, invalid).is_err());
+    }
+    assert_eq!(media(&lib, json!({"op":"list"}))?, json!([latest]));
+    Ok(())
+}
+
+#[test]
+fn media_exports_local_bytes_without_overwriting_or_following_links() -> Result<()> {
+    let (scratch, lib, _db) = fixture()?;
+    let payload = json!({"op":"export","name":"Poster 01.png","base64":"AAH/"});
+    let export = || -> Result<PathBuf> {
+        let item = media(&lib, payload.clone())?;
+        Ok(PathBuf::from(item["path"].as_str().unwrap()))
+    };
+    let first = export()?;
+    let second = export()?;
+    assert_ne!(first, second);
+    assert!(first.starts_with(lib.root.join("exports")));
+    crate::media::validate_export(&lib.root, &first)?;
+    assert!(media(
+        &lib,
+        json!({"op":"reveal","path":lib.root.join("media.sqlite")})
+    )
+    .is_err());
+    assert!(crate::media::validate_export(&lib.root, first.parent().unwrap()).is_err());
+    assert_eq!(fs::read(&first)?, [0, 1, 255]);
+    assert_eq!(fs::read(second)?, [0, 1, 255]);
+    for name in ["../file.png", "a/b.svg", ".hidden.json", "run.command"] {
+        assert!(media(&lib, json!({"op":"export","name":name,"base64":"AQ=="})).is_err());
+    }
+    assert!(media(
+        &lib,
+        json!({"op":"export","name":"test.mp4","base64":"invalid!!!"})
+    )
+    .is_err());
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::symlink;
+        let outside = scratch.0.join("outside");
+        fs::create_dir(&outside)?;
+        fs::rename(lib.root.join("exports"), lib.root.join("prior"))?;
+        symlink(&outside, lib.root.join("exports"))?;
+        assert!(crate::media::validate_export(&lib.root, &first).is_err());
+        symlink(outside.join("new.sqlite"), lib.root.join("media.sqlite"))?;
+        assert!(export().is_err());
+        assert!(media(&lib, json!({"op":"list"})).is_err());
+        assert_eq!(fs::read_dir(outside)?.count(), 0);
+    }
+    Ok(())
+}
+
+#[test]
+fn media_interns_images_per_composition_and_keeps_inline_history() -> Result<()> {
+    let (_scratch, lib, _db) = fixture()?;
+    // Keep in sync with the Node storage fixture and its UTF-8 data URL digest.
+    let src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=";
+    let digest = "ee125830650c3e8403ff7d5d349db6e8d87fa5cad3fcf422d38de95369c3eff3";
+    let image = json!({"kind":"image","id":"photo","src":src});
+    let original = json!({"id":"print","title":"Poster","layers":[image]});
+    let moved = json!({"id":"print","title":"Poster","layers":[{"kind":"text"},image,{"kind":"image","id":"second","src":src}]});
+    let save = |base, doc: Value| {
+        media(
+            &lib,
+            json!({"op":"save","id":doc["id"],"doc":doc,"base":base}),
+        )
+    };
+    save(0, original.clone())?;
+    save(1, moved.clone())?;
+    let load = |version: i64| media(&lib, json!({"op":"read","id":"print","version":version}));
+    assert_eq!(load(1)?["doc"], original);
+    assert_eq!(load(2)?["doc"], moved);
+    let db = Connection::open(lib.root.join("media.sqlite"))?;
+    let assets: (i64, String) =
+        db.query_row("SELECT count(*),min(digest) FROM media_assets", [], |row| {
+            Ok((row.get(0)?, row.get(1)?))
+        })?;
+    assert_eq!(assets, (1, digest.to_string()));
+    assert_eq!(
+        db.query_row("SELECT count(*) FROM media_images", [], |r| r
+            .get::<_, i64>(0))?,
+        3
+    );
+    assert_eq!(
+        db.query_row(
+            "SELECT count(*) FROM media_versions WHERE instr(doc,?)",
+            [src],
+            |r| r.get::<_, i64>(0)
+        )?,
+        0
+    );
+    let other = json!({"id":"foreign","title":"Other","layers":[{"kind":"image","src":"","digest":digest}]});
+    save(0, other.clone())?;
+    assert_eq!(
+        media(&lib, json!({"op":"read","id":"foreign"}))?["doc"],
+        other
+    );
+    db.execute(
+        "INSERT INTO media_versions(id,version,title,updated,doc) VALUES('print',3,'Legacy',1,?)",
+        [original.to_string()],
+    )?;
+    assert_eq!(load(3)?["doc"], original);
+    db.execute("UPDATE media_assets SET src='damaged'", [])?;
+    assert!(load(1).is_err());
+    assert_eq!(load(3)?["doc"], original);
+    Ok(())
+}

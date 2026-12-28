@@ -12,6 +12,7 @@ import { showProject } from './desktop.ts'
 import { queryCanvas } from './canvas-query.ts'
 import { studioOps, studioOperation } from './studio-ops.ts'
 import { motionOps, motionOperation } from './motion.ts'
+import { mediaOps, mediaOperation } from './media-commands.ts'
 import { auditOps, auditOperation } from './audit.ts'
 import { syncOps, syncOperation } from './sync.ts'
 import { workOps, contribution } from './work-journal.ts'
@@ -219,6 +220,7 @@ export const ops = {
   ...referenceOps,
   ...studioOps,
   ...motionOps,
+  ...mediaOps,
   ...auditOps,
   ...syncOps,
   ...workOps,
@@ -443,6 +445,7 @@ async function executeOperation(
   if (Object.hasOwn(referenceOps, op)) return referenceOperation(store, op, a, access)
   if (Object.hasOwn(studioOps, op)) return studioOperation(store, op, a, access)
   if (Object.hasOwn(motionOps, op)) return motionOperation(store, op, a, access)
+  if (Object.hasOwn(mediaOps, op)) return mediaOperation(store, op, a, access)
   if (Object.hasOwn(auditOps, op)) return auditOperation(store, op, a, access)
   if (Object.hasOwn(syncOps, op)) return syncOperation(store, op, a, access)
   if (Object.hasOwn(workOps, op)) return workOperation(store, op, a)

@@ -316,6 +316,10 @@ impl Library {
         Ok(json!({"data":briefs}))
     }
     pub fn request(&self, req: Request) -> Result<Value> {
+        if req.action == "media" {
+            let payload = req.payload.context("Missing composition request")?;
+            return crate::media::request(&self.root, payload);
+        }
         if req.action == "next-focus" {
             return crate::studio::next(self, &req.payload.context("Expected payload")?);
         }

@@ -94,6 +94,18 @@ That sequence describes in-app requests. The CLI and MCP also support complete p
 
 Inspect [live typography, colors, spacing and SVG paths](docs/design-system.md). Try [Google Fonts](docs/google-fonts.md), choose [open-source icons](docs/icons.md), or build [illustrations](docs/illustrations.md), [type specimens](docs/type-studio.md) and [Rive motion](docs/motion.md). [Implementation evidence](docs/sync.md) tracks each platform separately. Passing a Chromium test leaves native iOS and Android behavior unverified.
 
+## Graphics and motion
+
+**Available from the main branch.** The notarized 2.4.0 release predates this workspace.
+
+[![Forma editing a six-second motion study with a layer stack, canvas and timeline](docs/media-workspace.png)](docs/media.md)
+
+Open **Home → Graphics & motion**. Build a poster, animate a title, or bring an app screen into a product demo. The desktop app works offline without a Forma account. Send a teammate an editable copy only when you want feedback. Review the returned changes by layer and time before accepting them.
+
+The [same document](src/media-model.ts) drives the preview, standalone SVG, PNG and silent MP4 or WebM. [Mediabunny](https://github.com/Vanilagy/mediabunny) packages the movie on the device. The [SQLite library](src/media.sql) keeps local versions, and [eight Codex tools](docs/media-commands.md) read and edit those versions without starting the app.
+
+[Try a movie or a poster](docs/media.md) · [CLI and MCP examples](docs/media-commands.md)
+
 ## Get Forma for Mac
 
 [Download Forma 2.4 for Apple silicon](https://github.com/ebrahim-2/forma/releases/download/v2.4.0/Forma-2.4.0-macOS-arm64-notarized.zip) · [Release notes and checksums](https://github.com/ebrahim-2/forma/releases/tag/v2.4.0) · [Source ZIP](https://github.com/ebrahim-2/forma/archive/refs/tags/v2.4.0.zip)

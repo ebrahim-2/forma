@@ -1,6 +1,7 @@
 import { families } from './icon-catalog.ts'
 import { iconPackDocument } from './icon-packs.ts'
 import { actions, studioAction } from './studio-api.ts'
+import { mediaBodyLimit, mediaRequest } from './media-store.ts'
 import { nextFocus } from './bridge-store.ts'
 import { regular } from './store-history.ts'
 import { inbox, queueBrief, focusRequest } from './desktop.ts'
@@ -48,7 +49,9 @@ async function listen(server: Server, port: number) {
 const note = z.string().trim().min(1).max(6000)
 async function bundle() {
   const result = await build({
-    entryPoints: [join(base, 'ui/main.tsx')],
+    entryPoints: [join(base, 'ui/main.tsx'), join(base, 'src/media-video.ts')],
+    entryNames: '[name]',
+    format: 'esm',
     bundle: true,
     write: false,
     jsx: 'automatic',
@@ -159,7 +162,7 @@ export async function serve(store: Store, port = 4318) {
       }
       if (get && path === '/mark.svg')
         return send(res, 200, 'image/svg+xml', readFileSync(join(base, 'ui/mark.svg')))
-      if (get && ['/main.css', '/main.js'].includes(path))
+      if (get && ['/main.css', '/main.js', '/media-video.js'].includes(path))
         return send(
           res,
           200,
@@ -174,6 +177,8 @@ export async function serve(store: Store, port = 4318) {
             req.headers['content-type'] !== 'application/json'))
       )
         return json(res, { error: 'Refresh this local session.' }, 403)
+      if (!get && path === '/api/media')
+        return json(res, mediaRequest(store.root, await body(req, mediaBodyLimit)))
       if (get && path === '/api/focus') return json(res, focusRequest(store))
       if (!get && path === '/api/next-focus')
         return json(

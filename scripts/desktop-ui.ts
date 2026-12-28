@@ -9,7 +9,9 @@ const base = fileURLToPath(new URL('..', import.meta.url))
 const dist = join(base, 'dist')
 mkdirSync(dist, { recursive: true })
 await build({
-  entryPoints: [join(base, 'ui/main.tsx')],
+  entryPoints: [join(base, 'ui/main.tsx'), join(base, 'src/media-video.ts')],
+  entryNames: '[name]',
+  format: 'esm',
   bundle: true,
   outdir: dist,
   target: 'safari16',

@@ -805,6 +805,7 @@ name = "forma-desktop"
 version = "2.4.0"
 dependencies = [
  "anyhow",
+ "base64 0.23.1",
  "rusqlite",
  "serde",
  "serde_json",

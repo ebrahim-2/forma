@@ -3,6 +3,7 @@
 mod client_review;
 mod layout;
 mod library;
+mod media;
 mod review;
 mod studio;
 #[cfg(test)]

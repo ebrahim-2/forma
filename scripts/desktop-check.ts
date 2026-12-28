@@ -1,5 +1,5 @@
 import { execFileSync, spawnSync } from 'node:child_process'
-import { cpSync, existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { readFileSync, readdirSync, cpSync, existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import assert from 'node:assert/strict'
@@ -59,6 +59,15 @@ try {
   const result = JSON.parse(line.slice(prefix.length))
   assert.equal(result.result.ok, true, JSON.stringify(result))
   assert.equal(probe.status, 0)
+  const exports = join(storeDir, 'exports')
+  const filenames = readdirSync(exports, { recursive: true, encoding: 'utf8' })
+  const png = filenames.find((name) => name.endsWith('.png') && name.startsWith('media-'))
+  const movie = filenames.find((name) => /\.(mp4|webm)$/.test(name) && name.startsWith('media-'))
+  assert(png && movie, 'Native media export did not produce both files')
+  assert.equal(readFileSync(join(exports, png)).subarray(1, 4).toString(), 'PNG')
+  const encoded = readFileSync(join(exports, movie))
+  assert(encoded.length > 10000)
+  assert(encoded.toString('ascii', 4, 8) === 'ftyp' || encoded.toString('hex', 0, 4) === '1a45dfa3')
   const back = new Store(storeDir)
   const wayfare = back.summary('wayfare')
   assert.equal(wayfare.selected, 'map')

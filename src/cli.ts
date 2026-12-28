@@ -7,14 +7,14 @@ import { mcp } from './mcp.ts'
 const [cmd, ...args] = process.argv.slice(2)
 async function main() {
   if (!cmd || ['--help', 'help'].includes(cmd)) {
-    console.log('forma <action> [project] [--option value]  ·  JSON objects/arrays accept @file\n')
+    console.log('forma <action> [project or composition] [--option value]  ·  JSON objects/arrays accept @file\n')
     console.log(
       'serve [--port 4318] [--empty]   Local review site\nmcp   Start the stdio interface\nseed   Load missing sample projects',
     )
     for (const [key, [desc, params]] of Object.entries(ops))
       console.log(
         key +
-          ('id' in params ? ' PROJECT ' : ' ') +
+          ('id' in params ? (key.startsWith('media-') ? ' COMPOSITION ' : ' PROJECT ') : ' ') +
           Object.keys(params)
             .filter((k) => k !== 'id')
             .map((k) => '--' + k)
@@ -67,7 +67,7 @@ async function main() {
         'height',
         'fontScale',
         'seconds',
-      ].includes(k)
+      ].includes(k) || (cmd.startsWith('media-') && ['base', 'version'].includes(k))
     )
       input[k] = Number(val)
     else input[k] = val

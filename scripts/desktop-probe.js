@@ -439,7 +439,25 @@
       kept: true,
       undo: true,
     }
+    // Exercise the packaged codec under the real WebView origin and CSP.
+    await click('Home')
+    await click('Graphics & motion')
+    await click('Use Phase Shift')
+    await wait(() => el('.mediaArt canvas')?.width > 100, 'native media canvas')
+    await click('Export')
+    await click('Save PNG')
+    await wait(() => find('Show in Finder'), 'native still export')
+    await click('Export movie')
+    const limit = performance.now() + 45000
+    while (!find('Show in Finder')) {
+      const error = el('.mediaDialog [role="alert"]')
+      if (error || performance.now() > limit) throw Error(error?.innerText || 'Native video export timed out')
+      await sleep(80)
+    }
+    const media = (await api({ action: 'media', payload: { op: 'list' } })).data
+    if (media.length !== 1 || media[0].title !== 'Phase Shift') throw Error('Missing local movie')
     await finish({
+      media: { still: true, movie: true, version: media[0].version },
       home,
       canvasChecks,
       codexBridge,

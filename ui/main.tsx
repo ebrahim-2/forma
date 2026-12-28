@@ -45,6 +45,7 @@ import { useFollow } from './use-follow'
 import type { Focus } from '../src/bridge-store'
 import { Canvas } from './Canvas'
 import { Catalog } from './Board'
+import { MediaWorkspace } from './MediaWorkspace'
 import { Home } from './Home'
 import type { HomeProject } from '../src/home'
 import { ProjectMenu, titleFor } from './ProjectMenu'
@@ -70,6 +71,8 @@ const defaults = { locale: 'en', theme: 'light', reset: 0 }
 const projectID = new URLSearchParams(location.search).get('id')
 type Ref = { id: string; name: string; revision: string }
 function Main() {
+  const [media, showMedia] = useState(new URLSearchParams(location.search).get('media'))
+  const openMedia = () => showMedia('')
   const [projects, setProjects] = useState<Ref[]>([]),
     [project, select] = useState(projectID || ''),
     [past, setPast] = useState(''),
@@ -180,9 +183,10 @@ function Main() {
       clearInterval(t)
     }
   }, [project, past, attempt])
+  if (media !== null) return <MediaWorkspace initial={media} project={snap} close={() => { showMedia(null); window.history.replaceState(null, "", project ? params(project) : location.pathname) }}/>
   if (!project)
     return (
-      <Home
+      <Home openMedia={openMedia}
         projects={gallery}
         choose={choose}
         error={error}
@@ -213,7 +217,7 @@ function Main() {
       </main>
     )
   return (
-    <Studio
+    <Studio openMedia={openMedia}
       s={snap}
       key={project}
       {...{ incoming, newer }}
@@ -243,6 +247,7 @@ function Incoming({ incoming }: { incoming: ReturnType<typeof useFollow> }) {
   )
 }
 function Studio({
+  openMedia,
   s,
   target,
   incoming,
@@ -254,6 +259,7 @@ function Studio({
   error,
   refresh,
 }: {
+  openMedia: () => void
   s: Snapshot
   target?: Focus
   incoming: ReturnType<typeof useFollow>
@@ -512,7 +518,7 @@ function Studio({
             <span>Comments</span>
             {open.length > 0 && <b>{open.length}</b>}
           </button>
-          <ProjectMenu
+          <ProjectMenu media={openMedia}
             tab={tab}
             changeTab={changeTab}
             following={incoming.following}

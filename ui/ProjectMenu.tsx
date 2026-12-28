@@ -1,6 +1,6 @@
 import { Appearance } from './appearance'
 import { useEffect, useRef, useState } from 'react'
-import { Ellipsis, FileText, ListChecks, Workflow, MonitorCheck, NotebookText, Compass } from 'lucide-react'
+import { Clapperboard, Ellipsis, FileText, ListChecks, Workflow, MonitorCheck, NotebookText, Compass } from 'lucide-react'
 
 export const extraViews = [
   ['Product', 'Project brief', FileText],
@@ -11,11 +11,13 @@ export const extraViews = [
 ] as const
 
 export function ProjectMenu({
+  media,
   tab,
   changeTab,
   following,
   follow,
 }: {
+  media: () => void
   tab: string
   changeTab: (name: string) => void
   following: boolean
@@ -68,6 +70,7 @@ export function ProjectMenu({
       {open && (
         <div className="moreChoices" role="group" aria-label="Project tools">
           <span className="menuHeading">Project</span>
+          <button onClick={() => { dismiss(); media() }}><Clapperboard/>Graphics &amp; motion</button>
           {extraViews.map(([key, title, Icon]) => (
             <button
               key={key}

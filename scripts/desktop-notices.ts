@@ -43,6 +43,7 @@ for (const pkg of [
   '@fontsource-variable/manrope',
   '@fontsource-variable/outfit',
   'lucide-react',
+  'mediabunny',
   'react',
   'react-dom',
   'scheduler',

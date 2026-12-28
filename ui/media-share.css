@@ -1,0 +1,142 @@
+.msCount {
+  background: var(--tint);
+  color: var(--blue);
+  padding: 0 6px;
+  border-radius: 10px;
+}
+.msColumns,
+.msCompare,
+.msChanges fieldset > div {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 16px;
+}
+.msColumns {
+  grid-template-columns: 330px minmax(0, 1fr);
+  gap: 30px;
+}
+.msThumb {
+  display: grid;
+  place-items: center;
+  height: 160px;
+  background: var(--canvas);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.msThumb canvas {
+  max-width: 100%;
+  max-height: 160px;
+}
+.msFile > button {
+  width: 100%;
+  margin-top: 9px;
+}
+.msFile p,
+.msNotes p,
+.msReview p {
+  font-size: 13px;
+}
+.msFile small[role='status'] {
+  color: var(--success);
+  user-select: text;
+}
+.msNotes {
+  border-left: 1px solid var(--rule);
+  padding-left: 26px;
+}
+.msNotes h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 14px;
+}
+.msNotes h3 svg {
+  width: 17px;
+}
+.msNotes input,
+.sheet .msNotes textarea {
+  padding: 9px 12px;
+  background: var(--field);
+  border: 1px solid var(--field-border);
+  border-radius: 9px;
+  width: 100%;
+  font-size: 13px;
+}
+.sheet .msNotes textarea {
+  min-height: 78px;
+  margin: 10px 0;
+}
+.msThread {
+  margin-top: 14px;
+  overflow-y: auto;
+  max-height: 32dvh;
+}
+.msThread p {
+  white-space: pre-wrap;
+}
+.sheet .msThread .link {
+  margin: 0;
+  padding: 1px;
+}
+.sheet .msThread article {
+  padding: 10px 0;
+}
+.sheet .msError,
+.msChanges b {
+  color: var(--danger);
+  font-size: 13px;
+}
+.msCompare .msThumb {
+  height: 112px;
+}
+.msCompare canvas {
+  max-height: 112px;
+}
+.msChanges {
+  max-height: 40dvh;
+  overflow-y: auto;
+}
+.msChanges fieldset {
+  padding: 6px 0 12px;
+  border: none;
+  margin: 0;
+  min-width: 0;
+}
+.msChanges legend {
+  font-size: 13px;
+  font-weight: 550;
+}
+.msChanges b {
+  margin-left: 10px;
+}
+.msChanges label {
+  display: flex;
+  align-items: center;
+  padding: 9px;
+  gap: 8px;
+  border-radius: 9px;
+  font-size: 13px;
+  border: 1px solid var(--rule);
+  cursor: pointer;
+  white-space: pre-wrap;
+}
+.msChanges bdi {
+  max-height: 110px;
+  overflow-y: auto;
+}
+.msChanges label:has(:checked) {
+  border-color: var(--accent-border);
+  background: var(--tint);
+  color: var(--blue);
+}
+.msChanges input {
+  accent-color: var(--blue);
+}
+
+.msSwatch {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  border: 1px solid var(--field-border);
+  border-radius: 4px;
+}

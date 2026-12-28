@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { ArrowUpRight, ChevronDown, CircleHelp, FileText, Inbox, Plus, Search, SearchX, Star, X } from 'lucide-react'
+import { Clapperboard, ArrowUpRight, ChevronDown, CircleHelp, FileText, Inbox, Plus, Search, SearchX, Star, X } from 'lucide-react'
 import type { HomeProject } from '../src/home'
 import { Layer, params } from './shared'
 import { picture } from './transport'
@@ -168,6 +168,7 @@ function Gallery({ items, choose, favorites }: GalleryProps) {
 }
 
 type Props = {
+  openMedia: () => void
   projects?: HomeProject[]
   choose: (id: string) => void
   notice: React.ReactNode
@@ -175,7 +176,7 @@ type Props = {
   retry: () => void
 }
 
-export function Home({ projects, choose, notice, error, retry }: Props) {
+export function Home({ openMedia, projects, choose, notice, error, retry }: Props) {
   const [modal, open] = useState<'create' | 'saved'>()
   const [search, filter] = useState('')
   const preferences = useHomePreferences()
@@ -275,6 +276,7 @@ export function Home({ projects, choose, notice, error, retry }: Props) {
           </button>
           <Appearance />
           <span className="divider" />
+          <button onClick={openMedia}><Clapperboard />Graphics &amp; motion</button>
           <button onClick={() => open('saved')}>
             <Inbox />
             Saved briefs
