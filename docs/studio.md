@@ -2,7 +2,7 @@
 
 ## Open a project
 
-Home combines app designs, graphics and motion videos in the [latest build](../README.md#quick-start). Select a project or press **⌘K**, type part of its name and press **Enter**. Filter by type, sort by name or last edit, or select **Starred**. If names match, paste an exact Codex project key such as `app:orbit` or `media:orbit`.
+Home combines app designs, graphics and motion videos in [Forma 2.5](release-2.5.md). Select a project or press **⌘K**, type part of its name and press **Enter**. Filter by type, sort by name or last edit, or select **Starred**. If names match, paste an exact Codex project key such as `app:orbit` or `media:orbit`.
 
 ![The three project types on Home](projects-home.png)
 

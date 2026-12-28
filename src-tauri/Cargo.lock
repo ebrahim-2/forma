@@ -802,7 +802,7 @@ dependencies = [
 
 [[package]]
 name = "forma-desktop"
-version = "2.4.0"
+version = "2.5.0"
 dependencies = [
  "anyhow",
  "base64 0.23.1",

@@ -1220,7 +1220,8 @@ details[open] summary:after {
 .setup code {
   overflow-wrap: anywhere;
 }
-.setup a {
+.setup a,
+.install .notice a {
   color: var(--accent);
   text-decoration: underline;
   text-underline-offset: 4px;
@@ -1852,6 +1853,10 @@ footer .brand img {
   }
   .terminal {
     padding: 16px;
+  }
+  .terminal button {
+    position: static;
+    margin: 8px 0 0 auto;
   }
   pre,
   code {

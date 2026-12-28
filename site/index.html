@@ -162,7 +162,7 @@
           <button class="read get-copy"><svg aria-hidden="true"><use href="#save"/></svg>Download video project</button>
         </div>
       </article>
-      <p class="project-source">In the <a href="#install">latest source build</a>, Home opens the right editor for each project. Import .forma.json files with <strong>New project → Open a copy</strong>.</p>
+      <p class="project-source">Continue in <a href="#install">Forma for Mac</a>. Choose <strong>New project → Open a copy</strong> to import a downloaded .forma.json file. Home opens each project in its editor.</p>
     </section>
     <section class="workflow wrap split" id="workflow" aria-labelledby="work-title">
       <div class="story">
@@ -247,36 +247,34 @@
       <div class="story">
         <img class="app-logo" src="mark.svg" alt="" width="62" height="62">
         <h2 id="install-title">Start with Forma.</h2>
-        <p>AI design in Forma requires Codex. Connect the Forma skill to start creating, or review seven app projects offline without an account.</p>
+        <p>Forma 2.5.0 brings apps, graphics and motion videos together on Home. Explore seven app projects or edit and export media offline. AI design requires Codex.</p>
         <div class="download">
-          <a class="button primary" href="https://github.com/ebrahim-2/forma/releases/download/v2.4.0/Forma-2.4.0-macOS-arm64-notarized.zip"><svg aria-hidden="true"><use href="#apple"/></svg>Download for Mac</a>
-          <a class="read" href="https://github.com/ebrahim-2/forma/releases/tag/v2.4.0">Release notes <svg aria-hidden="true"><use href="#external"/></svg></a>
+          <a class="button primary" href="https://github.com/ebrahim-2/forma/releases/download/v2.5.0/Forma-2.5.0-macOS-arm64-notarized.zip"><svg aria-hidden="true"><use href="#apple"/></svg>Download for Mac</a>
+          <a class="read" href="https://github.com/ebrahim-2/forma/releases/tag/v2.5.0">Release notes <svg aria-hidden="true"><use href="#external"/></svg></a>
         </div>
-        <p class="notice">The 2.4.0 download supports app design only. Requires Apple silicon, macOS 13 or later and a 1200 × 680 window. Developer ID signed and notarized by Apple. Unzip and drag Forma to Applications.</p>
+        <p class="notice">Requires Apple silicon, macOS 13 or later and a 1200 × 680 window. Developer ID signed and notarized by Apple. Unzip and drag Forma to Applications.</p>
+        <p class="notice"><a href="https://github.com/ebrahim-2/forma/releases/download/v2.5.0/SHA256SUMS">SHA-256 checksums</a> · <a href="https://github.com/ebrahim-2/forma/releases/download/v2.5.0/Forma-tour.html">Offline tour</a></p>
       </div>
       <div class="setup">
         <details open>
-          <summary>Run the latest studio from source</summary>
-          <p>The main branch includes one Home for app designs, graphics and motion videos. Install Git, Node.js 24.13+ and npm. The commands below install Chromium with Playwright and start a local server. Open <code>http://127.0.0.1:4318</code> on the same computer.</p>
+          <summary>Connect Codex on Mac</summary>
+          <p>Install Git, Node.js 24.13+ and npm. Unzip the <a href="https://github.com/ebrahim-2/forma/releases/download/v2.5.0/Forma-2.5.0-source.zip">matching Forma source</a> into a permanent folder. Open Terminal there and run this command to link the Forma skill.</p>
           <div class="terminal">
-            <pre><code>git clone https://github.com/ebrahim-2/forma.git
-cd forma
-npm ci
-npx playwright install chromium
-npm start</code></pre>
+            <pre><code>./Connect\ Forma.command</code></pre>
             <button aria-label="Copy setup commands" hidden><svg aria-hidden="true"><use href="#copy"/></svg>Copy</button>
           </div>
           <p role="status" class="clipboard"></p>
+          <p>Open Forma, then try this in a fresh Codex chat. <code>$forma In Meridian, why do we offer Sunday when Saturday is full?</code> <a href="https://github.com/ebrahim-2/forma/blob/main/docs/workflow.md">Read the workflow</a></p>
+          <p>For direct requests from Forma, install the Codex CLI and sign in. Codex usage depends on your plan.</p>
         </details>
         <details>
-          <summary>Connect Codex</summary>
-          <p>Keep the source folder from the steps above. For direct requests on macOS, install the Codex CLI and sign in with your Codex account. Run <code>./Connect\ Forma.command</code> from the checkout to link the Forma skill. Codex usage may count toward your plan.</p>
-          <p>Once the examples are loaded, try this in a fresh Codex conversation. <code>$forma In Meridian, why do we offer Sunday when Saturday is full?</code> <a href="https://github.com/ebrahim-2/forma/blob/main/docs/workflow.md">Read the workflow</a></p>
+          <summary>Run the studio in a desktop browser</summary>
+          <p>With Git, Node.js 24.13+ and npm installed, open the source folder in Terminal. Run <code>npm ci</code>, <code>npx playwright install chromium</code> and <code>npm start</code>. Open <code>http://127.0.0.1:4318</code> on the same computer.</p>
         </details>
         <details>
           <summary>Build the Mac app from source</summary>
           <p>For a native build, add Rust, Cargo and Xcode Command Line Tools to the source setup. From the checkout, run <code>npm run desktop:build</code>. Find <code>Forma.app</code> in <code>src-tauri/target/release/bundle/macos/</code>.</p>
-          <p><a href="https://github.com/ebrahim-2/forma/archive/refs/heads/main.zip">Download main</a> or read the <a href="https://github.com/ebrahim-2/forma/blob/main/docs/developers.md">developer guide</a>.</p>
+          <p>See the <a href="https://github.com/ebrahim-2/forma/blob/main/docs/developers.md">developer guide</a> for the architecture and test suite.</p>
         </details>
       </div>
     </section>

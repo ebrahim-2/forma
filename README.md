@@ -2,9 +2,9 @@
 
 **Forma is a local-first design studio built for Codex.** Give Codex a brief and ask for three working app designs, a layered poster or a motion video. Try the flow, mark a layer or pause on a frame. Codex can read the exact project and revision behind your feedback.
 
-**Codex is the only integrated AI assistant.** [Connect the Forma skill](#connect-codex) to design from a Codex chat. You can explore examples, review saved work and export media offline. The [source build](#quick-start) includes all three project types. The [notarized Mac download](#get-forma-for-mac) is version 2.4.0 and covers app design only.
+**[Download Forma 2.5.0 for Apple silicon](https://github.com/ebrahim-2/forma/releases/download/v2.5.0/Forma-2.5.0-macOS-arm64-notarized.zip)** to open app designs, graphics and motion videos from one Home. Explore seven examples, review saved work and export media offline. Codex is the only integrated AI assistant. [Connect the Forma skill](#connect-codex) to design from a Codex chat.
 
-[Get the Mac app](#get-forma-for-mac) · [Try all three projects](https://ebrahim-2.github.io/forma/#projects) · [Offline tour](https://github.com/ebrahim-2/forma/releases/download/v2.4.0/Forma-tour.html) · [Run locally](#quick-start) · [Connect Codex](#connect-codex) · [How Codex queries the canvas](#how-codex-queries-the-canvas) · [FDL](#forma-design-language) · [Architecture](#how-it-works) · [Contribute](CONTRIBUTING.md)
+[Mac requirements](#get-forma-for-mac) · [Try all three projects](https://ebrahim-2.github.io/forma/#projects) · [Offline tour](https://github.com/ebrahim-2/forma/releases/download/v2.5.0/Forma-tour.html) · [Run locally](#quick-start) · [Connect Codex](#connect-codex) · [How Codex queries the canvas](#how-codex-queries-the-canvas) · [FDL](#forma-design-language) · [Architecture](#how-it-works) · [Contribute](CONTRIBUTING.md)
 
 [![Forma Canvas with the Meridian project open. Four artboards show the walk selection, a sold-out Saturday, Sunday availability and the final pass. The left sidebar lists pages and artboards.](site/canvas.png)](site/canvas.png)
 
@@ -133,11 +133,9 @@ Inspect [live typography, colors, spacing and SVG paths](docs/design-system.md).
 
 ## Graphics and motion
 
-**Available from the main branch.** The notarized 2.4.0 release predates this workspace.
-
 [![Forma editing a six-second motion study with a layer stack, canvas and timeline](docs/media-workspace.png)](docs/media.md)
 
-Ask Codex to build a poster, animate a title or bring an app screen into a product demo. For example, try this in a checkout of `main` with the Forma skill connected.
+Choose **New project → Graphic** or **Motion video** in the Mac app. To start from a prompt instead, try this in Codex with the [Forma skill connected](#connect-codex).
 
 > $forma Make a six-second title sequence for Orbit using the Phase template. Show me a still at two seconds before exporting the movie.
 
@@ -149,14 +147,14 @@ The [same document](src/media-model.ts) drives the preview, standalone SVG, PNG 
 
 ## Get Forma for Mac
 
-[Download Forma 2.4 for Apple silicon](https://github.com/ebrahim-2/forma/releases/download/v2.4.0/Forma-2.4.0-macOS-arm64-notarized.zip) · [Release notes and checksums](https://github.com/ebrahim-2/forma/releases/tag/v2.4.0) · [Source ZIP](https://github.com/ebrahim-2/forma/archive/refs/tags/v2.4.0.zip)
+[Download Forma 2.5.0 for Apple silicon](https://github.com/ebrahim-2/forma/releases/download/v2.5.0/Forma-2.5.0-macOS-arm64-notarized.zip) · [Release notes](https://github.com/ebrahim-2/forma/releases/tag/v2.5.0) · [Matching source ZIP](https://github.com/ebrahim-2/forma/releases/download/v2.5.0/Forma-2.5.0-source.zip)
 
-**Developer ID signed and notarized by Apple.** Unzip the download, drag **Forma.app** to Applications and open it. The ticket is attached to the app. Check the ZIP against [SHA256SUMS-notarized](https://github.com/ebrahim-2/forma/releases/download/v2.4.0/SHA256SUMS-notarized).
+**Developer ID signed and notarized by Apple.** Check the ZIP against [SHA256SUMS](https://github.com/ebrahim-2/forma/releases/download/v2.5.0/SHA256SUMS). Quit any running copy of Forma, unzip the download and drag **Forma.app** to Applications. Open **New project** to choose your workspace.
 
 | What you want to do | What you need |
 | --- | --- |
 | Try the [website demo](https://ebrahim-2.github.io/forma/) | A browser. The demo uses fictional data and saves no projects. |
-| Review projects in the Mac app | An Apple silicon Mac, macOS 13 or newer and room for a 1200 × 680 window. The included examples work offline. |
+| Review designs or create and export graphics and videos | An Apple silicon Mac, macOS 13 or newer and room for a 1200 × 680 window. The app includes the media editor and video encoder. |
 | Run the full browser studio | Git, Node.js 24.13 or newer, npm and Chrome or Playwright Chromium. Use a desktop browser. |
 | Design with Codex | The source folder, browser prerequisites and Codex access. Direct requests from the app also need a signed-in Codex CLI. |
 | Build the Mac app | The browser prerequisites plus Rust, Cargo and Xcode Command Line Tools on macOS. |
@@ -177,11 +175,11 @@ Open [localhost on port 4318](http://127.0.0.1:4318) on the same computer. An em
 
 Open **Meridian → Canvas**. Double-click **Saturday full**, move the hikers to Sunday and check the pass. Press **C** on the canvas to pin feedback. **⌘K** locates artboards and **⌘⇧P** opens Quick actions.
 
-The [interactive website](https://ebrahim-2.github.io/forma/) also works as a [downloadable HTML tour](https://github.com/ebrahim-2/forma/releases/download/v2.4.0/Forma-tour.html). Open the downloaded file in a browser if GitHub Pages is unavailable.
+The [interactive website](https://ebrahim-2.github.io/forma/) also works as a [downloadable HTML tour](https://github.com/ebrahim-2/forma/releases/download/v2.5.0/Forma-tour.html). Open the downloaded file in a browser if GitHub Pages is unavailable.
 
 ## Connect Codex
 
-Keep the checkout in a permanent folder. On macOS, run the setup command there and open a fresh Codex conversation.
+If you installed the Mac app, unzip the [matching source](https://github.com/ebrahim-2/forma/releases/download/v2.5.0/Forma-2.5.0-source.zip) in a permanent folder. If you already have a checkout, use that folder. Install Git, Node.js 24.13 or newer and npm. Run the setup command there and open a fresh Codex conversation.
 
 ```sh
 ./Connect\ Forma.command
@@ -212,7 +210,7 @@ Read the [desktop guide](docs/desktop.md) for upgrades and the [release guide](d
 
 Start with a [small change and a focused test](CONTRIBUTING.md). New example projects, keyboard improvements and better recovery from failed actions are welcome. Use fictional data in screenshots and issue reports.
 
-[Workspace guide](docs/studio.md) · [Architecture](docs/developers.md) · [What changed in 2.4](docs/release-2.4.md) · [Security reports](SECURITY.md)
+[Workspace guide](docs/studio.md) · [Architecture](docs/developers.md) · [What changed in 2.5](docs/release-2.5.md) · [Security reports](SECURITY.md)
 
 ## License
 

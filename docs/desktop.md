@@ -10,13 +10,15 @@ Use [System](design-system.md) to inspect a design direction and sample a render
 
 ## Save an optional brief
 
-Double-click **Forma.app**. In the latest source build, select **New project → App design** on Home. In the signed 2.4.0 download, **New project** opens the brief directly. Save the brief and paste the generated request into Codex. To recover the request, open **Saved briefs** on Home.
-
-The source build also offers **Graphic** and **Motion video**. Choose a size and a template, then choose **Codex** in the editor to request an edit. [Home](studio.md#open-a-project) opens each saved project in the right workspace.
+Double-click **Forma.app**. Select **New project → App design** on Home. Save the brief and paste the generated request into Codex. To recover the request, open **Saved briefs** on Home.
 
 The active agent reads the ticket, saves a working brief and records its assumptions, product decisions and requirements. A reviewable discovery draft is visible under **More → Project brief**. Once the agent publishes the first concepts, select the project and double-click a screen in **Canvas**. Compare alternatives under **Compare**. Check **More → Screen connections** for missing journeys. Use **Blind comparison** for an initial review without direction names or recommendations. Reveal the options to choose one. Approving a later handoff is a separate choice.
 
 The desktop app and the authoring tools use a common local library. An agent only sees what it reads through the library and what you provide in chat. A transient selection or text field in a live prototype is not shared back automatically. Pin a comment to identify the control and describe what happened. The CLI can reproduce a named state and inspect the DOM after recorded interaction steps.
+
+## Start a graphic or motion video
+
+On [Home](studio.md#open-a-project), choose **New project → Graphic** or **Motion video**. Pick a size and a template, then create the project. You can [edit and export locally](media.md) or choose **Codex** in the editor to prepare a request for a specific layer or frame.
 
 ## Desktop tool locations
 
@@ -38,6 +40,7 @@ By default macOS stores the library in `~/Library/Application Support/dev.forma.
 
 ```sh
 F=./skills/forma/scripts/forma
+"$F" projects
 "$F" list
 "$F" inbox
 "$F" desktop-sync

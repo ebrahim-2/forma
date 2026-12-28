@@ -7,6 +7,23 @@ import assert from 'node:assert/strict'
 const base = join(import.meta.dirname, '..')
 const site = join(base, 'site')
 const { version } = JSON.parse(readFileSync(join(base, 'package.json'), 'utf8'))
+const release = 'https://github.com/ebrahim-2/forma/releases/'
+const assets = release + 'download/v' + version + '/'
+const mac = assets + 'Forma-' + version + '-macOS-arm64-notarized.zip'
+const releaseLinks = [
+  mac,
+  release + 'tag/v' + version,
+  assets + 'SHA256SUMS',
+  assets + 'Forma-tour.html',
+  assets + 'Forma-' + version + '-source.zip',
+]
+
+// Both public entry points must point to one release, including secondary downloads.
+for (const file of ['README.md', 'site/index.html']) {
+  const content = readFileSync(join(base, file), 'utf8')
+  const links = [...content.matchAll(/https:\/\/github\.com\/ebrahim-2\/forma\/releases\/[^")\s]+/g)]
+  assert.deepEqual(new Set(links.map(([link]) => link)), new Set(releaseLinks), file + ' release links')
+}
 const types = {
   '.png': 'image/png',
   '.webp': 'image/webp',
@@ -243,14 +260,9 @@ try {
         await checkTour(pg)
         await pg.getByRole('link', { name: 'Get Forma for Mac' }).click()
         assert(pg.url().endsWith('#install'))
-        assert.equal(
-          await pg.getByRole('link', { name: 'Download for Mac' }).getAttribute('href'),
-          'https://github.com/ebrahim-2/forma/releases/download/v' +
-            version +
-            '/Forma-' +
-            version +
-            '-macOS-arm64-notarized.zip',
-        )
+        assert.equal(await pg.getByRole('link', { name: 'Download for Mac' }).getAttribute('href'), mac)
+        assert((await pg.locator('#install').innerText()).includes('Forma ' + version))
+        assert.equal(await pg.locator('pre code').textContent(), './Connect\\ Forma.command')
         await pg.getByRole('button', { name: 'Copy setup commands' }).click()
         assert.equal(await pg.evaluate(() => window.__copied), await pg.locator('pre code').textContent())
         await pg.evaluate(() => {

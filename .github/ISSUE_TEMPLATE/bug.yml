@@ -9,7 +9,7 @@ body:
     attributes:
       label: Forma version or commit and operating system
       description: Include the browser or Node.js version if relevant.
-      placeholder: Forma 2.4.0, macOS 15, Apple silicon
+      placeholder: Forma 2.5.0, macOS 15, Apple silicon
     validations:
       required: true
   - type: textarea

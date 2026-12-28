@@ -1,6 +1,6 @@
 # Graphics and motion
 
-This workspace ships in the main branch after 2.4.0. Use the [local setup](../README.md#quick-start) or build the desktop app. On a Mac the installed build includes its own fonts, renderer and video encoder. Creating, saving, opening a copy and exporting need no network connection or account. Using Codex itself requires its own setup.
+Use [Forma 2.5 for Mac](release-2.5.md) or [run the studio from source](../README.md#quick-start). The Mac app includes the fonts, renderer and movie export tools. Creating, saving, opening a copy and exporting work offline without an account. [Connect Codex](../README.md#connect-codex) for AI authoring.
 
 ## Make something
 
