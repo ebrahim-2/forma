@@ -2,7 +2,7 @@
 
 **A design canvas you can query from code.** You see screens, try interactions and pin feedback. Codex sees the same artboards as a graph of states, requirements, decisions and tests.
 
-[Get the Mac app](#get-forma-for-mac) · [Run locally](#quick-start) · [Query the canvas](#query-the-canvas) · [Write a design](#forma-design-language) · [Architecture](#how-it-works) · [Contribute](CONTRIBUTING.md)
+[Get the Mac app](#get-forma-for-mac) · [Offline tour](https://github.com/ebrahim-2/forma/releases/download/v2.4.0/Forma-tour.html) · [Run locally](#quick-start) · [Query the canvas](#query-the-canvas) · [FDL](#forma-design-language) · [Architecture](#how-it-works) · [Contribute](CONTRIBUTING.md)
 
 [![Forma Canvas with the Meridian project open. Four artboards show the walk selection, a sold-out Saturday, Sunday availability and the final pass. The left sidebar lists pages and artboards.](site/canvas.png)](site/canvas.png)
 
@@ -10,9 +10,9 @@
 
 ## Why I built Forma
 
-I kept losing design decisions between conversations with a coding agent. I could send it the latest screenshot, but I had to explain which state it showed, why the primary action had changed, and which parts of the design we had already agreed on. As the product grew, I spent more time reconstructing context than reviewing the work.
+I wanted to give Codex a product brief, let it explore several approaches and come back when there was a real design decision to make. That only works if a fresh session can tell which screen I mean, what we tried and why we chose one behavior over another.
 
-Take the screen above. Saturday has sold out. The button says **Switch to Sunday**. A new agent looking at the pixels could reasonably send the user back to the trail list. The team already considered that option and rejected it because two hikers would have to start over.
+Take the screen above. Saturday has sold out. The button says **Switch to Sunday**. The pixels show the answer, but the important part is the [decision behind it](examples/meridian/project.json#L32-L48). Sending two hikers back to the trail list would make them start over. Offering the same walk at the same time on Sunday lets them change just the date.
 
 I wanted that decision to live alongside the screen. So I built Forma with Codex around a shared project model. The agent can look up the decision, change the interaction, run the journey and bring back a draft. I can try it on the canvas, point to the exact element that feels wrong and decide what to keep. The next session can pick up from that revision.
 
@@ -48,7 +48,7 @@ The canvas and the query engine call the same [geometry function](src/canvas-geo
 }
 ```
 
-The query interface is a set of **typed operations**. The [CLI](src/cli.ts) and [Model Context Protocol server](src/mcp.ts) share the same [operation registry](src/core.ts) and Zod input schemas. For example, call `forma_why` over MCP with `{"id":"meridian","key":"guide-trail/full"}`. Run `npm run mcp` for a local stdio server. See the [agent interface](docs/developers.md#agent-interface) for configuration, file access and pagination.
+The query interface is a set of **typed operations**. The [CLI](src/cli.ts) and [Model Context Protocol server](src/mcp.ts) share the same [operation registry](src/core.ts) and Zod input schemas. For example, call `forma_why` over MCP with `{"id":"meridian","key":"guide-trail/full"}`. Configure a stdio client to run `./skills/forma/scripts/forma mcp` from this checkout. See the [agent interface](docs/developers.md#agent-interface) for file access and pagination.
 
 ## Forma Design Language
 
