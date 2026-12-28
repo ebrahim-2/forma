@@ -1,6 +1,7 @@
 // Local creative primitives. Every output is plain project data. Nothing is
 // published or written automatically, and the generator never runs input code.
 import { z } from 'zod'
+import { renderArt, subjects, type Subject } from './illustration.ts'
 
 const symbols = {
   compass: 'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20ZM16.7 7.3l-2.9 6.5-6.5 2.9 2.9-6.5Z',
@@ -26,7 +27,7 @@ export const creativeInput = {
     .regex(/^[a-z0-9-]{1,64}$/)
     .optional()
     .describe(
-      'Icon: compass, route, table, bell, stay, seedling, hourglass, sun. Type/motion: balanced, compact, expressive. Illustration: kebab-case seed.',
+      'Icon: compass, route, table, bell, stay, seedling, hourglass, sun. Type/motion: balanced, compact, expressive. Illustration: finance, learning, travel, health, football, inbox, delivery, calendar, or coast-SEED.',
     ),
 }
 const request = z.strictObject(creativeInput)
@@ -181,7 +182,30 @@ export function creative(input: z.input<typeof request>) {
   const result = palette(color, dark)
   if (kind === 'palette') return { kind, ...result }
   if (kind === 'icon') return { kind, ...icon(variant ?? 'compass', result.tokens.accent) }
-  if (kind === 'illustration') return { kind, ...illustration(variant ?? 'oia', color, dark) }
+  if (kind === 'illustration') {
+    const seed = variant ?? 'oia'
+    if (['coast', 'oia', 'stay'].includes(seed) || seed.startsWith('coast-'))
+      return { kind, ...illustration(seed.startsWith('coast-') ? seed.slice(6) : seed, color, dark) }
+    const aliases = new Map<string, Subject>([
+      ['soccer', 'football'],
+      ['pitch', 'football'],
+      ['wallet', 'finance'],
+      ['book', 'learning'],
+      ['message', 'inbox'],
+      ['shipping', 'delivery'],
+      ['booking', 'calendar'],
+      ['plane', 'travel'],
+      ['heart', 'health'],
+    ])
+    const subject = subjects.find((name) => seed === name) ?? aliases.get(seed)
+    if (!subject)
+      throw Error(
+        'Choose ' +
+          subjects.join(', ') +
+          ', or coast-SEED for a seeded landscape. Use custom layers in Illustration studio for another subject.',
+      )
+    return { kind, seed, svg: renderArt({ subject, primary: color }, theme) }
+  }
   const style = z.enum(['balanced', 'compact', 'expressive']).parse(variant ?? 'balanced')
   const settings = { compact: [1.125, 130, 4], balanced: [1.2, 190, 8], expressive: [1.333, 320, 15] }
   const [ratio, duration, lift] = settings[style]

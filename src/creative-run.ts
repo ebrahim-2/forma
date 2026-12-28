@@ -26,7 +26,16 @@ export function creativeTools(store: Store, s: Summary, phase: string) {
     }
   if (!['discovery', 'concepts', 'build', 'repair', 'feedback', 'expand', 'verify'].includes(phase)) return {}
   const memory = tasteMemory(store, s)
+  const parent = s.history.find((v) => v.revision === s.revision)?.parent
   const author = {
+    designLab: {
+      inspect: 'product-review ' + cmd + (parent ? ' --baseline ' + parent : ''),
+      interrupt: 'journey-lab ' + cmd,
+      brief:
+        'Hold success, data and the setback fixed. Test distinct decision paths before expansion. Inspect rendered pairs and compare with observed recovery. Verify intentional resets with the brief. Repair and check the same targets before comparing revisions again.',
+      resources:
+        'Discover existing tokens with design-sync. Use brand-kit, icons, google-fonts and google-font, type-kit, illustrate and motion for gaps. Validate shared studio tickets and checksums with studio-asset before reuse.',
+    },
     ...(memory && {
       taste: {
         command: 'taste ' + cmd,
@@ -34,14 +43,12 @@ export function creativeTools(store: Store, s: Summary, phase: string) {
         choices: memory.choices.slice(0, 2),
         feedback: memory.comments.slice(0, 4),
         drafts: memory.drafts.slice(0, 3),
-        comparisons: memory.comparisons
-          .slice(0, 2)
-          .map(({ task, revision, guidance, observations }) => ({
-            task,
-            revision,
-            guidance,
-            reason: memory.studies.find((c) => c.request === observations[0])?.spec.reason,
-          })),
+        comparisons: memory.comparisons.slice(0, 2).map(({ task, revision, guidance, observations }) => ({
+          task,
+          revision,
+          guidance,
+          reason: memory.studies.find((c) => c.request === observations[0])?.spec.reason,
+        })),
         guidance:
           'Review reasons and past decisions as context. Respect the current scope and choice. Only use learn with actual anonymous human results.',
       },
@@ -62,15 +69,13 @@ export function creativeTools(store: Store, s: Summary, phase: string) {
       referenceGaps: evidence.gaps,
       adaptations: evidence.patterns
         .flatMap((p) =>
-          p.evidence
-            .slice(0, 1)
-            .map((row) => ({
-              id: p.id,
-              stage: p.stage,
-              support: p.support,
-              adapt: row.adapt,
-              verify: row.verify,
-            })),
+          p.evidence.slice(0, 1).map((row) => ({
+            id: p.id,
+            stage: p.stage,
+            support: p.support,
+            adapt: row.adapt,
+            verify: row.verify,
+          })),
         )
         .slice(0, 4),
       patterns: 'patterns ' + cmd,

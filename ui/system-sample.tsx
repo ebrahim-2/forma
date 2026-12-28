@@ -1,11 +1,19 @@
+import { safeVector, type SampleVector } from './system-vector'
+import { safeFaces, type SampleFace } from './live-type'
 import { useEffectEvent, useLayoutEffect, useRef, useState } from 'react'
 import { locate, type Snapshot } from './shared'
 import { desktop } from './transport'
 
 export type ElementSample = {
   tag: string
+  vector?: SampleVector
+  iconName?: string
   role: string
   label: string
+  controlText?: string
+  specimen: string
+  style: string
+  spacing: string
   id: string
   component: string
   variant: string
@@ -26,7 +34,7 @@ export type ElementSample = {
   interactive: boolean
   disabled: boolean
 }
-export type StyleSample = { key: string; elements: ElementSample[] }
+export type StyleSample = { key: string; elements: ElementSample[]; faces: SampleFace[] }
 
 type SampleProps = {
   s: Snapshot
@@ -47,8 +55,14 @@ function readElement(raw: unknown, w: number, h: number): ElementSample | null {
   if (!raw || typeof raw !== 'object') return null
   const {
     tag,
+    iconName,
+    vector,
     role,
     label,
+    controlText,
+    specimen,
+    style,
+    spacing,
     id,
     component,
     variant,
@@ -91,8 +105,14 @@ function readElement(raw: unknown, w: number, h: number): ElementSample | null {
     return null
   return {
     tag,
+    vector: safeVector(vector),
+    iconName: bounded(iconName) ? text(iconName) : undefined,
     role: text(role),
     label: text(label),
+    controlText: bounded(controlText) ? text(controlText) : undefined,
+    specimen: bounded(specimen) ? text(specimen) : '',
+    style: ['normal', 'italic', 'oblique'].includes(style) ? style : 'normal',
+    spacing: bounded(spacing) && /^-?\d{1,3}(\.\d+)?px$/.test(spacing) ? spacing : 'normal',
     id: text(id),
     component: text(component),
     variant: text(variant),
@@ -191,7 +211,7 @@ function SampleFrame({
         const item = readElement(raw, width, height)
         if (item) elements.push(item)
       }
-      finish(elements.length ? { key: frameKey, elements } : null)
+      finish(elements.length ? { key: frameKey, elements, faces: safeFaces(msg.faces, elements) } : null)
     }
     window.addEventListener('message', receive)
     return cleanup

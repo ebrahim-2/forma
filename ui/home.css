@@ -3,11 +3,19 @@
   padding-inline: 34px;
 }
 .home .actions {
-  gap: 16px;
+  gap: 6px;
 }
-.home .actions button {
+.home .actions .icon[aria-expanded="true"] {
+  background: var(--tint);
+  color: var(--blue);
+}
+.home .actions .icon svg {
+  width: 18px;
+  height: 18px;
+}
+.home .actions button:not(.icon) {
   font-size: 14px;
-  padding: 9px 14px;
+  padding: 9px 10px;
 }
 .home .actions button.primary {
   padding: 10px 17px;
@@ -15,19 +23,19 @@
 .projectSearch {
   display: flex;
   align-items: center;
-  width: clamp(320px, 29vw, 460px);
+  width: clamp(300px, 27vw, 460px);
   height: 38px;
   gap: 10px;
   padding: 0 10px 0 13px;
-  background: #f6f6f9;
+  background: var(--canvas);
   color: var(--soft);
-  border: 1px solid #edeef2;
+  border: 1px solid var(--rule);
   border-radius: 9px;
 }
 .projectSearch:focus-within {
-  background: white;
-  border-color: #9186e7;
-  box-shadow: 0 0 0 3px #efedff;
+  background: var(--surface-raised);
+  border-color: var(--focus);
+  box-shadow: 0 0 0 3px var(--tint);
 }
 .projectSearch input {
   padding: 0;
@@ -70,13 +78,17 @@
   letter-spacing: -1.2px;
   font-weight: 665;
 }
+.projectFilter[aria-pressed='true'] {
+  background: var(--tint);
+  color: var(--blue);
+}
 .projectSort {
   display: flex;
   align-items: center;
   position: relative;
 }
 .projectSort select {
-  color: #575a6b;
+  color: var(--ink);
   padding: 6px 24px 6px 10px;
   appearance: none;
   border: none;
@@ -92,7 +104,21 @@
   grid-template-columns: repeat(auto-fill, minmax(325px, 1fr));
   gap: 32px 24px;
 }
+.projectTile {
+  min-width: 0;
+  position: relative;
+}
+.projectStar {
+  position: absolute;
+  bottom: 12px;
+  right: 0;
+  color: var(--soft);
+}
+.projectStar[data-starred='true'] {
+  color: var(--blue);
+}
 .homeProject {
+  width: 100%;
   min-width: 0;
   text-align: left;
   display: grid;
@@ -101,6 +127,11 @@
   align-content: start;
   gap: 0;
   border-radius: 12px;
+}
+.homeProject::after {
+  content: '';
+  position: absolute;
+  inset: 0;
 }
 button.homeProject:hover:not(:disabled) {
   background: transparent;
@@ -119,10 +150,10 @@ button.homeProject:hover:not(:disabled) {
   position: relative;
   isolation: isolate;
 }
-.homeProject:nth-child(3n + 2) .projectCover {
+.projectTile:nth-child(3n + 2) .projectCover {
   --paper: #dfe9ee;
 }
-.homeProject:nth-child(3n + 3) .projectCover {
+.projectTile:nth-child(3n + 3) .projectCover {
   --paper: #f3e8e1;
 }
 .homeProject[data-project='roster'] .projectCover {
@@ -139,6 +170,13 @@ button.homeProject:hover:not(:disabled) {
 }
 .homeProject[data-project='paper-post'] .projectCover {
   --paper: #f5e7d9;
+}
+:root[data-appearance='dark'] .projectCover {
+  background: color-mix(in srgb, var(--paper) 12%, var(--canvas));
+}
+.coverPending {
+  inset: 0;
+  position: absolute;
 }
 .projectCover img {
   display: block;
@@ -182,7 +220,7 @@ button.homeProject:hover:not(:disabled) {
   position: absolute;
   top: 9px;
   right: 9px;
-  background: white;
+  background: var(--surface-raised);
   box-shadow: 0 1px 5px #17213c24;
 }
 .homeProject:is(:hover, :focus-visible) .coverOpen {
@@ -195,9 +233,10 @@ button.homeProject:hover:not(:disabled) {
   line-height: 1.4;
   text-overflow: ellipsis;
   overflow: hidden;
-  padding: 12px 1px 2px;
+  padding: 12px 36px 2px 1px;
 }
 .projectInfo {
+  display: block;
   font-size: 13px;
   font-weight: 450;
   color: var(--soft);
@@ -207,10 +246,18 @@ button.homeProject:hover:not(:disabled) {
 .coverMark,
 .coverBrief {
   align-self: center;
-  color: #3f4665;
+  color: var(--ink);
   display: flex;
   align-items: center;
   gap: 8px;
+}
+.coverBrief svg {
+  width: 42px;
+  height: 42px;
+  stroke-width: 1.4;
+}
+.coverMark::before {
+  content: attr(data-initial);
 }
 .coverMark {
   font-size: 48px;
@@ -226,9 +273,77 @@ button.homeProject:hover:not(:disabled) {
   letter-spacing: -0.6px;
   margin-bottom: 18px;
 }
+.homeInner:has(.homeGuide) {
+  padding-top: 24px;
+}
+.homeInner:has(.homeGuide) .libraryTitle {
+  margin-bottom: 18px;
+}
+.homeGuide {
+  display: grid;
+  grid-template-columns: 0.9fr 1.1fr;
+  gap: 6%;
+  position: relative;
+  align-items: center;
+  background: var(--canvas);
+  border: 1px solid var(--rule);
+  border-radius: 14px;
+  margin-bottom: 22px;
+  padding: 20px 58px 20px 32px;
+}
+.homeGuide h2 {
+  font-size: 24px;
+  letter-spacing: -0.7px;
+}
+.homeGuide p {
+  max-width: 45ch;
+  margin: 8px 0 20px;
+}
+.homeGuide .row button {
+  padding: 9px 14px;
+}
+.homeGuide > .icon {
+  position: absolute;
+  right: 12px;
+  top: 12px;
+}
+.homeGuide ol {
+  margin: 0;
+  padding: 0 0 0 7%;
+  border-left: 1px solid var(--rule);
+}
+.homeGuide li {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.homeGuide li + li {
+  margin-top: 14px;
+}
+.homeGuide li strong {
+  display: block;
+  color: var(--ink);
+  font-size: 14px;
+}
+.homeGuide li svg {
+  color: var(--blue);
+  width: 19px;
+  height: 19px;
+  margin-top: 1px;
+  flex-shrink: 0;
+}
 .libraryEmpty {
   text-align: center;
   padding-block: 15vh;
+}
+.libraryEmpty > svg {
+  width: 32px;
+  height: 32px;
+  color: var(--soft);
+  margin-bottom: 14px;
+  stroke-width: 1.6;
 }
 .libraryEmpty h2 {
   margin-bottom: 10px;
@@ -251,10 +366,13 @@ button.homeProject:hover:not(:disabled) {
 .home form.briefForm textarea {
   min-height: 80px;
 }
+.home .saveFailure {
+  scroll-margin-bottom: 84px;
+}
 .home .saveBrief {
   position: sticky;
   bottom: -1px;
-  background: white;
+  background: var(--surface-raised);
   border-top: 1px solid var(--rule);
   padding-top: 16px;
   padding-bottom: 16px;

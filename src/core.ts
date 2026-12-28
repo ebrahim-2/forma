@@ -10,6 +10,7 @@ export { reportFor, reportDir } from './reports.ts'
 import { referenceOps, referenceOperation } from './references.ts'
 import { showProject } from './desktop.ts'
 import { queryCanvas } from './canvas-query.ts'
+import { studioOps, studioOperation } from './studio-ops.ts'
 import { motionOps, motionOperation } from './motion.ts'
 import { auditOps, auditOperation } from './audit.ts'
 import { syncOps, syncOperation } from './sync.ts'
@@ -83,16 +84,16 @@ export function resume(r: Summary) {
     revision !== latest
       ? 'Inspect history only. Resume latest to edit.'
       : open.length
-      ? 'Read pending comments before revising.'
-      : !selected
-      ? p.directions.length === 1 && p.directions[0].id === 'discovery'
-        ? 'Resolve discovery questions, then replace the working brief with testable directions.'
-        : 'Present directions for a creative decision.'
-      : handoffApproved
-      ? 'Approved for handoff. Inspect implementation gaps.'
-      : review
-      ? 'Review requested. Await the reviewer.'
-      : 'Expand or check the selected design, then request review.'
+        ? 'Read pending comments before revising.'
+        : !selected
+          ? p.directions.length === 1 && p.directions[0].id === 'discovery'
+            ? 'Resolve discovery questions, then replace the working brief with testable directions.'
+            : 'Present directions for a creative decision.'
+          : handoffApproved
+            ? 'Approved for handoff. Inspect implementation gaps.'
+            : review
+              ? 'Review requested. Await the reviewer.'
+              : 'Expand or check the selected design, then request review.'
   return {
     id: p.id,
     name: p.name,
@@ -216,6 +217,7 @@ export const ops = {
     },
   ],
   ...referenceOps,
+  ...studioOps,
   ...motionOps,
   ...auditOps,
   ...syncOps,
@@ -439,6 +441,7 @@ async function executeOperation(
   if (op === 'show') return showProject(store, id, rev, a.page, a.key, a.window)
   if (op === 'pages') return queryCanvas(store.summary(id, rev), a)
   if (Object.hasOwn(referenceOps, op)) return referenceOperation(store, op, a, access)
+  if (Object.hasOwn(studioOps, op)) return studioOperation(store, op, a, access)
   if (Object.hasOwn(motionOps, op)) return motionOperation(store, op, a, access)
   if (Object.hasOwn(auditOps, op)) return auditOperation(store, op, a, access)
   if (Object.hasOwn(syncOps, op)) return syncOperation(store, op, a, access)

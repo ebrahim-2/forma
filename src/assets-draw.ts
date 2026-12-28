@@ -1,3 +1,4 @@
+import { iconData } from './icon-path.ts'
 import { contrast } from './creative.ts'
 import type { iconNames, scenes, KitSpec } from './assets.ts'
 
@@ -44,28 +45,6 @@ function svg(width: number, height: number, contents: string) {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">\n${contents}\n</svg>\n`
 }
 
-// Convert user input to a bounded, canonical subset of path data before export.
-// Explicit commands and absolute points keep validation independent of a DOM.
-function iconData(path: string, stroke: number) {
-  const arity: Record<string, number> = { M: 2, L: 2, H: 1, V: 1, C: 6, Q: 4, Z: 0 }
-  const parts = path.match(/[MLHVQCZ]|[^\s,MLHVQCZ]+/g) ?? []
-  const commands: string[] = []
-  let draws = 0
-  for (let i = 0; i < parts.length;) {
-    const op = parts[i++]
-    if (!Object.hasOwn(arity, op)) throw Error('Repeat the command for each icon path segment')
-    commands.push(op)
-    for (let j = 0; j < arity[op]; j++) {
-      const point = Number(parts[i++])
-      if (!Number.isFinite(point) || point < stroke / 2 || point > 24 - stroke / 2)
-        throw Error('Icon path needs a valid point inside the 24 unit grid with stroke clearance')
-      commands.push(String(point))
-    }
-    if (!['M', 'Z'].includes(op)) draws++
-  }
-  if (!draws) throw Error('Icon path needs at least one drawing segment')
-  return commands.join(' ')
-}
 export function drawIcon(subject: Stock | Custom, pen: Pen, colors: Colors) {
   const [body, detail] =
     typeof subject === 'string'

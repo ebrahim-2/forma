@@ -24,12 +24,27 @@ export const actions = [
   'proposals',
   'quick-edit',
   'fork',
+  'studio-export',
+  'google-font',
+  'product-review',
+  'journey-lab',
 ] as const
 const token = z.string().uuid()
 export async function studioAction(store: Store, action: string, id: string, rev: string, body: any) {
   slug.parse(id)
   revision.parse(rev)
   switch (action) {
+    case 'google-font':
+      store.summary(id, rev)
+      return (await import('./google-fonts.ts')).googleFont(store, body)
+    case 'studio-export':
+      return (await import('./studio-export.ts')).studioExport(store, id, rev, body)
+    case 'product-review':
+      return (await import('./product-review.ts')).productReview(store, id, rev, body)
+    case 'journey-lab': {
+      const { journeyLab, journeyArgs } = await import('./journey-lab.ts')
+      return journeyLab(store, id, rev, z.strictObject(journeyArgs).parse(body))
+    }
     case 'receipt': {
       const r = z
         .strictObject({

@@ -14,6 +14,12 @@ The three main tools are **Canvas**, **Compare** and **System**. A single design
 | Which screens have been built and tested in the actual app | Implementation status |
 | What Codex researched, changed or still needs from you | Codex activity |
 
+## Reach a tool quickly
+
+From a project, choose the magnifier or press **⌘⇧P** (**Ctrl+Shift+P** on other keyboards). Search for a view, a studio, a review action or an appearance setting. Use the arrow keys and Enter to choose, or Escape to leave. **⌘K** keeps its existing job of searching artboards on Canvas and projects on Home.
+
+On Home, use **Getting started** to bring back the guide. Star your active projects and use **Starred** when the library grows. Home’s appearance control and **More → Appearance** change the workspace. The sun or moon in a prototype toolbar changes that preview independently.
+
 ## Start a project
 
 Begin with `$forma` in [Codex](workflow.md). Use **More → Codex activity** to see the current decision, open research and critique entries, and continue a run across conversations.

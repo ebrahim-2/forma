@@ -1,0 +1,4 @@
+interface:
+  display_name: "Practical UI"
+  short_description: "Design and test product screens across real user tasks"
+  default_prompt: "Use $practical-ui to design or review this product flow, test its most important decision and recovery path, and explain what changed."

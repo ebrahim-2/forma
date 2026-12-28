@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { families } from './icon-catalog.ts'
 import type { Store } from './store.ts'
 import { revision, slug } from './validate.ts'
 
@@ -97,7 +98,43 @@ export const assetKind = z.enum([
   'style',
 ])
 const out = z.string().min(1).max(4096)
+const iconId = slug.refine(
+  (s) => !/^(?:con|prn|aux|nul|com[1-9]|lpt[1-9]|constructor|prototype)$/.test(s),
+  'Use a portable icon filename',
+)
+const iconRecipe = z.strictObject({
+  icons: z
+    .array(
+      z.union([
+        z.strictObject({
+          id: iconId,
+          icon: z
+            .string()
+            .max(150)
+            .regex(/^[a-z0-9-]+:[a-z0-9][a-z0-9-]*$/)
+            .describe('Qualified icon from search, e.g. hugeicons:calendar-01'),
+        }),
+        customIcon.extend({ id: iconId }),
+      ]),
+    )
+    .min(1)
+    .max(64),
+  color: color.optional(),
+  size: z.number().int().min(12).max(96).optional(),
+  stroke: z.number().min(1).max(3).optional(),
+})
 export const assetOps = {
+  icons: [
+    'Search local icon packs by family and query. Alternatively supply a spec to render original paths or named icons. Omit out for inline SVG or export a new directory with previews and licenses.',
+    {
+      family: z.enum(families).optional(),
+      query: z.string().trim().max(120).optional(),
+      offset: z.number().int().nonnegative().optional(),
+      limit: z.number().int().min(1).max(100).optional(),
+      spec: iconRecipe.optional(),
+      out: out.trim().min(1).optional(),
+    },
+  ],
   'brand-kit': [
     'Create a standalone brand kit including light and dark SVG families, a generated Latin display OTF, CSS, design tokens, source recipes and a visual proof.',
     { id: slug, revision, direction: slug.optional(), spec: kitSpec.optional(), out },
@@ -115,6 +152,19 @@ export const assetOps = {
   ],
 } as const
 export async function assetOperation(store: Store, op: string, args: unknown, access: (s: string) => string) {
+  if (op === 'icons') {
+    const { spec, out, ...filters } = z.strictObject(assetOps.icons[1]).parse(args)
+    const { findIcons, renderIcons } = await import('./icon-export.ts')
+    if (!spec) {
+      if (out) throw Error('Supply an icon spec to export a folder')
+      return findIcons(filters)
+    }
+    if (Object.values(filters).some((v) => v !== undefined))
+      throw Error(
+        'Use family, query, offset and limit for search only. Name the family on each icon in spec.',
+      )
+    return renderIcons(spec, out ? access(out) : undefined)
+  }
   if (op === 'brand-kit') {
     const a = z.strictObject(assetOps[op][1]).parse(args)
     const { generateKit } = await import('./assets-kit.ts')

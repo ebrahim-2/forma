@@ -1,0 +1,492 @@
+{
+  "id": "meridian",
+  "name": "Meridian",
+  "brief": "Help two hikers choose a guided walk in Yosemite and recover from a full date without starting over.",
+  "platforms": [
+    "iOS"
+  ],
+  "scenarios": [
+    "Choose Tenaya Lake and try to reserve Saturday, October 17.",
+    "Move both hikers to Sunday. Check that the route and departure time stayed the same."
+  ],
+  "product": {
+    "mode": "new",
+    "audience": "Two friends planning a day outdoors",
+    "outcome": "Find and reserve a suitable walk when a date sells out.",
+    "thesis": "Hold on to the trail and group size, then offer a nearby date.",
+    "requirements": [
+      {
+        "id": "recover",
+        "statement": "Keep both hikers on the same trail if a date fills up.",
+        "acceptance": "Move to Sunday and confirm that the same trail, time and two hikers appear on the pass.",
+        "targets": [
+          "guide-trail/full",
+          "map-trail/full",
+          "sun-trail/full",
+          "guide-trail/pass",
+          "map-trail/pass",
+          "sun-trail/pass"
+        ]
+      }
+    ],
+    "decisions": [
+      {
+        "id": "next-day",
+        "choice": "Offer Sunday at the same time when Saturday is full.",
+        "reason": "The group can keep its chosen walk and change one part of the plan.",
+        "rejected": "Returning both hikers to the trail list.",
+        "requirements": [
+          "recover"
+        ],
+        "targets": [
+          "guide-trail/full",
+          "map-trail/full",
+          "sun-trail/full"
+        ]
+      }
+    ]
+  },
+  "directions": [
+    {
+      "id": "guide",
+      "name": "Field guide",
+      "rationale": "Choose by landscape, then see the trail length and difficulty.",
+      "accent": "#154934",
+      "start": "guide-trail/start",
+      "width": 390,
+      "height": 806,
+      "tokens": {
+        "action": "#154934",
+        "paper": "#fffaf0",
+        "display": "Fraunces",
+        "body": "Manrope",
+        "card.radius": "14px"
+      }
+    },
+    {
+      "id": "map",
+      "name": "Trail map",
+      "rationale": "Compare the route and distance before you commit to a walk.",
+      "accent": "#1b492f",
+      "start": "map-trail/start",
+      "width": 390,
+      "height": 806,
+      "tokens": {
+        "action": "#1b492f",
+        "paper": "#f3f6ef",
+        "display": "Fraunces",
+        "body": "Manrope",
+        "card.radius": "14px"
+      }
+    },
+    {
+      "id": "sun",
+      "name": "Daylight",
+      "rationale": "Choose by departure time and see which landscape matches your day.",
+      "accent": "#ffce85",
+      "start": "sun-trail/start",
+      "width": 390,
+      "height": 806,
+      "tokens": {
+        "action": "#ffce85",
+        "paper": "#102e34",
+        "display": "Fraunces",
+        "body": "Manrope",
+        "card.radius": "14px"
+      }
+    }
+  ],
+  "screens": [
+    {
+      "id": "guide-trail",
+      "name": "Field guide",
+      "flow": "Reserve a trail",
+      "direction": "guide",
+      "components": [
+        "date-pair",
+        "trail-pass"
+      ],
+      "states": [
+        {
+          "id": "start",
+          "name": "Choose a walk",
+          "goal": "Choose a trail for two hikers and check dates.",
+          "next": [
+            {
+              "action": "Choose a date",
+              "to": "guide-trail/full"
+            }
+          ],
+          "steps": [
+            {
+              "click": "[data-id=dates]"
+            },
+            {
+              "expect": "[data-id=full]"
+            }
+          ]
+        },
+        {
+          "id": "full",
+          "name": "Saturday full",
+          "goal": "Find the closest open day without losing the trail or the party size.",
+          "next": [
+            {
+              "action": "Switch to Sunday",
+              "to": "guide-trail/ready"
+            },
+            {
+              "action": "Change walk",
+              "to": "guide-trail/start"
+            }
+          ],
+          "steps": [
+            {
+              "click": "[data-id=confirm]"
+            },
+            {
+              "expect": "[data-id=ready]"
+            }
+          ]
+        },
+        {
+          "id": "ready",
+          "name": "Sunday available",
+          "goal": "Check the time and party size before confirming a sample booking.",
+          "next": [
+            {
+              "action": "Reserve sample walk",
+              "to": "guide-trail/pass"
+            },
+            {
+              "action": "Change walk",
+              "to": "guide-trail/start"
+            }
+          ],
+          "steps": [
+            {
+              "click": "[data-id=confirm]"
+            },
+            {
+              "expect": "[data-id=pass]"
+            }
+          ]
+        },
+        {
+          "id": "pass",
+          "name": "Trail pass",
+          "goal": "Read the date and head count on a simulated pass.",
+          "next": [
+            {
+              "action": "Explore again",
+              "to": "guide-trail/start"
+            }
+          ],
+          "steps": [
+            {
+              "click": "[data-id=restart]"
+            },
+            {
+              "expect": "[data-id=start]"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "map-trail",
+      "name": "Trail map",
+      "flow": "Reserve a trail",
+      "direction": "map",
+      "components": [
+        "date-pair",
+        "trail-pass"
+      ],
+      "states": [
+        {
+          "id": "start",
+          "name": "Choose a walk",
+          "goal": "Choose a trail for two hikers and check dates.",
+          "next": [
+            {
+              "action": "Choose a date",
+              "to": "map-trail/full"
+            }
+          ],
+          "steps": [
+            {
+              "click": "[data-id=dates]"
+            },
+            {
+              "expect": "[data-id=full]"
+            }
+          ]
+        },
+        {
+          "id": "full",
+          "name": "Saturday full",
+          "goal": "Find the closest open day without losing the trail or the party size.",
+          "next": [
+            {
+              "action": "Switch to Sunday",
+              "to": "map-trail/ready"
+            },
+            {
+              "action": "Change walk",
+              "to": "map-trail/start"
+            }
+          ],
+          "steps": [
+            {
+              "click": "[data-id=confirm]"
+            },
+            {
+              "expect": "[data-id=ready]"
+            }
+          ]
+        },
+        {
+          "id": "ready",
+          "name": "Sunday available",
+          "goal": "Check the time and party size before confirming a sample booking.",
+          "next": [
+            {
+              "action": "Reserve sample walk",
+              "to": "map-trail/pass"
+            },
+            {
+              "action": "Change walk",
+              "to": "map-trail/start"
+            }
+          ],
+          "steps": [
+            {
+              "click": "[data-id=confirm]"
+            },
+            {
+              "expect": "[data-id=pass]"
+            }
+          ]
+        },
+        {
+          "id": "pass",
+          "name": "Trail pass",
+          "goal": "Read the date and head count on a simulated pass.",
+          "next": [
+            {
+              "action": "Explore again",
+              "to": "map-trail/start"
+            }
+          ],
+          "steps": [
+            {
+              "click": "[data-id=restart]"
+            },
+            {
+              "expect": "[data-id=start]"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sun-trail",
+      "name": "Daylight",
+      "flow": "Reserve a trail",
+      "direction": "sun",
+      "components": [
+        "date-pair",
+        "trail-pass"
+      ],
+      "states": [
+        {
+          "id": "start",
+          "name": "Choose a walk",
+          "goal": "Choose a trail for two hikers and check dates.",
+          "next": [
+            {
+              "action": "Choose a date",
+              "to": "sun-trail/full"
+            }
+          ],
+          "steps": [
+            {
+              "click": "[data-id=dates]"
+            },
+            {
+              "expect": "[data-id=full]"
+            }
+          ]
+        },
+        {
+          "id": "full",
+          "name": "Saturday full",
+          "goal": "Find the closest open day without losing the trail or the party size.",
+          "next": [
+            {
+              "action": "Switch to Sunday",
+              "to": "sun-trail/ready"
+            },
+            {
+              "action": "Change walk",
+              "to": "sun-trail/start"
+            }
+          ],
+          "steps": [
+            {
+              "click": "[data-id=confirm]"
+            },
+            {
+              "expect": "[data-id=ready]"
+            }
+          ]
+        },
+        {
+          "id": "ready",
+          "name": "Sunday available",
+          "goal": "Check the time and party size before confirming a sample booking.",
+          "next": [
+            {
+              "action": "Reserve sample walk",
+              "to": "sun-trail/pass"
+            },
+            {
+              "action": "Change walk",
+              "to": "sun-trail/start"
+            }
+          ],
+          "steps": [
+            {
+              "click": "[data-id=confirm]"
+            },
+            {
+              "expect": "[data-id=pass]"
+            }
+          ]
+        },
+        {
+          "id": "pass",
+          "name": "Trail pass",
+          "goal": "Read the date and head count on a simulated pass.",
+          "next": [
+            {
+              "action": "Explore again",
+              "to": "sun-trail/start"
+            }
+          ],
+          "steps": [
+            {
+              "click": "[data-id=restart]"
+            },
+            {
+              "expect": "[data-id=start]"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "id": "start",
+      "name": "Choose a walk",
+      "description": "Choose a trail for two hikers and check dates.",
+      "frames": [
+        {
+          "key": "guide-trail/start"
+        },
+        {
+          "key": "map-trail/start"
+        },
+        {
+          "key": "sun-trail/start"
+        }
+      ]
+    },
+    {
+      "id": "full",
+      "name": "Saturday full",
+      "description": "Find the closest open day without losing the trail or the party size.",
+      "frames": [
+        {
+          "key": "guide-trail/full"
+        },
+        {
+          "key": "map-trail/full"
+        },
+        {
+          "key": "sun-trail/full"
+        }
+      ]
+    },
+    {
+      "id": "ready",
+      "name": "Sunday available",
+      "description": "Check the time and party size before confirming a sample booking.",
+      "frames": [
+        {
+          "key": "guide-trail/ready"
+        },
+        {
+          "key": "map-trail/ready"
+        },
+        {
+          "key": "sun-trail/ready"
+        }
+      ]
+    },
+    {
+      "id": "pass",
+      "name": "Trail pass",
+      "description": "Read the date and head count on a simulated pass.",
+      "frames": [
+        {
+          "key": "guide-trail/pass"
+        },
+        {
+          "key": "map-trail/pass"
+        },
+        {
+          "key": "sun-trail/pass"
+        }
+      ]
+    }
+  ],
+  "library": {
+    "components": {
+      "date-pair": {
+        "summary": "Two adjacent dates with seat availability.",
+        "usage": "Show the nearest open departure next to a full one.",
+        "accessibility": "Announce availability and preserve keyboard focus when a date changes.",
+        "variants": [
+          {
+            "name": "Sold out",
+            "description": "Saturday has no seats.",
+            "key": "guide-trail/full",
+            "anchor": "day-0"
+          },
+          {
+            "name": "Bookable",
+            "description": "Offer a Sunday reservation.",
+            "key": "guide-trail/ready",
+            "anchor": "day-1"
+          }
+        ]
+      }
+    },
+    "patterns": [
+      {
+        "name": "Keep the trip",
+        "guidance": "Change only the day when a tour is full. Show the same people, trail and departure on the pass.",
+        "keys": [
+          "guide-trail/full",
+          "map-trail/full",
+          "sun-trail/full",
+          "guide-trail/pass",
+          "map-trail/pass",
+          "sun-trail/pass"
+        ]
+      }
+    ]
+  }
+}

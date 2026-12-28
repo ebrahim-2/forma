@@ -16,7 +16,7 @@ SELECT json_object(
   'platforms', json(coalesce(json_extract(project, '$.platforms'), '[]')),
   'briefOnly', json(CASE WHEN json_array_length(project, '$.directions') = 1
     AND json_extract(project, '$.directions[0].id') = 'discovery' THEN 'true' ELSE 'false' END),
-  'example', json(CASE WHEN id IN ('wayfare', 'roster', 'service', 'field-notes', 'paper-post')
+  'example', json(CASE WHEN id IN ('wayfare', 'roster', 'service', 'field-notes', 'paper-post', 'relay', 'meridian')
     AND request = 'example-' || id
     AND NOT EXISTS (SELECT 1 FROM events WHERE kind IN ('approval', 'layout', 'comment', 'evidence'))
     THEN 'true' ELSE 'false' END)

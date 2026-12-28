@@ -4,7 +4,7 @@ import { base, execute } from './core.ts'
 import { readSource } from './validate.ts'
 import type { Store } from './store.ts'
 
-export const samples = ['wayfare', 'roster', 'service', 'field-notes', 'paper-post'] as const
+export const samples = ['wayfare', 'roster', 'service', 'field-notes', 'paper-post', 'relay', 'meridian'] as const
 type SampleId = (typeof samples)[number]
 type Saved = { id: string; revision: string; desktopWarning?: string }
 

@@ -45,6 +45,7 @@ async function main() {
         'targets',
         'edits',
         'spec',
+        'responses',
         'document',
         'scene',
         'report',

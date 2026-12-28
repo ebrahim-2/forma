@@ -1,0 +1,230 @@
+.motionStudio {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 313px;
+  align-items: start;
+  gap: 32px;
+}
+.motionStudio :is(.msMain, .msPlayer, .msEditor, aside, fieldset, .msFiles) {
+  display: grid;
+  gap: 15px;
+  min-width: 0;
+}
+.motionStudio :is(.msTimeline, .msToggles, .msFooter, .msInfo, .msColors, .msHeading, .msEditor > div) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.motionStudio :is(.msHeading, .msInfo, .msFooter, .msEditor > div) {
+  justify-content: space-between;
+}
+.motionStudio .msArt {
+  padding: 18px 20px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(250px, 33vh) auto;
+  align-items: center;
+  border-radius: 14px;
+  background-color: #f0f2f8;
+  background-image: radial-gradient(#1d24421f 0.7px, transparent 0.8px);
+  background-size: 14px 14px;
+  overflow: hidden;
+}
+.motionStudio .msArt > svg {
+  height: 100%;
+  width: 100%;
+  max-width: 460px;
+  justify-self: center;
+  padding: 12px 0;
+}
+.motionStudio .msArt > svg > * {
+  cursor: pointer;
+}
+/* Match the fixed light illustration stage independently of shell appearance. */
+.motionStudio .msInfo {
+  color: #606579;
+  font-size: 12px;
+}
+.motionStudio .msInfo span {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.motionStudio .msInfo bdi {
+  font-weight: 650;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.motionStudio .msToggles {
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.motionStudio .msToggles button {
+  max-width: 100%;
+  border: 1px solid var(--field-border);
+  background: var(--surface);
+  color: var(--ink);
+  gap: 9px;
+}
+.motionStudio .msToggles button:hover {
+  border-color: #8589a2;
+  background: var(--surface);
+}
+.motionStudio .msToggles button[aria-pressed='true'] {
+  border-color: var(--accent-border);
+  color: var(--blue);
+  background: var(--tint);
+}
+.motionStudio .msToggles button span {
+  display: block;
+  background: #777c90;
+  width: 24px;
+  height: 14px;
+  border-radius: 12px;
+  padding: 2px;
+  flex: none;
+}
+.motionStudio .msToggles bdi {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.motionStudio .msToggles button span::before {
+  content: '';
+  display: block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: white;
+}
+.motionStudio .msToggles [aria-pressed='true'] span {
+  background: var(--accent-bg);
+}
+.motionStudio .msToggles [aria-pressed='true'] span::before {
+  margin-left: 10px;
+}
+.motionStudio :is(.msTimeline input, .msFooter input) {
+  accent-color: var(--blue);
+  cursor: pointer;
+}
+.motionStudio .msTimeline {
+  gap: 4px;
+}
+.motionStudio .msTimeline button.primary {
+  min-width: 92px;
+}
+.motionStudio .msTimeline input {
+  flex: 1;
+  min-width: 0;
+}
+.motionStudio .msTimeline output {
+  font-variant-numeric: tabular-nums;
+  min-width: 68px;
+  text-align: right;
+  font-size: 13px;
+  font-weight: 550;
+}
+.motionStudio :is(.msFooter, small, p) {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--soft);
+}
+.motionStudio .msFooter label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+}
+.motionStudio aside {
+  border-left: 1px solid var(--rule);
+  padding-left: 24px;
+}
+.motionStudio h2 {
+  margin: 0;
+  font-weight: 600;
+  font-size: 15px;
+  letter-spacing: -0.35px;
+}
+.motionStudio fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+.motionStudio fieldset > small {
+  margin-top: -8px;
+}
+.motionStudio fieldset label {
+  display: grid;
+  gap: 5px;
+  color: var(--subtle);
+  font-size: 12px;
+  font-weight: 600;
+}
+.motionStudio .msFields {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+}
+.motionStudio :is(input[type='number'], select, textarea, input[type='color']) {
+  min-width: 0;
+  width: 100%;
+  color: var(--ink);
+  border: 1px solid var(--field-border);
+  border-radius: 8px;
+  height: 36px;
+  font-size: 13px;
+  background: var(--field);
+  font-weight: 450;
+  padding: 7px 9px;
+}
+.motionStudio fieldset[disabled] {
+  opacity: 0.6;
+}
+.motionStudio .msColors {
+  gap: 5px;
+  flex-wrap: wrap;
+  max-height: 140px;
+  overflow: auto;
+  padding: 2px;
+}
+.motionStudio input[type='color'] {
+  margin: 0;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  padding: 3px;
+  cursor: pointer;
+}
+.motionStudio input[type='color']::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+.motionStudio input[type='color']::-webkit-color-swatch {
+  border: 1px solid #191b301a;
+  border-radius: 5px;
+}
+.motionStudio .msFiles {
+  padding-top: 20px;
+  border-top: 1px solid var(--rule);
+  margin-top: 5px;
+  gap: 10px;
+}
+.motionStudio .msEditor {
+  border-top: 1px solid var(--rule);
+  padding-top: 18px;
+  margin-top: 4px;
+  gap: 10px;
+}
+.motionStudio .msEditor h2 {
+  margin-right: auto;
+}
+.motionStudio textarea {
+  resize: vertical;
+  height: 200px;
+  font:
+    12px/1.6 ui-monospace,
+    monospace;
+  white-space: pre;
+  tab-size: 2;
+}
+.motionStudio [role='alert'] {
+  color: var(--danger);
+  overflow-wrap: anywhere;
+}

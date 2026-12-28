@@ -1,7 +1,8 @@
+import { Appearance } from './appearance'
 import { useEffect, useRef, useState } from 'react'
 import { Ellipsis, FileText, ListChecks, Workflow, MonitorCheck, NotebookText, Compass } from 'lucide-react'
 
-const extraViews = [
+export const extraViews = [
   ['Product', 'Project brief', FileText],
   ['Checks', 'Checks', ListChecks],
   ['Flow map', 'Screen connections', Workflow],
@@ -66,6 +67,7 @@ export function ProjectMenu({
       </button>
       {open && (
         <div className="moreChoices" role="group" aria-label="Project tools">
+          <span className="menuHeading">Project</span>
           {extraViews.map(([key, title, Icon]) => (
             <button
               key={key}
@@ -92,6 +94,7 @@ export function ProjectMenu({
             Follow Codex
             <i />
           </button>
+          <Appearance inline />
         </div>
       )}
     </div>

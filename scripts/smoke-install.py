@@ -11,8 +11,9 @@ import time
 
 def smoke(folder):
     root = Path(__file__).resolve().parents[1]
-    subprocess.run([sys.executable, root / 'scripts/release.py', 'verify', '--out', folder], check=True)
     info = json.loads((folder / 'release.json').read_text())
+    tag = ['--tag', info['tag']] if info.get('tag') else []
+    subprocess.run([sys.executable, root / 'scripts/release.py', 'verify', '--out', folder, *tag], check=True)
     with tempfile.TemporaryDirectory(prefix='Forma trial ') as directory:
         trial = Path(directory).resolve()
         home = trial / 'Home'
@@ -37,8 +38,8 @@ def smoke(folder):
             raise RuntimeError('Skill did not resolve to this archive')
         run('npm', 'run', 'check')
         projects = json.loads(run(link / 'scripts/forma', 'list', capture_output=True).stdout)
-        if len(projects) != 5:
-            raise RuntimeError('Skill did not open all five examples')
+        if len(projects) != 7:
+            raise RuntimeError('Skill did not open all seven examples')
         # Exercise offline launch after disconnecting. Only the child we started is stopped.
         run(source / 'Disconnect Forma.command')
         if link.exists() or link.is_symlink() or not (library / 'projects/service').exists():

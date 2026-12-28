@@ -2,6 +2,8 @@
 
 Use `simulate` when a design can reach the right screen with the wrong data. Choose a value that differs from the default, trigger a real setback in the prototype, then check exactly what the person sees after recovery. Write the expected outcome before replaying the design.
 
+Use [Journey Lab](journey-lab.md) to discover detours and generate a first replay from an existing screen. Review the expected behavior before keeping the checks.
+
 ## Try a sold-out booking
 
 With the Wayfare sample in your library, save this as `stay.json`. The guest extends a three-night stay to four, requests a late arrival and loses the first room. The replacement must preserve the dates and request, use the newly chosen property and charge four times its nightly rate.
@@ -67,6 +69,8 @@ For a rescheduled appointment, change the guest name and capture the quoted pric
 | --- | --- |
 | `{"click":"[data-id=save]"}` | Click a unique visible target. Prefer stable data IDs. |
 | `{"fill":"#name","value":"فريق جديد"}` | Type a synthetic value and check the field retained it. Use `select` with an option value for a native select. Both check the exact resulting value. |
+| `{"select":"#room","index":1}` | Select a native option by zero-based index. Capture the resulting value to check it again after a return. |
+| `{"assert":"#today","aria":"pressed","active":true}` | Verify an explicit true or false ARIA state. Also accepts `checked` and `selected`. |
 | `{"press":"Tab"}` | Press Tab, Shift+Tab, Enter, Space, Escape or an arrow key such as ArrowDown. |
 | `{"state":"checkout/conflict"}` | Wait for this state in the starting direction. Each task also needs an explicit `assert`. |
 | `{"interrupt":"compact"}` | Shrink the viewport height to 55% while preserving state. Use `{"interrupt":"restore"}` to restore the height. |

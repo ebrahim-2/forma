@@ -1,4 +1,14 @@
-import { channels, frames, initial, type Scene, type Channel, type Layer } from './motion-scene.ts'
+import {
+  channels,
+  frames,
+  initial,
+  inputs,
+  layerInput,
+  stateNames,
+  type Scene,
+  type Channel,
+  type Layer,
+} from './motion-scene.ts'
 
 // RIVE 7.0 baseline object stream. The numeric tags are the public typeKey and
 // propertyKey constants from rive-runtime/include/rive/generated. See docs/motion.md.
@@ -89,7 +99,7 @@ function drawLayers(w: Stream, scene: Scene) {
   // Component references are indices in the artboard, with the board itself at
   // zero. Rive draws siblings in reverse order. Our scene lists the back first.
   let next = 1
-  const animated: Track[] = []
+  const animated = new Map<string, Track[]>(inputs(scene).map((input) => [input, []]))
   for (const layer of [...scene.layers].reverse()) {
     const shape = next++
     const path = next++
@@ -118,7 +128,7 @@ function drawLayers(w: Stream, scene: Scene) {
       solid = next++
     w.object('fill', { 5: shape })
     w.object('solid', { 5: fill, 37: layer.fill })
-    animated.push(...tracks(layer, shape, solid, frames(scene)))
+    animated.get(layerInput(scene, layer))!.push(...tracks(layer, shape, solid, frames(scene)))
   }
   let curve = 0
   if (scene.ease !== 'linear') {
@@ -131,13 +141,14 @@ function drawLayers(w: Stream, scene: Scene) {
 
 function timeline(
   w: Stream,
-  name: 'Idle' | 'On' | 'Off',
+  name: string,
+  state: number,
   tracks: Track[],
   duration: number,
   curve: number,
   reduced: boolean,
 ) {
-  const snap = reduced || name === 'Idle'
+  const snap = reduced || state === 0
   w.object('timeline', { 55: name, 56: 60, 57: snap ? 1 : duration })
   let target = 0
   for (const { object, channel, samples } of tracks) {
@@ -147,8 +158,8 @@ function timeline(
     }
     w.object('property', { 53: property[channel] })
     const keys = snap
-      ? [{ frame: 0, value: name === 'On' ? samples.at(-1)!.value : samples[0].value }]
-      : name === 'On'
+      ? [{ frame: 0, value: state === 1 ? samples.at(-1)!.value : samples[0].value }]
+      : state === 1
         ? samples
         : [...samples].reverse().map((s) => ({ frame: duration - s.frame, value: s.value }))
     for (const { frame, value } of keys) {
@@ -162,19 +173,25 @@ function timeline(
 
 // Layer slots 0..2 are the entry, any and exit pseudo-states. Idle holds the
 // initial pose. On and Off each play once and stay on the terminal keyframe.
-function machine(w: Stream, input: string) {
+function machine(w: Stream, controls: string[]) {
   w.object('machine', { 55: 'Interact' })
-  w.object('boolean', { 138: input })
-  w.object('layer', { 138: 'Main' })
+  for (const input of controls) w.object('boolean', { 138: input })
+  for (const [index, input] of controls.entries()) machineLayer(w, index, input)
+}
+
+function machineLayer(w: Stream, index: number, input: string) {
+  w.object('layer', { 138: index === 0 ? 'Main' : input })
   w.object('entry')
   w.object('transition', { 151: 3 })
   w.object('any')
   w.object('exit')
   for (const animation of [0, 1, 2]) {
-    w.object('state', { 149: animation })
+    // Animation IDs address the artboard. Transition destinations and state
+    // slots are local to this machine layer.
+    w.object('state', { 149: index * 3 + animation })
     const returning = animation === 1
     w.object('transition', { 151: returning ? 5 : 4 })
-    w.object('condition', { 155: 0, 156: returning ? 1 : 0 })
+    w.object('condition', { 155: index, 156: returning ? 1 : 0 })
   }
 }
 
@@ -183,8 +200,9 @@ export function rive(scene: Scene, reduced = false) {
   w.object('backboard')
   w.object('artboard', { 4: scene.name, 7: scene.width, 8: scene.height })
   const { animated, curve } = drawLayers(w, scene)
-  for (const name of ['Idle', 'On', 'Off'] as const)
-    timeline(w, name, animated, frames(scene), curve, reduced)
-  machine(w, scene.input ?? 'active')
+  for (const [index, tracks] of [...animated.values()].entries())
+    for (const [state, name] of stateNames(index).entries())
+      timeline(w, name, state, tracks, frames(scene), curve, reduced)
+  machine(w, [...animated.keys()])
   return w.bytes()
 }

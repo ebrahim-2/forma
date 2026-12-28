@@ -65,7 +65,8 @@ jobs:
         run: |
           npm run check
           npm test
-          FORMA_CANVAS_ENGINE=webkit node --import tsx --test tests/canvas-release.test.ts tests/home-ui.test.ts
+          npm run site:check
+          FORMA_CANVAS_ENGINE=webkit node --import tsx --test tests/canvas-release.test.ts tests/home-ui.test.ts tests/home-guide.test.ts tests/appearance.test.ts tests/quick-actions.test.ts tests/feedback.test.ts
           npm run matrix -- "$RUNNER_TEMP/forma-matrix"
           node --import tsx scripts/release-fixtures.mjs > "$RUNNER_TEMP/fixture-hashes"
           grep -E '^(BRIEF|FDL_)' scripts/release.py | diff - "$RUNNER_TEMP/fixture-hashes"

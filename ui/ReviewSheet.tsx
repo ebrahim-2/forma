@@ -1,3 +1,4 @@
+import { Problem, Loading } from './Feedback'
 import { useState } from 'react'
 import { Check, ChevronRight, ArrowUpRight, MessageSquare } from 'lucide-react'
 import type { Anchor } from '../src/types'
@@ -108,6 +109,9 @@ export function ReviewSheet({
           </button>
         ))}
       {dialog === 'projects' && <NewBrief />}
+      {dialog === 'history' && s.history.length === 1 && (
+        <p>This is the first version. When Codex saves another version, you can compare them here.</p>
+      )}
       {dialog === 'history' &&
         s.history.map((h, i) => (
           <article key={h.revision}>
@@ -284,11 +288,8 @@ export function ReviewSheet({
           </div>
         </form>
       )}
-      {issue && (
-        <p className="problem" role="alert">
-          {issue}
-        </p>
-      )}
+      {waiting && <Loading label={dialog === 'approve' ? 'Saving decision…' : 'Saving feedback…'} />}
+      {issue && <Problem action={dialog === 'history' ? 'Compare versions' : 'Save changes'} error={issue} />}
     </Layer>
   )
 }

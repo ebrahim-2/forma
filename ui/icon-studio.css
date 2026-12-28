@@ -1,0 +1,224 @@
+.iconStudio {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(304px, 30%, 340px);
+  gap: 32px;
+  align-items: start;
+  color: var(--ink);
+}
+.iconStudio .isLibrary,
+.iconStudio .isInspector {
+  display: grid;
+  min-width: 0;
+  gap: 12px;
+}
+.iconStudio .isTabs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  padding: 4px;
+  border-radius: 10px;
+  background: var(--hover);
+}
+.iconStudio button { border-radius: 7px }
+.iconStudio .isTabs button { color: var(--soft) }
+.iconStudio .isTabs button[aria-pressed='true'] {
+  background: var(--surface-raised);
+  color: var(--ink);
+  box-shadow: 0 1px 4px #2624431e;
+}
+.iconStudio button:focus-visible,
+.iconStudio summary:focus-visible {
+  outline: 2px solid var(--blue);
+}
+.iconStudio .isSearch,
+.iconStudio .isTools,
+.iconStudio .isCredit,
+.iconStudio .isTitle,
+.iconStudio .isPair,
+.iconStudio .isSaved > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.iconStudio .isSearch {
+  color: var(--soft);
+  padding: 0 8px 0 12px;
+}
+.iconStudio :is(.isSearch, select, textarea, label input) {
+  background: var(--field);
+  border: 1px solid var(--field-border);
+  border-radius: 8px;
+  font-size: 13px;
+}
+.iconStudio :is(.isSearch:focus-within, select:focus-visible, textarea:focus-visible, label input:focus-visible) {
+  outline: none;
+  border-color: var(--blue);
+  box-shadow: 0 0 0 2px var(--tint);
+}
+.iconStudio .isSearch input {
+  background: transparent;
+  outline: none;
+  border: none;
+  color: var(--ink);
+  flex: 1;
+  padding: 11px 0;
+  font-size: 14px;
+}
+.iconStudio .isSearch button { padding: 6px }
+.iconStudio small { color: var(--soft) }
+.iconStudio .isTools { gap: 5px }
+.iconStudio .isTools small { margin-right: auto; font-variant-numeric: tabular-nums }
+.iconStudio .isTools button { padding: 6px 9px }
+.iconStudio .isTools button:disabled { opacity: .45 }
+/* Library samples are monochrome. Never tint the user's colored icon proof. */
+:root[data-appearance='dark'] .iconStudio .isGrid img {
+  filter: brightness(0) invert(.93);
+}
+.iconStudio .isGrid {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 5px;
+}
+.iconStudio .isGrid[data-sparse=true] { grid-template-columns: repeat(4, minmax(0, 1fr)) }
+.iconStudio .isGrid button {
+  flex-direction: column;
+  gap: 9px;
+  padding: 13px 4px 10px;
+  border-radius: 10px;
+  min-width: 0;
+}
+.iconStudio .isGrid button span,
+.iconStudio .isSaved button span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+  font-weight: 500;
+}
+.iconStudio .isGrid button span { color: var(--soft); font-size: 11.5px }
+.iconStudio :is(.isGrid, .isTabs) button { transition: none }
+.iconStudio :is(.isGrid,.isSaved,.isTools) button[aria-pressed='true'] {
+  box-shadow: inset 0 0 0 1px var(--accent-border);
+  color: var(--blue);
+  background: var(--tint);
+}
+.iconStudio .isGrid [aria-pressed='true'] span { color: var(--blue) }
+.iconStudio .isInspector {
+  padding-left: 24px;
+  border-left: 1px solid var(--rule);
+}
+.iconStudio .isProof {
+  --soft: #606579;
+  --blue: #503ce1;
+  display: flex;
+  align-items: end;
+  justify-content: space-evenly;
+  border-radius: 12px;
+  min-height: 115px;
+  padding: 20px 10px;
+  background-color: #f6f7fa;
+  background-image: radial-gradient(#20233715 .7px, transparent 1px);
+  background-size: 12px 12px;
+}
+.iconStudio .isProof > div { display: grid; justify-items: center; gap: 9px }
+.iconStudio .isProof > small { align-self: center }
+.iconStudio .isProof [data-selected=true] { font-weight: 670; color: var(--blue) }
+.iconStudio .isCredit { justify-content: space-between; align-items: start }
+.iconStudio .isCredit strong { overflow-wrap: anywhere; font-weight: 630 }
+.iconStudio .isCredit small { flex: none }
+.iconStudio label {
+  display: grid;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--subtle);
+}
+.iconStudio :is(label input, textarea, select) {
+  font-weight: 450;
+  min-width: 0;
+  width: 100%;
+  height: 36px;
+  padding: 7px 9px;
+  color: var(--ink);
+}
+.iconStudio .isPair > * { flex: auto; min-width: 0; min-height: 36px; padding-inline: 8px }
+.iconStudio .isPair button { gap: 6px }
+.iconStudio .isPair button svg { width: 15px }
+.iconStudio .isTitle {
+  padding-top: 18px;
+  border-top: 1px solid var(--rule);
+  margin-top: 9px;
+  justify-content: space-between;
+}
+.iconStudio .isTitle h2 { font-size: 15px }
+.iconStudio .isSettings {
+  display: grid;
+  grid-template-columns: 1fr 1.25fr 1.45fr;
+  gap: 9px;
+}
+.iconStudio .isSettings input[type=color] { cursor: pointer; padding: 3px }
+.iconStudio .isSaved {
+  display: grid;
+  gap: 3px;
+  margin: 0 -3px;
+  padding: 3px;
+  overflow-y: auto;
+  max-height: 160px;
+}
+.iconStudio .isSaved > div { gap: 3px }
+.iconStudio .isSaved button { min-width: 0; padding: 4px 6px }
+.iconStudio .isSaved button:first-child { flex: 1; justify-content: start }
+.iconStudio .isSaved button:last-child { color: var(--soft) }
+.iconStudio .isSaved i {
+  background: #f6f7fa;
+  padding: 4px;
+  min-width: 28px;
+  border-radius: 6px;
+  display: flex;
+  flex-shrink: 0;
+}
+.iconStudio .isSaved small { margin-left: auto }
+.iconStudio .isError { color: var(--danger) }
+.iconStudio .isDraw { display: grid; gap: 10px }
+.iconStudio .isTools code { margin-left: auto; color: var(--soft); font-size: 12px }
+.iconStudio .isBoard {
+  position: relative;
+  justify-self: center;
+  width: min(100%, 336px);
+  aspect-ratio: 1;
+  cursor: crosshair;
+  padding: 0;
+  touch-action: manipulation;
+  box-shadow: inset 0 0 0 1px var(--rule);
+}
+.iconStudio button.isBoard,
+.iconStudio button.isBoard:hover:not(:disabled) {
+  --grid-step: calc(100% / 24);
+  background-color: #f6f7fa;
+  background-image: radial-gradient(#7b829b80 .8px, transparent 1.3px);
+  background-position: center center;
+  background-size: var(--grid-step) var(--grid-step);
+}
+.iconStudio .isBoard img,
+.iconStudio .isBoard svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.iconStudio .isBoard :is(path, rect) { fill: none; stroke: #9180ea; stroke-width: .06; stroke-dasharray: .28 .22 }
+.iconStudio .isBoard circle { fill: var(--blue); stroke: white; stroke-width: .1 }
+.iconStudio .isBoard:not(:hover):not(:focus-visible) .isPointer { display: none }
+.iconStudio textarea {
+  min-height: 57px;
+  resize: vertical;
+  font: 12px/1.5 ui-monospace, monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.iconStudio summary { font-size: 13px; color: var(--soft) }
+.iconStudio details label { margin-top: 8px }
+.iconStudio[data-inverse=true] button.isBoard,
+.iconStudio[data-inverse=true] button.isBoard:hover:not(:disabled),
+.iconStudio[data-inverse=true] :is(.isProof, .isSaved i) { background-color: #1b1d27 }
+.iconStudio[data-inverse=true] .isProof small { color: #d0d3de }

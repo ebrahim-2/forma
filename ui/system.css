@@ -2,15 +2,10 @@
   display: flex;
   flex: 1;
   min-height: 0;
-  --muted: #606579;
-  --line: #e2e4ed;
-  --active: #503ce1;
-  --light: #f6f7fa;
-  --accent-pale: #f0edff;
 }
 .systemDesk > aside {
   flex: 0 0 236px;
-  border-right: 1px solid var(--line);
+  border-right: 1px solid var(--rule);
   display: flex;
   flex-direction: column;
   overflow: auto;
@@ -31,7 +26,7 @@
 }
 .systemDesk > aside button {
   border-radius: 7px;
-  color: #54596c;
+  color: var(--subtle);
   font-weight: 540;
   font-size: 13px;
   gap: 10px;
@@ -39,8 +34,8 @@
   justify-content: start;
 }
 .systemDesk > aside button[aria-current] {
-  background: var(--accent-pale);
-  color: var(--active);
+  background: var(--tint);
+  color: var(--blue);
   font-weight: 650;
 }
 .systemDesk > aside button.border {
@@ -51,7 +46,7 @@
   font-size: 12px;
   font-weight: 650;
   margin: 0 10px 7px;
-  color: #555b6e;
+  color: var(--subtle);
 }
 .specName {
   display: flex;
@@ -63,7 +58,7 @@
   letter-spacing: -0.3px;
 }
 .specName svg {
-  color: var(--active);
+  color: var(--blue);
   width: 19px;
   height: 19px;
 }
@@ -93,20 +88,10 @@
   align-items: center;
   position: relative;
 }
-.specHeading label svg {
-  position: absolute;
-  width: 15px;
-  inset-inline-start: 11px;
-  pointer-events: none;
-  color: var(--muted);
-}
-.specHeading label:has(select:dir(rtl)) svg {
-  right: 11px;
-  left: auto;
-}
 .specHeading label select {
   max-width: 280px;
-  padding-inline: 32px;
+  padding-inline: 12px;
+  min-width: 160px;
   height: 36px;
   text-overflow: ellipsis;
 }
@@ -115,7 +100,7 @@
 }
 .specSource {
   margin: -9px 0 18px;
-  color: var(--muted);
+  color: var(--soft);
   font-size: 12px;
 }
 .specSource[data-measured] {
@@ -128,7 +113,7 @@
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #21836b;
+  background: var(--positive-dot);
 }
 .specBanner {
   height: 222px;
@@ -198,7 +183,7 @@
   flex: 1;
   min-width: 0;
   padding: 0;
-  background: #fff;
+  background: var(--surface);
   box-shadow:
     0 0 0 1px #181d321a,
     0 8px 28px #09172826;
@@ -229,7 +214,7 @@
   flex-direction: column;
   gap: 12px;
   padding-block: 23px;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--rule);
 }
 button.specLink {
   padding: 0;
@@ -241,11 +226,11 @@ button.specLink {
   border-radius: 0;
 }
 button.specLink svg {
-  color: var(--muted);
+  color: var(--soft);
 }
 button.specLink:hover:not(:disabled) {
   background: none;
-  color: var(--active);
+  color: var(--blue);
 }
 .specStrip,
 .specTypeOverview,
@@ -275,7 +260,7 @@ button.specLink:hover:not(:disabled) {
   border-radius: 7px;
 }
 .specStrip button:hover {
-  box-shadow: inset 0 0 0 2px #6555da;
+  box-shadow: inset 0 0 0 2px var(--focus);
 }
 .specUnits {
   gap: 13px;
@@ -288,7 +273,7 @@ button.specLink:hover:not(:disabled) {
   font:
     11px ui-monospace,
     monospace;
-  color: var(--muted);
+  color: var(--soft);
 }
 .specUnits i,
 .specRuler i {
@@ -306,30 +291,11 @@ button.specLink:hover:not(:disabled) {
 }
 .specInventory span {
   flex: 1;
-  color: var(--muted);
+  color: var(--soft);
   font-weight: 450;
 }
 .specInventory > svg {
-  color: var(--active);
-}
-.specCrop {
-  position: relative;
-  display: inline-block;
-  overflow: hidden;
-  flex: none;
-}
-.specCrop img {
-  position: absolute;
-  max-width: none;
-  display: block;
-  pointer-events: none;
-}
-.specFallback {
-  max-width: 220px;
-  display: block;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  overflow: hidden;
+  color: var(--blue);
 }
 .systemBody > div > h2,
 .specGeometry h2,
@@ -352,10 +318,10 @@ button.specLink:hover:not(:disabled) {
   justify-content: start;
   white-space: normal;
   overflow-wrap: anywhere;
-  border: 1px solid var(--line);
+  border: 1px solid var(--rule);
 }
 .specSwatches button[aria-pressed='true'] {
-  border-color: var(--active);
+  border-color: var(--blue);
 }
 .specSwatches i {
   display: block;
@@ -368,7 +334,7 @@ button.specLink:hover:not(:disabled) {
   padding: 0 4px;
 }
 .contrastPair {
-  border: 1px solid var(--line);
+  border: 1px solid var(--rule);
   border-radius: 12px;
   overflow: hidden;
   display: grid;
@@ -394,7 +360,7 @@ button.specLink:hover:not(:disabled) {
   display: grid;
   gap: 5px;
   font-size: 12px;
-  color: var(--muted);
+  color: var(--soft);
 }
 .contrastPair section select {
   font-family: ui-monospace, monospace;
@@ -427,7 +393,6 @@ button.specLink:hover:not(:disabled) {
   grid-template-columns: 1fr 1fr;
   gap: 48px;
 }
-.specIcons,
 .specShapes,
 .specFilters,
 .specPattern > div,
@@ -438,10 +403,9 @@ button.specLink:hover:not(:disabled) {
   margin: 13px 0;
 }
 .specShapes > div,
-.specShadow,
-.specIcons button {
+.specShadow {
   border-radius: 8px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--rule);
   padding: 14px;
   display: flex;
   flex-direction: column;
@@ -450,8 +414,7 @@ button.specLink:hover:not(:disabled) {
   justify-content: space-between;
   overflow: hidden;
 }
-.specShapes > div,
-.specIcons button {
+.specShapes > div {
   min-width: 90px;
   max-width: 145px;
 }
@@ -460,7 +423,7 @@ button.specLink:hover:not(:disabled) {
   display: block;
   width: 64px;
   height: 52px;
-  background: var(--accent-pale);
+  background: var(--tint);
   border: 1px solid #9d90f7;
 }
 .specShadow {
@@ -470,9 +433,9 @@ button.specLink:hover:not(:disabled) {
 }
 .specShadow i {
   flex: none;
-  background: white;
+  background: var(--surface);
   border-radius: 7px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--rule);
 }
 .specShadow code {
   flex: 1;
@@ -498,16 +461,16 @@ button.specLink:hover:not(:disabled) {
 }
 .specTable th {
   font-weight: 580;
-  color: var(--muted);
+  color: var(--soft);
   font-size: 13px;
-  background: var(--light);
+  background: var(--canvas);
   text-align: start;
   white-space: nowrap;
 }
 .specTable td,
 .specTable th {
   padding: 14px 12px;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--rule);
 }
 .specTable td {
   overflow-wrap: anywhere;
@@ -519,7 +482,7 @@ button.specLink:hover:not(:disabled) {
 }
 .specTable summary,
 .specGuide summary {
-  color: var(--active);
+  color: var(--blue);
   font-size: 13px;
 }
 .specTable button.specPreview {
@@ -529,7 +492,7 @@ button.specLink:hover:not(:disabled) {
   width: 100%;
 }
 .specPreview svg {
-  color: var(--muted);
+  color: var(--soft);
 }
 .specInline {
   display: flex;
@@ -550,11 +513,11 @@ button.specLink:hover:not(:disabled) {
   width: 340px;
 }
 .specControl {
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--rule);
   border-radius: 0;
   padding: 15px 7px;
   display: grid;
-  grid-template-columns: 240px 1fr 150px 145px 22px;
+  grid-template-columns: minmax(190px, 1fr) minmax(120px, 1fr) 145px 122px 22px;
   width: 100%;
   text-align: start;
 }
@@ -580,7 +543,7 @@ button.specLink:hover:not(:disabled) {
 .specGuide article {
   display: grid;
   grid-template-columns: 180px 1fr;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--rule);
   gap: 20px;
   padding: 20px 0;
 }
@@ -589,7 +552,7 @@ button.specLink:hover:not(:disabled) {
 }
 .specGuide section {
   padding: 9px 0;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--rule);
 }
 .specGuide h3 {
   margin: 8px 0;
@@ -603,7 +566,7 @@ button.specLink:hover:not(:disabled) {
   gap: 15px;
 }
 .specExport pre {
-  background: #f5f6fa;
+  background: var(--canvas);
   border-radius: 9px;
   padding: 15px;
   max-height: 365px;
@@ -613,4 +576,156 @@ button.specLink:hover:not(:disabled) {
 }
 .specExport textarea {
   min-height: 120px;
+}
+
+.specTry,
+.specTypeset {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.specTry input {
+  flex: 1;
+  min-height: 42px;
+  padding: 8px 12px;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+}
+.specTypeset button {
+  flex: none;
+  color: var(--soft);
+  margin-left: auto;
+}
+.specTypeset button svg {
+  width: 16px;
+  height: 16px;
+}
+.specLive {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.specGlyph {
+  display: block;
+  user-select: text;
+  -webkit-user-select: text;
+  cursor: text;
+  max-height: 300px;
+  overflow: auto;
+  white-space: pre-wrap;
+  letter-spacing: normal;
+}
+.specLive small {
+  display: block;
+  color: var(--warning);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.specTable:has(.specTypeset) td:first-child {
+  width: 46%;
+}
+
+.specIconHeading,
+.specIconHeading label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.specIconHeading h2 {
+  margin-right: auto;
+}
+.specIconHeading label {
+  color: var(--soft);
+  font-size: 13px;
+  gap: 9px;
+}
+.specIconHeading select {
+  height: 35px;
+  padding: 4px 12px;
+  border-radius: 8px;
+  color: var(--ink);
+}
+.specIconHeading button[aria-pressed='true'] {
+  color: var(--blue);
+  background: var(--tint);
+}
+.specIcons {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(153px, 1fr));
+  gap: 14px;
+  margin: 16px 0 28px;
+}
+.specIcon {
+  display: flex;
+  align-items: stretch;
+  flex-direction: column;
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  overflow: hidden;
+  padding: 6px;
+}
+.specIcon button.vectorSample {
+  display: flex;
+  flex-direction: column;
+  padding: 0 0 8px;
+  gap: 4px;
+  overflow: hidden;
+  width: 100%;
+}
+.specIcon .vectorStage {
+  height: 92px;
+  display: grid;
+  place-items: center;
+  border-radius: 7px;
+  background: var(--canvas);
+  width: 100%;
+  margin-bottom: 5px;
+}
+.specIcon bdi {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding-inline: 6px;
+}
+.specIcon small {
+  font-size: 12px;
+  font-weight: 450;
+  align-self: center;
+}
+.specIcon .border {
+  font-weight: 550;
+  font-size: 12px;
+  box-shadow: none;
+  border-color: transparent;
+  border-top: 1px solid var(--rule);
+  border-radius: 0 0 6px 6px;
+  color: var(--blue);
+  width: 100%;
+  height: 35px;
+}
+.specIcon textarea {
+  width: 100%;
+  height: 68px;
+  font-size: 11px;
+}
+.specIcon .border svg {
+  width: 14px;
+  height: 14px;
+}
+.specControl .specControlParts {
+  min-width: 0;
+  align-items: center;
+  gap: 12px;
+  padding-inline: 12px 20px;
+  min-height: 38px;
+}
+.specControlParts bdi {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.65;
+}
+.specControlOverview svg[data-system-vector] {
+  flex: none;
 }

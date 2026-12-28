@@ -1,3 +1,8 @@
+import './schema-policy'
+import { AppearanceNotice } from './appearance'
+import { Problem, Loading } from './Feedback'
+import { QuickActions } from './QuickActions'
+import type { Section } from './System'
 import { permissions } from '../src/pipeline'
 import React, { useEffect, useState, useRef } from 'react'
 import { createRoot } from 'react-dom/client'
@@ -33,7 +38,6 @@ import {
   ArrowRight,
   EyeOff,
   Eye,
-  LoaderCircle,
 } from 'lucide-react'
 import { api, params, locate, label, Device, Badge, type Snapshot, type Viewer, type Pick } from './shared'
 import { CodexStudio, type StudioPanel } from './CodexStudio'
@@ -52,6 +56,7 @@ import { Product, Why } from './Product'
 import { sharedTasks } from './comparison'
 import '@fontsource-variable/dm-sans/index.css'
 import './style.css'
+import './feedback.css'
 import './board.css'
 import { Activity } from './Activity'
 
@@ -89,20 +94,23 @@ function Main() {
   const incoming = useFollow(projects, (item) => choose(item.id, item))
   const refresh = useRef<() => Promise<void>>(async () => {})
   useEffect(() => {
-    let keep = true,
-      sequence = 0
+    let keep = true
+    let pending = false
     const load = async () => {
-      const request = ++sequence
+      if (pending) return
+      pending = true
       try {
         const list = (await api(project ? 'projects' : 'home'))!.data
-        if (!keep || request !== sequence) return
+        if (!keep) return
         setProjects(list)
         if (!project) {
           setGallery(list)
           fail('')
         }
       } catch (e: any) {
-        if (keep && request === sequence) fail(e.message)
+        if (keep) fail(e.message)
+      } finally {
+        pending = false
       }
     }
     load()
@@ -121,7 +129,12 @@ function Main() {
     let keep = true,
       tag = '',
       seq = 0
+    let pending = false
     const load = async (explicit = false) => {
+      // A slow disk read can outlive several polling intervals. Only an
+      // explicit refresh after an edit should supersede an in-flight read.
+      if (pending && !explicit) return
+      pending = true
       const turn = ++seq
       try {
         const result = await api('project' + params(project, past), undefined, tag)
@@ -148,7 +161,9 @@ function Main() {
           fail('')
         }
       } catch (e: any) {
-        if (keep) fail(e.message)
+        if (keep && turn === seq) fail(e.message)
+      } finally {
+        if (turn === seq) pending = false
       }
     }
     refresh.current = () => load(true)
@@ -163,7 +178,7 @@ function Main() {
       window.removeEventListener('focus', regular)
       clearInterval(t)
     }
-  }, [project, past])
+  }, [project, past, attempt])
   if (!project)
     return (
       <Home
@@ -176,16 +191,23 @@ function Main() {
     )
   if (!snap || snap.project.id !== project)
     return (
-      <main className="center">
+      <main className="projectWait">
         {error ? (
           <>
-            <p role="alert">{error}</p>
+            <Problem
+              action="Open project"
+              error={error}
+              retry={() => {
+                fail('')
+                retry((n) => n + 1)
+              }}
+            />
             <button className="border" onClick={() => choose('')}>
               Home
             </button>
           </>
         ) : (
-          <LoaderCircle className="spin" />
+          <Loading label="Opening project…" layout="cards" />
         )}
       </main>
     )
@@ -244,6 +266,7 @@ function Studio({
 }) {
   const p = s.project
   const discovery = p.directions.length === 1 && p.directions[0].id === 'discovery'
+  const [jump, inspect] = useState<{ section: Section }>()
   const [agent, panel] = useState<StudioPanel>()
   const [dialog, setDialog] = useState<ReviewDialog>()
   const show = (kind: Panel) => setDialog({ kind })
@@ -311,6 +334,7 @@ function Studio({
     resumeFrame.current = undefined
     track({})
     if (name !== 'Canvas') aim(undefined)
+    if (name !== 'System') inspect(undefined)
     openTab(name)
     chooseTask('')
     setOrder([])
@@ -462,6 +486,18 @@ function Studio({
           ))}
         </nav>
         <div className="row actions">
+          <QuickActions
+            single={p.directions.length === 1}
+            navigate={changeTab}
+            inspect={(section) => {
+              inspect({ section })
+              changeTab('System')
+            }}
+            comments={() => show('comments')}
+            history={() => show('history')}
+            codex={() => panel({ kind: 'connection' })}
+            home={() => choose('')}
+          />
           <button className="agentButton" onClick={() => panel({ kind: 'connection' })}>
             <Compass />
             Codex
@@ -503,11 +539,7 @@ function Studio({
           </button>
         </div>
       )}
-      {error && (
-        <div className="notice" role="alert">
-          {error}
-        </div>
-      )}
+      {error && <Problem error={error} action="Refresh the project" retry={refresh} />}
       {tab === 'Canvas' ? (
         <Canvas
           s={s}
@@ -875,6 +907,7 @@ function Studio({
         <Catalog s={s} present={present} />
       ) : tab === 'System' ? (
         <System
+          jump={jump}
           key={s.project.id}
           s={s}
           refresh={refresh}
@@ -967,4 +1000,9 @@ function Studio({
     </div>
   )
 }
-createRoot(document.getElementById('root')!).render(<Main />)
+createRoot(document.getElementById('root')!).render(
+  <>
+    <Main />
+    <AppearanceNotice />
+  </>,
+)

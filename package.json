@@ -1,13 +1,13 @@
 {
   "name": "forma-studio",
-  "version": "2.3.0",
+  "version": "2.4.0",
   "private": true,
   "description": "A local-first desktop design canvas for Codex, interactive prototypes and human review.",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/ebrahim-2/forma.git"
   },
-  "homepage": "https://github.com/ebrahim-2/forma#readme",
+  "homepage": "https://ebrahim-2.github.io/forma/",
   "bugs": "https://github.com/ebrahim-2/forma/issues",
   "type": "module",
   "engines": {
@@ -19,6 +19,8 @@
     "mcp": "tsx src/cli.ts mcp",
     "test": "tsx --test --test-concurrency=2 tests/*.test.ts",
     "check": "tsc --noEmit",
+    "doctor": "tsx scripts/connect-check.ts",
+    "site:check": "node scripts/site-check.mjs",
     "codex:check": "tsx scripts/codex-check.ts",
     "navigation:scale": "tsx scripts/navigation-scale.ts",
     "scale": "tsx scripts/scale.ts",
@@ -40,6 +42,9 @@
   "dependencies": {
     "@fontsource-variable/dm-sans": "^6.0.0",
     "@fontsource-variable/manrope": "^6.0.0",
+    "@iconify-json/hugeicons": "1.2.37",
+    "@iconify-json/lucide": "1.2.169",
+    "@iconify-json/tabler": "1.2.54",
     "@modelcontextprotocol/sdk": "^1.32.3",
     "@rive-app/canvas-advanced": "^2.61.0",
     "@tauri-apps/api": "^2.13.0",

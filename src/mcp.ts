@@ -24,7 +24,7 @@ export function workspace(store: Store) {
   }
 }
 export async function mcp(store: Store) {
-  const server = new McpServer({ name: 'forma', version: '2.3.0' })
+  const server = new McpServer({ name: 'forma', version: '2.4.0' })
   const access = workspace(store)
   for (const [op, [description, inputSchema]] of Object.entries(ops)) {
     const schema =

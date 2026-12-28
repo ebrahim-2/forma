@@ -18,6 +18,8 @@ Use `F patterns PROJECT` to find what is supported by multiple citations and wha
 
 ## Prototype a complete decision
 
+Use [Practical UI](../../practical-ui/SKILL.md) to check the decision before expanding it. Compare the visible hierarchy and action cost on a second task. When testing a setback, try both the suggested recovery and a detour through Back, search or a different selection. Compare the edited values, active filters, amount and destination before and after. Save failures and repair evidence under the affected state. A unique screenshot hash can still belong to a near-identical flow.
+
 Before multiplying screens, play through the entry, commitment, setback and recovery. Hold the task, data, constraints and device constant across alternatives. Use one source for quantities, labels, prices, time ranges, action availability and summaries. Check a change propagates everywhere. Preserve the user's inputs, make the consequences of the next action visible and offer a safe way back.
 
 Start from the decisive screen. At actual size, the primary action, relevant object, state and cost of a mistake should be legible. At thumbnail size, see what wins attention. Remove an element and compare the result. A large decorative header may earn its place in discovery and slow down a returning operator. Use motion to explain where something went. Check the settled frame and reduced-motion experience.

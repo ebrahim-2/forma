@@ -80,8 +80,8 @@
     )
     timings.home = elapsed()
     const cards = all('button[data-project]')
-    if (cards.length !== 6 || cards[0].dataset.project !== 'scale-lab')
-      throw Error('Expected the current project ahead of all five samples')
+    if (cards.length !== 8 || cards[0].dataset.project !== 'scale-lab')
+      throw Error('Expected the current project ahead of all seven samples')
     await wait(
       () => all('[data-project="scale-lab"] img').some((img) => img.complete && img.naturalWidth),
       'saved project thumbnail on Home',
@@ -122,12 +122,78 @@
     await click('Typography')
     await wait(() => el('.specTable tbody tr'), 'measured type scale')
     const typeStyles = all('.specTable tbody tr').length
+    await wait(
+      () => el('.specTable [data-font-status="Project font"] .specGlyph'),
+      'embedded type in a live specimen',
+    )
+    if (el('.specTable img')) throw Error('A screenshot was used for a type specimen')
+    await click('Google Fonts')
+    await click('Noto Kufi Arabic')
+    await wait(
+      () =>
+        el('.gfPaper textarea') &&
+        find('Use font') &&
+        !find('Use font').disabled &&
+        el('.gfPreview h3').textContent === 'Noto Kufi Arabic',
+      'offline Google font',
+    )
+    await click('Use font')
+    await wait(
+      () => all('.specTable [data-font-status="Google Fonts"]').length === typeStyles,
+      'Google type trial',
+    )
+    await click('Export font')
+    await wait(() => find('Show in Finder'), 'licensed font export')
+    await click('Clear choice')
+    await click('Icons & controls')
+    await wait(() => el('.specIcons svg[data-system-vector]'), 'actual project SVGs')
+    const vectorCount = all('.specIcons svg[data-system-vector]').length
+    if (el('.specIcons img, .specControl img')) throw Error('Raster image in Icons & controls')
+    await click('Original colors')
+    await click('Design lab')
+    await click('Review screens')
+    await wait(() => el('.labInventory'), 'local project review worker')
+    for (const [studio, action] of [
+      ['Brand', 'Export brand kit'],
+      ['Illustration', 'Export illustrations'],
+      ['Type', 'Export type'],
+      ['Motion', 'Export Rive'],
+    ]) {
+      await click(studio + ' studio')
+      await wait(() => find(action) && !find(action).disabled, action + ' ready')
+      await click(action)
+      await wait(() => find('Show in Finder') || el('.studioExport [role="alert"]'), action + ' receipt')
+      if (!find('Show in Finder')) throw Error(action + ' ' + el('.studioExport [role="alert"]').innerText)
+    }
+    await click('Icon studio')
+    for (const [label, first] of [
+      ['Hugeicons', 'home-01'],
+      ['Lucide', 'house'],
+      ['Tabler', 'home'],
+    ]) {
+      await click(label)
+      await wait(
+        () => {
+          const icon = el('.isGrid button[aria-label="' + first + '"] img')
+          return icon && icon.naturalWidth > 0
+        },
+        'offline ' + label + ' pack',
+      )
+    }
+    await click('Custom')
+    await wait(() => el('.isBoard'), 'custom icon grid')
     await click('Components')
     await click('All directions')
     await wait(() => el('[data-component="primary-action"]'), 'component library')
     el('[data-component="primary-action"]').click()
     await wait(() => all('[data-component-usage]').length === 9, 'component usage')
-    const designSystem = { sampled, typeStyles, primaryActionScreens: all('[data-component-usage]').length }
+    const designSystem = {
+      sampled,
+      typeStyles,
+      vectorCount,
+      googleFonts: true,
+      primaryActionScreens: all('[data-component-usage]').length,
+    }
     await more('Implementation status')
     await more('Checks')
     await click('Client review')

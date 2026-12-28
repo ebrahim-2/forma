@@ -1,3 +1,4 @@
+import { ManualCopy } from './Feedback'
 import { viewer } from './CodexStudio'
 import { useState } from 'react'
 import {
@@ -159,9 +160,7 @@ export function FramePanel({
             {copy === 'ok' ? <Check /> : <Copy />}
             {copy === 'ok' ? 'Copied' : 'Copy for Codex'}
           </button>
-          {copy === 'manual' && (
-            <textarea readOnly aria-label="Codex context" value={prompt} onFocus={(e) => e.target.select()} />
-          )}
+          {copy === 'manual' && <ManualCopy title="Codex context" value={prompt} />}
         </section>
         {!!state.next?.length && (
           <section>

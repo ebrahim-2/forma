@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "items": [
+    {
+      "path": "fraunces.woff2",
+      "kind": "font",
+      "subject": "Fraunces",
+      "source": "https://fonts.google.com/specimen/Fraunces",
+      "license": "SIL Open Font License 1.1 \u00b7 fraunces-OFL.txt",
+      "sha256": "e0c3b077573963b1176d35a37311a7b1485d0a2729a9f926c66b4141c8bbcc7f"
+    },
+    {
+      "path": "manrope.woff2",
+      "kind": "font",
+      "subject": "Manrope",
+      "source": "https://fonts.google.com/specimen/Manrope",
+      "license": "SIL Open Font License 1.1 \u00b7 manrope-OFL.txt",
+      "sha256": "8bd97e6bbbc1f602a8f791530eed1064c9a357d5731bbc76e3fc587fb068728f"
+    },
+    {
+      "path": "trail.css",
+      "kind": "style",
+      "subject": "Trail",
+      "source": "Forma Meridian sample",
+      "license": "Apache-2.0",
+      "sha256": "64e33f3a59db515964496c3034e5a8234e19fc3a54230956044c14bcacc10c32"
+    },
+    {
+      "path": "valley.svg",
+      "kind": "illustration",
+      "subject": "Valley",
+      "source": "Forma Meridian sample",
+      "license": "Apache-2.0",
+      "sha256": "19e10fa6d0d6ee11c0e173403fe9f10a5e4735aa9e3867ac6d097571a240f11f"
+    },
+    {
+      "path": "lake.svg",
+      "kind": "illustration",
+      "subject": "Lake",
+      "source": "Forma Meridian sample",
+      "license": "Apache-2.0",
+      "sha256": "6407bab04479639d321d47007ca60d3e31a62a50b79e094a9e1ad40c1a58de82"
+    }
+  ]
+}

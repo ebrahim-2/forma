@@ -104,7 +104,7 @@ async function inventory(src: Source, revision: string) {
 // Resolve each requested export in Forma's isolated build process. No project
 // script runs on the host. Only the imported set and approved packages exist
 // here, so imports cannot silently capture a donor application's private code.
-async function checkExports(src: Source, modules: [string, ComponentBinding][]) {
+export async function checkExports(src: Source, modules: [string, ComponentBinding][]) {
   if (!modules.length) return
   const files: Files = Object.create(null)
   const entry = 'ModuleProbe.tsx'

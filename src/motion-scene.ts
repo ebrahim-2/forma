@@ -30,6 +30,9 @@ const keyframe = z.strictObject({
 const layer = {
   ...pose,
   name,
+  input: name
+    .optional()
+    .describe('Animate this layer with an independent Boolean. Defaults to the scene input.'),
   keys: z
     .array(keyframe)
     .min(1)
@@ -72,9 +75,20 @@ export type Layer = Scene['layers'][number]
 export const channels = ['x', 'y', 'rotation', 'scaleX', 'scaleY', 'opacity', 'fill'] as const
 export type Channel = (typeof channels)[number]
 export const frames = (s: Scene) => Math.round(s.durationMs * 0.06)
+export const layerInput = (scene: Scene, layer: Layer) => layer.input ?? scene.input ?? 'active'
+export const inputs = (scene: Scene) => [
+  ...new Set([scene.input ?? 'active', ...scene.layers.map((layer) => layerInput(scene, layer))]),
+]
+
+export function stateNames(index: number) {
+  return ['Idle', 'On', 'Off'].map((state) => (index === 0 ? state : state + ' ' + (index + 1)))
+}
+
 export function validateScene(scene: Scene) {
   const names = new Set<string>()
-  let moves = false
+  const moves = new Set<string>()
+  const controls = inputs(scene)
+  if (controls.length > 4) throw Error('Use up to four independent inputs on a single artboard.')
   for (const layer of scene.layers) {
     if (names.has(layer.name)) throw Error('Duplicate layer name: ' + layer.name)
     names.add(layer.name)
@@ -87,10 +101,12 @@ export function validateScene(scene: Scene) {
         throw Error('Keyframes must increase and occupy separate frames at 60 fps: ' + layer.name)
       previous = frame
       if (!channels.some((c) => key[c] !== undefined)) throw Error('Empty keyframe: ' + layer.name)
-      if (channels.some((c) => key[c] !== undefined && key[c] !== initial(layer, c))) moves = true
+      if (channels.some((c) => key[c] !== undefined && key[c] !== initial(layer, c)))
+        moves.add(layerInput(scene, layer))
     }
   }
-  if (!moves) throw Error('Animate at least one property in a layer’s keys.')
+  for (const control of controls)
+    if (!moves.has(control)) throw Error('Animate at least one layer for the input “' + control + '”.')
   return scene
 }
 
@@ -98,9 +114,10 @@ export function initial(layer: Layer, channel: Channel) {
   return layer[channel] ?? (channel === 'rotation' ? 0 : 1)
 }
 
-export function still(scene: Scene, on: boolean) {
+export function still(scene: Scene, on: boolean | ReadonlySet<string>) {
   const parts = scene.layers.map((layer) => {
-    const p = on ? Object.assign({}, layer, ...(layer.keys ?? [])) : layer
+    const active = typeof on === 'boolean' ? on : on.has(layerInput(scene, layer))
+    const p = active ? Object.assign({}, layer, ...(layer.keys ?? [])) : layer
     const attrs = `fill="${p.fill}" opacity="${p.opacity ?? 1}" transform="translate(${p.x} ${p.y}) rotate(${p.rotation ?? 0}) scale(${p.scaleX ?? 1} ${p.scaleY ?? 1})"`
     if (layer.shape === 'polygon')
       return `<polygon points="${layer.points.map((pair) => pair.join(',')).join(' ')}" ${attrs}/>`

@@ -17,7 +17,7 @@ import zlib
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_APP = ROOT / 'src-tauri/target/release/bundle/macos/Forma.app'
-SAMPLES = {'roster', 'wayfare', 'service', 'field-notes', 'paper-post'}
+SAMPLES = {'roster', 'wayfare', 'service', 'field-notes', 'paper-post', 'relay', 'meridian'}
 # Generated fixtures are pinned separately from their editable inputs.
 BRIEF = '59d3e2bb450fac89865c3146c2a33088817a9ab860ae38e50b29d4f0bafd83e6'
 FDL_INPUT = '1623eff099eac22ea54d25ff3a038d9b8437ec2d92ad161d58ef14d4c91cec19'
@@ -163,7 +163,7 @@ def seed_check(seed):
     require(all(not p.is_symlink() for p in seed.rglob('*')), 'Unexpected link in seed')
     require({p.name for p in seed.iterdir()} == {'projects', 'previews', 'reports'}, 'Unexpected seed contents')
     for group in seed.iterdir():
-        require({p.name for p in group.iterdir()} == SAMPLES, 'Only the five examples may ship')
+        require({p.name for p in group.iterdir()} == SAMPLES, 'Only the seven examples may ship')
     for name in sorted(SAMPLES):
         project_dir = seed / 'projects' / name
         require({p.name for p in project_dir.iterdir()} == {'records.sqlite', 'history.git'},
@@ -357,7 +357,7 @@ def verify(folder, metadata, tag, tmp, publishing=False):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     subs = parser.add_subparsers(dest='mode', required=True)
-    for mode in ['local', 'package', 'notarize', 'verify', 'publish']:
+    for mode in ['local', 'package', 'notarize', 'verify', 'prerelease', 'publish']:
         sub = subs.add_parser(mode)
         sub.add_argument('--out', type=Path, required=True, help='Release folder outside the repository')
         if mode in ['local', 'package', 'notarize']:
@@ -368,7 +368,7 @@ def main():
             sub.add_argument('--identity', required=True)
             sub.add_argument('--profile', required=True)
             sub.add_argument('--confirm-notarize', required=True)
-        if mode == 'publish':
+        if mode in ['publish', 'prerelease']:
             sub.add_argument('--repo', required=True)
             sub.add_argument('--confirm-publish', required=True)
     args = parser.parse_args()
@@ -376,7 +376,8 @@ def main():
     metadata = project(tag)
     folder = args.out.resolve()
     require(ROOT not in [folder, *folder.parents], 'Choose a folder outside the checkout')
-    if args.mode == 'publish':
+    uploading = args.mode in ['publish', 'prerelease']
+    if uploading:
         require(re.fullmatch(r'[\w.-]+/[\w.-]+', args.repo)
                 and args.confirm_publish == args.repo + '@' + tag, 'Confirm OWNER/REPO@TAG')
     if args.mode == 'notarize':
@@ -384,13 +385,28 @@ def main():
                 and re.fullmatch(r'[\w .][\w .-]{0,127}', args.profile), 'Confirm tag, Developer ID and profile')
     with tempfile.TemporaryDirectory(prefix='forma-package-', dir=folder.parent) as d:
         tmp = Path(d)
-        if args.mode in ['verify', 'publish']:
-            info = verify(folder, metadata, tag, tmp, args.mode == 'publish')
-            if args.mode == 'publish':
+        if args.mode == 'verify' or uploading:
+            info = verify(folder, metadata, tag, tmp, publishing=args.mode == 'publish')
+            if uploading:
                 remote = run('gh', 'api', 'repos/' + args.repo + '/commits/' + tag, '--jq', '.sha')
                 require(remote == metadata[1], 'Remote tag mismatch')
-                run('gh', 'release', 'create', tag, '--repo', args.repo, '--verify-tag', '--generate-notes',
-                    '--title', 'Forma ' + tag, *sorted(folder.iterdir()))
+                flags = ['--generate-notes', '--title', 'Forma ' + tag]
+                if args.mode == 'prerelease':
+                    require(info['signature'] == 'local-adhoc' and info['architecture'] == 'arm64',
+                            'The preview channel expects a locally signed Apple silicon package')
+                    notes = (
+                        '**Developer preview for Apple silicon, macOS 13 or newer.** '
+                        'The ZIP is ad hoc signed. Apple has not notarized this app. '
+                        'macOS may block it. If so, use the browser setup or build from source.\n\n'
+                        'Try Meridian to compare three trail booking flows. Open Relay to follow a delayed '
+                        'launch. Explore light and dark modes, Quick actions, live SVGs and Google Fonts.\n\n'
+                        '[Requirements and setup](https://github.com/' + args.repo + '/blob/' + tag +
+                        '/README.md#quick-start) · [Interactive demo](https://ebrahim-2.github.io/forma/)'
+                    )
+                    flags = ['--prerelease', '--latest=false', '--title', 'Forma ' + tag +
+                             ' · Mac developer preview', '--notes', notes]
+                run('gh', 'release', 'create', tag, '--repo', args.repo, '--verify-tag',
+                    *flags, *sorted(folder.iterdir()))
         else:
             require(not folder.exists(), 'Choose an unused output folder')
             app = args.app.absolute()
@@ -411,7 +427,7 @@ def main():
             verify(stage, metadata, tag, tmp)
             require(metadata == project(tag) and not folder.exists(), 'Checkout or destination changed')
             stage.rename(folder)
-    print(json.dumps(dict(info, output=str(folder), verified=True, published=args.mode == 'publish'), indent=2))
+    print(json.dumps(dict(info, output=str(folder), verified=True, published=uploading), indent=2))
 
 
 if __name__ == '__main__':

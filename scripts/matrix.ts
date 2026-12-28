@@ -17,7 +17,7 @@ try {
   for (const id of samples) {
     const { revision } = await createSample(store, id)
     const source = store.source(id, revision)
-    const narrow = id === 'roster' ? 1024 : 320
+    const narrow = ['roster', 'relay'].includes(id) ? 1024 : 320
     const sizes: Omit<Target, 'key'>[] = [
       {},
       { fontScale: 1.5 },

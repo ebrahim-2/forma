@@ -1,0 +1,119 @@
+.loadState {
+  color: var(--soft);
+  font-size: 13px;
+  min-width: 0;
+}
+.loadState > span {
+  display: block;
+  margin-bottom: 10px;
+}
+.loadState > div {
+  display: grid;
+  gap: 14px;
+}
+.loadState.load-inline > div {
+  max-width: 160px;
+}
+.loadState.load-cards > div {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 22px;
+}
+.loadState.load-cards i {
+  aspect-ratio: 1.48;
+  border-radius: 16px;
+}
+.loadState.load-rows i {
+  height: 54px;
+  border-radius: 9px;
+}
+.loadState.load-inline i {
+  height: 4px;
+  border-radius: 8px;
+}
+.shimmer {
+  display: block;
+  background: linear-gradient(105deg, var(--rule) 34%, var(--surface-raised) 48%, var(--rule) 62%) 100% 0/260%
+    100%;
+  animation: formaLoad 1.65s ease-in-out infinite;
+}
+@keyframes formaLoad {
+  to {
+    background-position: -60% 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shimmer {
+    animation: none;
+    background: var(--rule);
+  }
+}
+.canvasImage[data-preview='saved']:empty {
+  background-color: var(--rule);
+}
+.feedbackProblem {
+  display: flex;
+  align-items: start;
+  gap: 10px;
+  padding: 14px;
+  background: var(--warning-bg);
+  border-radius: 10px;
+  color: var(--ink);
+  font-size: 13px;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  text-align: start;
+}
+.feedbackProblem > svg {
+  color: var(--warning);
+  flex: none;
+  margin-top: 1px;
+}
+.feedbackProblem > div {
+  flex: 1;
+}
+.feedbackProblem details {
+  color: var(--soft);
+  font-size: 12px;
+  margin-top: 6px;
+}
+.feedbackProblem p {
+  margin: 4px 0 0;
+  color: inherit;
+}
+.manualCopy {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  font-size: 12px;
+  color: var(--ink);
+  white-space: normal;
+}
+.manualCopy textarea {
+  width: 100%;
+  min-height: 64px;
+  resize: vertical;
+}
+.projectWait {
+  width: min(960px, 84%);
+  margin: 80px auto;
+}
+.projectWait .border {
+  margin-top: 8px;
+}
+.veil .loadState {
+  width: 78%;
+  text-align: center;
+}
+.imageWait {
+  padding: 8px 14px;
+  border-radius: 6px;
+}
+.specSource.measuring:before {
+  content: '';
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-right: 7px;
+  background: var(--blue);
+}

@@ -53,8 +53,8 @@ export function summarize(direction: Direction, els: ElementSample[]) {
   )
   const palette = [...new Set([...authored.map((a) => a.hex), ...surfaces.map((r) => r.item)])]
   const text = countBy(
-    els.filter((e) => e.label && e.size > 0 && e.tag !== 'svg'),
-    (e) => JSON.stringify([e.font, e.size, e.weight, e.line]),
+    els.filter((e) => e.specimen && e.size > 0 && e.tag !== 'svg'),
+    (e) => JSON.stringify([e.font, e.size, e.weight, e.line, e.style, e.spacing]),
   ).sort((a, b) => b.item.size - a.item.size)
   const sizes = (values: number[]) =>
     countBy(
@@ -68,7 +68,12 @@ export function summarize(direction: Direction, els: ElementSample[]) {
     (x) => x,
   )
   const controls = els.filter((e) => e.interactive)
-  const icons = els.filter((e) => e.tag === 'svg')
+  // Full-screen maps and charts are artwork, not icon specimens.
+  const icons = els.filter(
+    (e) =>
+      (e.tag === 'svg' || (e.tag === 'img' && e.vector)) &&
+      (Math.max(e.width, e.height) <= 160 || !!e.iconName),
+  )
   return { authored, surfaces, palette, text, space, radii, shadows, controls, icons }
 }
 export type Values = ReturnType<typeof summarize>

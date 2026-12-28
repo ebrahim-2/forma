@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "items": [
+    {
+      "path": "manrope.woff2",
+      "kind": "font",
+      "subject": "Manrope",
+      "source": "https://fonts.google.com/specimen/Manrope",
+      "license": "SIL Open Font License 1.1 · manrope-OFL.txt",
+      "sha256": "8bd97e6bbbc1f602a8f791530eed1064c9a357d5731bbc76e3fc587fb068728f"
+    },
+    {
+      "path": "styles.css",
+      "kind": "style",
+      "subject": "Presentation styles",
+      "source": "Forma · Relay sample",
+      "license": "Apache-2.0",
+      "sha256": "0cb53aa8325be9c1a3dfbea45885d7f07176d26d8ebf142ce352913dd05a3b43"
+    }
+  ]
+}

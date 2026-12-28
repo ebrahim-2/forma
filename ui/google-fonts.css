@@ -1,0 +1,278 @@
+.specTry > button {
+  height: 42px;
+  padding-inline: 16px;
+}
+.sheet.wide:has(.gfPicker) {
+  width: 924px;
+  max-height: 94dvh;
+  overflow: auto;
+}
+.sheet:has(.gfPicker) > section {
+  padding: 21px 24px 24px;
+}
+.sheet:has(.gfPicker) header {
+  padding: 0 0 16px;
+  margin: 0;
+  border-bottom: 1px solid var(--rule);
+}
+.gfPicker {
+  display: grid;
+  grid-template-columns: 302px 1fr;
+  height: min(562px, calc(94dvh - 108px));
+  min-height: 425px;
+  font-size: 14px;
+}
+.gfNavigation,
+.gfPreview {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding-top: 20px;
+}
+.gfNavigation {
+  border-right: 1px solid var(--rule);
+  padding-right: 18px;
+  gap: 12px;
+}
+.gfSearch,
+.gfFilters,
+.gfPreviewSettings,
+.gfActions,
+.gfTrialRow,
+.gfSwitch,
+.gfError,
+.gfPreviewSettings label,
+.gfPending {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.gfPicker select,
+.gfSearch {
+  font-size: 13px;
+  color: var(--ink);
+  border: 1px solid var(--rule);
+  background: var(--field);
+  height: 36px;
+  border-radius: 8px;
+  padding: 4px 8px;
+  min-width: 0;
+}
+.gfSearch {
+  height: 40px;
+  padding-left: 12px;
+  flex-shrink: 0;
+}
+.gfSearch:focus-within {
+  outline: 2px solid var(--blue);
+  outline-offset: 0;
+}
+.gfSearch > svg {
+  width: 16px;
+  color: var(--soft);
+}
+.gfSearch input {
+  background: transparent;
+  width: 100%;
+  min-width: 0;
+  flex: 1;
+  border: 0;
+  outline: none;
+  padding: 0;
+}
+.gfSearch button {
+  padding: 4px;
+}
+.gfFilters select {
+  flex: 1;
+}
+.gfPicker small,
+.gfTrial small,
+.gfHint p,
+.gfList p {
+  color: var(--soft);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.gfList {
+  flex: 1;
+  overflow-y: auto;
+  min-height: 0;
+  margin-left: -4px;
+  overscroll-behavior: contain;
+}
+.gfList button {
+  display: flex;
+  text-align: start;
+  justify-content: space-between;
+  width: 100%;
+  padding: 10px;
+  gap: 10px;
+}
+.gfList button:focus-visible {
+  outline-offset: -3px;
+}
+.gfList button span {
+  min-width: 0;
+  flex: 1;
+}
+.gfList button b,
+.gfList button small {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.gfList button b {
+  font-weight: 600;
+  font-size: 14px;
+}
+.gfList button small {
+  font-weight: 420;
+}
+.gfList button svg {
+  color: var(--muted-icon);
+}
+.gfList button[aria-pressed='true'],
+.gfPreviewSettings button[aria-pressed='true'] {
+  background: var(--tint);
+  color: var(--blue);
+}
+.gfList button[aria-pressed='true'] svg {
+  color: var(--blue);
+}
+.gfPreview {
+  padding-left: 24px;
+  gap: 15px;
+  min-width: 0;
+  overflow: auto;
+}
+.gfPreview h3 {
+  font-size: 22px;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+  margin: 0 0 3px;
+}
+.gfPreviewSettings label {
+  margin-left: auto;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.gfPreviewSettings input {
+  accent-color: var(--blue);
+  width: 124px;
+}
+.gfPending,
+.gfError {
+  flex: 1;
+  justify-content: center;
+  color: var(--soft);
+}
+.gfError {
+  flex-wrap: wrap;
+  align-content: center;
+}
+.gfError p {
+  width: 100%;
+  text-align: center;
+}
+.gfPaper {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 154px;
+  background: var(--canvas);
+  border-radius: 12px;
+  overflow: hidden;
+  position: relative;
+}
+.sheet .gfPicker .gfPaper textarea {
+  resize: none;
+  min-height: 0;
+  flex: 1;
+  line-height: 1.48;
+  padding: 21px 22px 8px;
+  margin: 0;
+  background: transparent;
+  border: 0;
+  outline-offset: -3px;
+  font-synthesis: none;
+  unicode-bidi: plaintext;
+}
+.gfPaper > div {
+  padding: 10px 22px 14px;
+  max-height: 75px;
+  font-size: 20px;
+  font-synthesis: none;
+  overflow: auto;
+  color: var(--soft);
+  user-select: text;
+}
+.gfPaper bdi {
+  margin-inline-start: 20px;
+}
+.gfHint p {
+  margin: 0;
+}
+.gfHint p.gfWarning,
+.specTable small.gfWarning {
+  display: block;
+  color: var(--warning);
+}
+.gfActions {
+  margin-top: auto;
+  padding-top: 16px;
+  border-top: 1px solid var(--rule);
+  justify-content: space-between;
+}
+.gfActions small {
+  max-width: 285px;
+}
+.gfActions button {
+  min-width: 112px;
+  min-height: 38px;
+}
+.gfTrial {
+  padding: 13px 16px;
+  background: var(--canvas);
+  border-radius: 10px;
+  margin-top: 13px;
+}
+.gfTrialRow {
+  margin-bottom: 7px;
+  align-items: flex-start;
+}
+.gfTrialRow > .studioExport {
+  margin-left: auto;
+  max-width: 50%;
+}
+.gfTrialRow > .studioExport .studioActions {
+  justify-content: flex-end;
+}
+.gfSwitch {
+  background: var(--hover);
+  border-radius: 9px;
+  padding: 3px;
+  gap: 3px;
+  min-width: 0;
+}
+.gfSwitch button {
+  font-size: 13px;
+  color: var(--soft);
+  font-weight: 570;
+  padding: 6px 10px;
+  border-radius: 7px;
+  overflow: hidden;
+  display: block;
+  text-overflow: ellipsis;
+}
+.gfSwitch button[aria-pressed='true'] {
+  color: var(--blue);
+  background: var(--surface-raised);
+  box-shadow: 0 1px 3px #24204210;
+}
+.gfClear {
+  color: var(--soft);
+  font-size: 12px;
+  min-height: 36px;
+}

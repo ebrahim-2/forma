@@ -1,3 +1,6 @@
+import { googleFonts } from '../src/google-font-catalog.ts'
+import { families } from '../src/icon-catalog.ts'
+import { iconPackDocument } from '../src/icon-packs.ts'
 import { build } from 'esbuild'
 import { copyFileSync, mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -16,6 +19,11 @@ await build({
   loader: { '.woff2': 'dataurl' },
   legalComments: 'eof',
 })
+writeFileSync(join(dist, 'google-fonts.json'), JSON.stringify(googleFonts))
+for (const face of ['sans', 'kufi'])
+  copyFileSync(join(base, 'fonts', face + '.ttf'), join(dist, 'type-' + face + '.ttf'))
+for (const family of families)
+  writeFileSync(join(dist, 'icons-' + family + '.json'), iconPackDocument(family))
 copyFileSync(join(base, 'ui/mark.svg'), join(dist, 'mark.svg'))
 writeFileSync(
   join(dist, 'index.html'),

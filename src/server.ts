@@ -1,3 +1,5 @@
+import { families } from './icon-catalog.ts'
+import { iconPackDocument } from './icon-packs.ts'
 import { actions, studioAction } from './studio-api.ts'
 import { nextFocus } from './bridge-store.ts'
 import { regular } from './store-history.ts'
@@ -147,6 +149,14 @@ export async function serve(store: Store, port = 4318) {
             secret +
             '"><title>Forma · Design review</title><link rel="icon" href="/mark.svg"><link rel="stylesheet" href="/main.css"></head><body><div id="root"></div><script src="/main.js" defer></script></body></html>',
         )
+      if (get && path === '/google-fonts.json')
+        return json(res, (await import('./google-font-catalog.ts')).googleFonts)
+      if (get && (path === '/type-sans.ttf' || path === '/type-kufi.ttf'))
+        return send(res, 200, 'font/ttf', readFileSync(join(base, 'fonts', path.slice(6))))
+      if (get && path.startsWith('/icons-')) {
+        const family = families.find((name) => path === '/icons-' + name + '.json')
+        if (family) return send(res, 200, 'application/json', iconPackDocument(family))
+      }
       if (get && path === '/mark.svg')
         return send(res, 200, 'image/svg+xml', readFileSync(join(base, 'ui/mark.svg')))
       if (get && ['/main.css', '/main.js'].includes(path))

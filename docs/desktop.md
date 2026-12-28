@@ -26,7 +26,7 @@ The desktop app and the authoring tools use a common local library. An agent onl
 
 ## Data and migration
 
-By default macOS stores the library in `~/Library/Application Support/dev.forma.studio/Library`. New installations copy the five example projects on first launch into a missing library. If a CLI session creates the library first, run `./skills/forma/scripts/forma seed` to add missing examples and `check` for any standalone examples without reports. Sera includes a managed invitation. Rechecking it requires a new assessment before presentation.
+By default macOS stores the library in `~/Library/Application Support/dev.forma.studio/Library`. New installations copy the seven example projects on first launch into a missing library. If a CLI session creates the library first, run `./skills/forma/scripts/forma seed` to add missing examples and `check` for any standalone examples without reports. Sera includes a managed invitation. Rechecking it requires a new assessment before presentation.
 
 ```sh
 F=./skills/forma/scripts/forma

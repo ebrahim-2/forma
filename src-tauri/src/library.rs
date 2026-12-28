@@ -330,6 +330,10 @@ impl Library {
                 | "draft"
                 | "proposals"
                 | "library"
+                | "studio-export"
+                | "google-font"
+                | "journey-lab"
+                | "product-review"
                 | "codex"
                 | "request-preview"
                 | "connection"
@@ -362,6 +366,37 @@ impl Library {
         }
         let rev = req.revision.as_deref().context("Missing revision")?;
         ensure!(revision(rev), "Invalid revision");
+        if req.action == "studio-reveal" {
+            ensure!(slug(id), "Invalid project");
+            let ticket = req
+                .payload
+                .as_ref()
+                .and_then(|p| p["ticket"].as_str())
+                .context("Missing ticket")?;
+            let ticket = uuid::Uuid::parse_str(ticket)?;
+            let folder = self
+                .root
+                .join("Studio exports")
+                .join(id)
+                .join(ticket.to_string());
+            ensure!(
+                folder.canonicalize()? == folder
+                    && folder
+                        .join("studio-receipt.json")
+                        .symlink_metadata()?
+                        .is_file(),
+                "Missing studio export"
+            );
+            #[cfg(target_os = "macos")]
+            ensure!(
+                std::process::Command::new("/usr/bin/open")
+                    .arg(&folder)
+                    .status()?
+                    .success(),
+                "Could not open studio folder"
+            );
+            return Ok(json!({"data":true}));
+        }
         if req.action == "export-review" {
             return crate::client_review::save(
                 self,

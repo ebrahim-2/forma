@@ -1,0 +1,272 @@
+{
+  "id": "relay",
+  "name": "Relay",
+  "brief": "Follow a fictional satellite launch. When weather closes the first launch window, find the replacement time and set a simulated viewing reminder.",
+  "product": {
+    "mode": "new",
+    "audience": "Space fans planning a watch party across time zones",
+    "outcome": "Keep the right launch and reminder times when the schedule changes.",
+    "thesis": "Keep the mission and its projected path in view while the viewing window changes.",
+    "requirements": [
+      {
+        "id": "weather",
+        "statement": "Explain a delay, retain the chosen time zone and replace every affected time.",
+        "acceptance": "Switch to Eastern, follow the launch, inspect the hold and choose a replacement. Confirm the reminder is scheduled 15 minutes before launch in the simulated schedule.",
+        "targets": [
+          "flight/ready",
+          "flight/hold",
+          "flight/window",
+          "flight/saved"
+        ]
+      }
+    ],
+    "decisions": [
+      {
+        "id": "simulated",
+        "choice": "Use a simulated schedule and mark it throughout the flow.",
+        "reason": "Reviewers can practice a delay and retry without contacting a service or granting notification access.",
+        "requirements": [
+          "weather"
+        ],
+        "targets": [
+          "flight/ready",
+          "flight/saved"
+        ]
+      }
+    ]
+  },
+  "platforms": [
+    "web"
+  ],
+  "directions": [
+    {
+      "id": "orbit",
+      "name": "Orbit",
+      "rationale": "A mission globe anchors the flight. A single changing action leads from tracking the launch through a weather delay to a replacement window.",
+      "accent": "#75ecfd",
+      "start": "flight/ready",
+      "tokens": {
+        "ink": "#f2f7fb",
+        "canvas": "#070c11",
+        "signal": "#75ecfd",
+        "hold": "#ffc377",
+        "label": "#a9b8c7",
+        "radius": "8px"
+      },
+      "width": 1360,
+      "height": 850
+    }
+  ],
+  "scenarios": [
+    "Switch from UTC to Eastern. Follow Aster 07, review the weather hold, then set a reminder for the next window.",
+    "Change the time zone while reviewing a saved reminder. Remove the reminder and restart."
+  ],
+  "screens": [
+    {
+      "id": "flight",
+      "name": "Aster 07",
+      "direction": "orbit",
+      "flow": "Follow the launch",
+      "components": [
+        "flight-clock",
+        "globe",
+        "sequence",
+        "zone"
+      ],
+      "requiredStates": [
+        "ready",
+        "hold",
+        "window",
+        "saved"
+      ],
+      "states": [
+        {
+          "id": "ready",
+          "name": "Countdown",
+          "goal": "Check the planned launch and choose a viewing time zone.",
+          "next": [
+            {
+              "action": "Follow launch",
+              "to": "flight/hold",
+              "outcome": "Read the simulated weather update."
+            }
+          ],
+          "steps": [
+            {
+              "click": "[data-id=eastern]"
+            },
+            {
+              "click": "[data-id=follow]"
+            },
+            {
+              "expect": "[data-id=hold]"
+            },
+            {
+              "expect": "[data-id=eastern][aria-pressed=true]"
+            }
+          ]
+        },
+        {
+          "id": "hold",
+          "name": "Weather hold",
+          "goal": "Understand why the countdown stopped and find a new window.",
+          "next": [
+            {
+              "action": "View next window",
+              "to": "flight/window"
+            },
+            {
+              "action": "Restart",
+              "to": "flight/ready"
+            }
+          ],
+          "steps": [
+            {
+              "click": "[data-id=next]"
+            },
+            {
+              "expect": "[data-id=window]"
+            }
+          ]
+        },
+        {
+          "id": "window",
+          "name": "Next window",
+          "goal": "Review the next launch date and choose whether to add a reminder.",
+          "next": [
+            {
+              "action": "Set reminder",
+              "to": "flight/saved"
+            },
+            {
+              "action": "Restart",
+              "to": "flight/ready"
+            }
+          ],
+          "steps": [
+            {
+              "click": "[data-id=remind]"
+            },
+            {
+              "expect": "[data-id=saved]"
+            }
+          ]
+        },
+        {
+          "id": "saved",
+          "name": "Reminder set",
+          "goal": "Check the local simulation and remove the reminder if plans change.",
+          "next": [
+            {
+              "action": "Remove reminder",
+              "to": "flight/window"
+            },
+            {
+              "action": "Restart",
+              "to": "flight/ready"
+            }
+          ],
+          "steps": [
+            {
+              "click": "[data-id=remove]"
+            },
+            {
+              "expect": "[data-id=window]"
+            },
+            {
+              "click": "[data-id=restart]"
+            },
+            {
+              "expect": "[data-id=ready]"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "library": {
+    "tokens": {
+      "canvas": {
+        "group": "Surface",
+        "description": "The night background stays constant from launch through confirmation."
+      },
+      "signal": {
+        "group": "Status",
+        "description": "Cyan identifies a planned trajectory and the action to continue."
+      },
+      "hold": {
+        "group": "Status",
+        "description": "Amber pairs with a dashed path and a written reason when a window closes."
+      }
+    },
+    "components": {
+      "flight-clock": {
+        "summary": "A relative countdown becomes a dated time when a new launch window opens.",
+        "usage": "Keep the zone suffix beside the time. Explain the next action below the clock.",
+        "accessibility": "Announce changes to the whole time and message together.",
+        "variants": [
+          {
+            "name": "Countdown",
+            "description": "Time until liftoff, with the full date below.",
+            "key": "flight/ready",
+            "anchor": "flight-clock"
+          },
+          {
+            "name": "Hold",
+            "description": "Pause at the final poll and give a weather update.",
+            "key": "flight/hold",
+            "anchor": "flight-clock"
+          },
+          {
+            "name": "Rescheduled",
+            "description": "Display the new date and the reminder offset.",
+            "key": "flight/window",
+            "anchor": "flight-clock"
+          },
+          {
+            "name": "Confirmed",
+            "description": "Lead with the reminder time and repeat the liftoff time below.",
+            "key": "flight/saved",
+            "anchor": "flight-clock"
+          }
+        ]
+      },
+      "globe": {
+        "summary": "An illustrated Atlantic view with the proposed flight path.",
+        "variants": [
+          {
+            "name": "Planned",
+            "description": "A solid route connects the pad to low Earth orbit.",
+            "key": "flight/ready",
+            "anchor": "globe"
+          },
+          {
+            "name": "Paused",
+            "description": "A dashed amber route indicates an interruption.",
+            "key": "flight/hold",
+            "anchor": "globe"
+          }
+        ]
+      },
+      "sequence": {
+        "summary": "Five milestones use time relative to liftoff.",
+        "usage": "Only mark completed milestones. Clear progress for a future window."
+      },
+      "zone": {
+        "summary": "UTC and Eastern toggle the times throughout this flight.",
+        "accessibility": "Announce the active choice using aria-pressed."
+      }
+    },
+    "patterns": [
+      {
+        "name": "Weather recovery",
+        "guidance": "Stop the clock, explain the interruption and preserve the viewer’s time zone in the new window.",
+        "keys": [
+          "flight/hold",
+          "flight/window",
+          "flight/saved"
+        ]
+      }
+    ]
+  }
+}

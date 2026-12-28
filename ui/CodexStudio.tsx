@@ -1,3 +1,4 @@
+import { Loading, Problem } from './Feedback'
 import { useEffect, useRef, useState } from 'react'
 import {
   ArrowRight,
@@ -5,7 +6,6 @@ import {
   ChevronRight,
   Copy,
   CornerUpLeft,
-  LoaderCircle,
   Moon,
   RotateCcw,
   Send,
@@ -37,19 +37,10 @@ function request(s: Snapshot, name: string, body: unknown = {}) {
 }
 const errorText = (e: unknown) => (e instanceof Error ? e.message : 'Could not complete the request.')
 function Issue({ error }: { error: string }) {
-  return error ? (
-    <p role="alert" className="codexIssue">
-      {error}
-    </p>
-  ) : null
+  return error ? <Problem error={error} action="Complete the Codex request" /> : null
 }
 function Working({ message }: { message: string }) {
-  return (
-    <div className="codexBusy" role="status">
-      <LoaderCircle className="spin" />
-      {message}
-    </div>
-  )
+  return <Loading label={message} />
 }
 
 function Setup({ s, set, say, choose, refresh }: Props) {
@@ -58,15 +49,20 @@ function Setup({ s, set, say, choose, refresh }: Props) {
     [busy, wait] = useState('')
   const [log, record] = useState<ReturnType<typeof status>['requests']>([])
   const [copy, rename] = useState(s.project.name.slice(0, 80) + ' copy')
+  const [logError, report] = useState('')
+  function recent() {
+    report('')
+    request(s, 'proposals')
+      .then((r) => record(r.requests))
+      .catch((e) => report(errorText(e)))
+  }
   function check() {
     fail('')
     connected(undefined)
     request(s, 'connection')
       .then(connected)
       .catch((e) => fail(errorText(e)))
-    request(s, 'proposals')
-      .then((r) => record(r.requests))
-      .catch(() => {})
+    recent()
   }
   useEffect(check, [])
   async function fork(example?: string) {
@@ -119,7 +115,7 @@ function Setup({ s, set, say, choose, refresh }: Props) {
           <p>{link?.issue}</p>
         )}
         <Issue error={error} />
-        {!link?.connected && (
+        {!link?.connected && (link || error) && (
           <>
             <p>
               Open <b>Connect Forma.command</b> in the Forma source folder to set up authoring on this Mac.
@@ -146,6 +142,7 @@ function Setup({ s, set, say, choose, refresh }: Props) {
           plan. Comments stay on this Mac. To unlink the desktop tools, open Disconnect Forma.command in the
           source folder.
         </small>
+        {logError && <Problem error={logError} action="Load recent changes" retry={recent} />}
         {!!relevant.length && <h3>Recent changes</h3>}
         {relevant.map((r) => (
           <button
@@ -163,7 +160,7 @@ function Setup({ s, set, say, choose, refresh }: Props) {
             <ChevronRight />
           </button>
         ))}
-        {['wayfare', 'service', 'roster', 'paper-post'].includes(s.project.id) && (
+        {['wayfare', 'service', 'roster', 'paper-post', 'meridian', 'relay'].includes(s.project.id) && (
           <>
             <h3>Practice on a copy</h3>
             <div className="row">
@@ -305,7 +302,10 @@ function Ask({ s, set, target, say }: Props & { target: Target }) {
         share(undefined)
         preview(undefined)
         fail('')
-      } else set()
+      } else {
+        set()
+        say('Request cancelled. The saved design is unchanged.')
+      }
     } catch (e) {
       fail(errorText(e))
     }
@@ -472,10 +472,10 @@ function Ask({ s, set, target, say }: Props & { target: Target }) {
                 <button
                   className="border"
                   onClick={() =>
-                    navigator.clipboard
-                      .writeText(prompt)
+                    Promise.resolve()
+                      .then(() => navigator.clipboard.writeText(prompt))
                       .then(() => copy(true))
-                      .catch(() => fail('Select the text and press ⌘C.'))
+                      .catch(() => fail('Clipboard unavailable. Select the text and press ⌘C or Ctrl+C.'))
                   }
                 >
                   {copied ? <Check /> : <Copy />} {copied ? 'Copied' : 'Copy request'}

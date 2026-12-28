@@ -1,15 +1,10 @@
 .sysComponents {
-  --sc-ink: #20222d;
-  --sc-muted: #64687a;
-  --sc-rule: #e3e5ec;
-  --sc-accent: #503ce1;
-  --sc-tint: #f0edff;
   display: grid;
   grid-template-columns: clamp(215px, 23%, 260px) minmax(0, 1fr);
   column-gap: clamp(22px, 2.4%, 32px);
   align-items: start;
-  color: var(--sc-ink);
-  background: #fff;
+  color: var(--ink);
+  background: var(--surface);
   font:
     14px/1.45 'DM Sans Variable',
     system-ui,
@@ -17,11 +12,11 @@
   overflow-wrap: anywhere;
 }
 .sysComponents :is(p, small) {
-  color: var(--sc-muted);
+  color: var(--soft);
 }
 .sysComponents :is(button, input, select):focus-visible,
 .sysComponents summary:focus-visible {
-  outline: 2px solid var(--sc-accent);
+  outline: 2px solid var(--blue);
   outline-offset: 2px;
 }
 .sysComponents h4 {
@@ -34,7 +29,7 @@
   position: sticky;
   top: 0;
   padding-right: 16px;
-  border-right: 1px solid var(--sc-rule);
+  border-right: 1px solid var(--rule);
   max-height: calc(100vh - 215px);
   display: flex;
   flex-direction: column;
@@ -45,32 +40,32 @@
   gap: 3px;
   padding: 3px;
   border-radius: 9px;
-  background: #f3f4f8;
+  background: var(--hover);
   margin-bottom: 12px;
 }
 .sysComponents .scScope button {
   border-radius: 7px;
   padding: 5px;
-  color: var(--sc-muted);
+  color: var(--soft);
   font-size: 12.5px;
 }
 .sysComponents .scScope [aria-pressed='true'] {
-  color: var(--sc-ink);
-  background: white;
+  color: var(--ink);
+  background: var(--surface-raised);
   box-shadow: 0 1px 4px #21243923;
 }
 .sysComponents .scSearch {
   display: flex;
   align-items: center;
   gap: 8px;
-  border: 1px solid #d7d9e2;
+  border: 1px solid var(--field-border);
   border-radius: 8px;
   padding: 0 8px 0 10px;
-  color: var(--sc-muted);
+  color: var(--soft);
 }
 .sysComponents .scSearch:focus-within {
-  border-color: var(--sc-accent);
-  box-shadow: 0 0 0 2px var(--sc-tint);
+  border-color: var(--blue);
+  box-shadow: 0 0 0 2px var(--tint);
 }
 .sysComponents .scSearch svg {
   flex: none;
@@ -82,14 +77,14 @@
   flex: 1;
   min-width: 0;
   font-size: 13px;
-  color: var(--sc-ink);
+  color: var(--ink);
   background: transparent;
 }
 .sysComponents .scSearch input::-webkit-search-cancel-button {
   display: none;
 }
 .sysComponents .scSearch input::placeholder {
-  color: var(--sc-muted);
+  color: var(--soft);
 }
 .sysComponents .scSearch button {
   padding: 3px;
@@ -97,7 +92,7 @@
 .sysComponents .scLegend {
   display: flex;
   justify-content: space-between;
-  color: var(--sc-muted);
+  color: var(--soft);
   font-weight: 550;
   font-size: 12px;
   padding: 18px 9px 8px;
@@ -123,7 +118,7 @@
   border-radius: 7px;
 }
 .sysComponents .scIndex svg {
-  color: var(--sc-muted);
+  color: var(--soft);
 }
 .sysComponents .scIndex button span {
   flex: 1;
@@ -139,8 +134,8 @@
 }
 .sysComponents .scIndex [aria-pressed='true'],
 .sysComponents .scVariants [aria-pressed='true'] {
-  color: var(--sc-accent);
-  background: var(--sc-tint);
+  color: var(--blue);
+  background: var(--tint);
   font-weight: 650;
 }
 .sysComponents .scIndex [aria-pressed='true'] :is(small, svg) {
@@ -170,26 +165,26 @@
 }
 .sysComponents .scTitle > span {
   font-size: 13px;
-  color: var(--sc-muted);
+  color: var(--soft);
 }
 .sysComponents .scActions {
   margin-left: auto;
 }
 .sysComponents .scActions button {
   padding: 7px 10px;
-  border: 1px solid var(--sc-rule);
+  border: 1px solid var(--rule);
   border-radius: 8px;
-  color: var(--sc-ink);
+  color: var(--ink);
   font-size: 13px;
   gap: 6px;
 }
 .sysComponents .scActions button:last-child {
-  background: var(--sc-accent);
-  color: white;
-  border-color: var(--sc-accent);
+  background: var(--accent-bg);
+  color: var(--on-accent);
+  border-color: transparent;
 }
 .sysComponents .scActions button:last-child:hover {
-  background: #4030b7;
+  background: var(--accent-hover);
 }
 .sysComponents .scSummary {
   max-width: 78ch;
@@ -206,10 +201,10 @@
 }
 .sysComponents .scPreview {
   align-self: start;
-  background-color: #f6f7fa;
-  background-image: radial-gradient(circle, #dbdde6 0.8px, transparent 1px);
+  background-color: var(--canvas);
+  background-image: radial-gradient(circle, var(--grid-dot) 0.8px, transparent 1px);
   background-size: 15px 15px;
-  border: 1px solid var(--sc-rule);
+  border: 1px solid var(--rule);
   border-radius: 10px;
   position: relative;
   overflow: hidden;
@@ -223,8 +218,8 @@
 .sysComponents .scPreview .scScope {
   margin: 14px auto 0;
   grid-template-columns: repeat(2, 1fr);
-  border: 1px solid var(--sc-rule);
-  background: #edf0f5;
+  border: 1px solid var(--rule);
+  background: var(--hover);
 }
 .sysComponents .scViewport {
   flex: 1;
@@ -239,9 +234,9 @@
   margin: 0 0 15px;
   padding: 2px 7px;
   border-radius: 5px;
-  background: white;
-  border: 1px solid var(--sc-rule);
-  color: #46495b;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  color: var(--subtle);
   font-variant-numeric: tabular-nums;
 }
 .sysComponents .scFrame {
@@ -265,7 +260,7 @@
 }
 .sysComponents .scBounds {
   position: absolute;
-  outline: 4px solid var(--sc-accent);
+  outline: 4px solid var(--blue);
   outline-offset: 2px;
   box-shadow:
     0 0 0 2px white,
@@ -278,7 +273,7 @@
 .sysComponents .scContext > div + div {
   margin-top: 18px;
   padding-top: 17px;
-  border-top: 1px solid var(--sc-rule);
+  border-top: 1px solid var(--rule);
 }
 .sysComponents .scContext select {
   width: 100%;
@@ -300,18 +295,18 @@
 }
 .sysComponents .scVariants button {
   padding: 5px 9px;
-  border: 1px solid var(--sc-rule);
+  border: 1px solid var(--rule);
   border-radius: 7px;
   white-space: normal;
   min-width: 0;
 }
 .sysComponents .scVariants [aria-pressed='true'] {
-  border-color: #c7bffa;
+  border-color: var(--accent-border);
 }
 .sysComponents .scMeta {
   margin-top: 12px;
   gap: 6px;
-  color: var(--sc-muted);
+  color: var(--soft);
   font-size: 12.5px;
 }
 .sysComponents .scContext ol {
@@ -320,11 +315,11 @@
 }
 .sysComponents .scContext li {
   font-size: 13px;
-  color: var(--sc-muted);
+  color: var(--soft);
   padding-left: 4px;
 }
 .sysComponents .scContext li::marker {
-  color: var(--sc-accent);
+  color: var(--blue);
   font-weight: 600;
 }
 .sysComponents .scContext li + li {
@@ -338,19 +333,19 @@
   grid-template-columns: minmax(126px, 19%) minmax(0, 1fr);
   gap: 18px;
   padding: 14px 0;
-  border-top: 1px solid var(--sc-rule);
+  border-top: 1px solid var(--rule);
 }
 .sysComponents .scGuidance dt {
   font-weight: 650;
 }
 .sysComponents .scGuidance dd {
   margin: 0;
-  color: #505465;
+  color: var(--subtle);
   line-height: 1.55;
   max-width: 80ch;
 }
 .sysComponents .scCode {
-  border-top: 1px solid var(--sc-rule);
+  border-top: 1px solid var(--rule);
 }
 .sysComponents .scCode summary {
   padding: 14px 0;
@@ -359,19 +354,19 @@
 .sysComponents .scCode pre {
   margin: 0 0 14px;
   padding: 15px;
-  background: #f6f7fa;
-  border: 1px solid var(--sc-rule);
+  background: var(--canvas);
+  border: 1px solid var(--rule);
   border-radius: 8px;
   overflow: auto;
   max-height: 330px;
 }
 .sysComponents .scCode code {
   font-size: 13px;
-  color: var(--sc-ink);
+  color: var(--ink);
   line-height: 1.65;
 }
 .sysComponents .scUsage {
-  border-top: 1px solid var(--sc-rule);
+  border-top: 1px solid var(--rule);
   padding-top: 15px;
 }
 .sysComponents .scUsage > div {
@@ -389,7 +384,7 @@
 }
 .sysComponents .scNext button {
   width: 100%;
-  color: var(--sc-accent);
+  color: var(--blue);
   padding: 7px 5px;
 }
 .sysComponents :is(.scUsage, .scNext) button span {
@@ -397,11 +392,11 @@
   min-width: 0;
 }
 .sysComponents :is(.scUsage, .scNext) svg {
-  color: var(--sc-muted);
+  color: var(--soft);
 }
 .sysComponents :is(.scUsage, .scNext) button:hover {
-  background: var(--sc-tint);
-  color: var(--sc-accent);
+  background: var(--tint);
+  color: var(--blue);
 }
 .sysComponents :is(.scUsage, .scNext) button:hover svg {
   color: inherit;
@@ -415,6 +410,6 @@
   text-align: center;
 }
 .sysComponents .scEmpty svg {
-  color: var(--sc-muted);
+  color: var(--soft);
   margin-bottom: 5px;
 }

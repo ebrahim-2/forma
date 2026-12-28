@@ -1,3 +1,4 @@
+import { ManualCopy } from './Feedback'
 import { useState } from 'react'
 import {
   ArrowRight,
@@ -163,9 +164,7 @@ function Continue({ id }: { id: string }) {
         {state === 'copied' ? <Check /> : <Copy />}
         {state === 'copied' ? 'Copied for Codex' : 'Copy for Codex'}
       </button>
-      {state === 'manual' && (
-        <textarea aria-label="Resume prompt" readOnly value={text} onFocus={(e) => e.target.select()} />
-      )}
+      {state === 'manual' && <ManualCopy title="Resume prompt" value={text} />}
     </>
   )
 }
@@ -186,9 +185,7 @@ export function Activity({ s, present, go }: Props) {
         <p className="activityIntro">See what Codex researched, designed and tested for this project.</p>
         <h2>Recent work</h2>
         {entries.length === 0 && (
-          <p className="noActivity">
-            No updates yet. Continue this project in Codex to see its work here.
-          </p>
+          <p className="noActivity">No updates yet. Continue this project in Codex to see its work here.</p>
         )}
         {entries.slice(0, limit).map((entry) => {
           const [title, Icon] = labels[entry.data.kind]

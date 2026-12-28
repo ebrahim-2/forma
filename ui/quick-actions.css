@@ -1,0 +1,49 @@
+.quickActions {
+  display: grid;
+  gap: 10px;
+}
+.quickActions [role='listbox'] {
+  max-height: min(43vh, 390px);
+  overflow: auto;
+}
+.quickActions [role='option'] {
+  width: 100%;
+  justify-content: start;
+  gap: 12px;
+  padding-block: 10px;
+}
+.quickActions [role='option'][aria-selected='true'] {
+  background: var(--tint);
+  color: var(--blue);
+}
+.quickActions small {
+  color: var(--soft);
+  font-size: 12px;
+}
+.quickActions button small {
+  margin-inline-start: auto;
+}
+.actionsEmpty {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-block: 16px;
+}
+.actions .icon {
+  flex: none;
+}
+.moreChoices .menuHeading {
+  display: block;
+  font-size: 11px;
+  color: var(--soft);
+  font-weight: 650;
+  margin: 6px 10px 3px;
+}
+.quickActions input {
+  min-height: 40px;
+  padding: 8px 12px;
+  background: var(--field);
+  border: 1px solid var(--field-border);
+  border-radius: 8px;
+  color: var(--ink);
+}

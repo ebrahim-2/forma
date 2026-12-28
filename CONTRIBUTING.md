@@ -39,3 +39,19 @@ FORMA_CANVAS_ENGINE=webkit node --import tsx --test tests/canvas-release.test.ts
 Keep each PR focused. Explain what changed, list the checks you ran and flag anything untested. For visible changes, include a small screenshot using fictional data. Leave local libraries, exports, credentials and build products out of the commit.
 
 The [CI workflow](.github/workflows/ci.yml) runs quick checks on Linux. The macOS suite follows on pull requests, public main pushes, version tags and manual runs. Only version tags produce temporary packages for review. Publishing is a separate [maintainer step](docs/release.md).
+
+## Find your first change
+
+| Area | Start here | Focused check |
+| --- | --- | --- |
+| Home, keyboard access or denied permissions | [Home](ui/Home.tsx), [Quick actions](ui/QuickActions.tsx), [feedback](ui/Feedback.tsx) | `node --import tsx --test tests/{home-guide,quick-actions,feedback}.test.ts` |
+| Canvas navigation | [Canvas](ui/Canvas.tsx), [camera](ui/canvas-camera.ts) | `node --import tsx --test tests/canvas-release.test.ts` |
+| An interactive example | [Meridian](examples/meridian/), [Relay](examples/relay/) | `npm run matrix` with an isolated library |
+| A Codex operation | [CLI](src/cli.ts), [MCP](src/mcp.ts), [skill](skills/forma/SKILL.md) | `node --import tsx --test tests/codex-studio.test.ts` |
+| Static website | [HTML, CSS and JS](site/), [website checks](scripts/site-check.mjs) | `npm run site:check` |
+
+For web-only edits, serve the static directory with `python3 -m http.server 8080 --bind 127.0.0.1 --directory site`. No app build or account is required. The [Pages workflow](.github/workflows/pages.yml) publishes only the contents of that directory on changes merged to main. Keep links relative to the project site. Confirm the Mac download target and use only English captures from an isolated example library.
+
+Add a high-value test with your change. For example, reproduce a denied clipboard in a test context, prove the text remains selectable and check that the project revision has not changed. Run `npm run doctor` for a disposable sample render before debugging setup problems.
+
+Fork the repository, branch from main and open a pull request against `ebrahim-2/forma`. You can contribute to the React studio, examples and docs without signing credentials. Changes to the Rust host should pass `cargo fmt --manifest-path src-tauri/Cargo.toml --check` and the desktop checks above. Include asset origins and licenses with new artwork, fonts or icon sets.

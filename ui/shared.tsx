@@ -1,7 +1,8 @@
+import { Loading } from './Feedback'
 import { useState, useEffect, useRef } from 'react'
 import type { Project, Direction, Anchor, Target } from '../src/types'
 import type { Summary } from '../src/store-types'
-import { X, Check, CircleAlert, LoaderCircle } from 'lucide-react'
+import { X, Check, CircleAlert } from 'lucide-react'
 
 export type Case = {
   key: string
@@ -102,7 +103,15 @@ export function Picture({
   if (url && !failed) return <img src={url} alt={alt} onError={() => setFailed(true)} />
   return (
     <span className="imageEmpty">
-      {!failed && file ? <LoaderCircle className="spin" /> : failed ? 'Image unavailable' : 'No snapshot'}
+      {!failed && (file || hash) ? (
+        <span className="shimmer imageWait" role="status">
+          Loading preview…
+        </span>
+      ) : failed ? (
+        'Image unavailable'
+      ) : (
+        'No snapshot'
+      )}
     </span>
   )
 }
@@ -127,7 +136,10 @@ export function Layer({
     <dialog
       className={wide ? 'sheet wide' : 'sheet'}
       ref={ref}
-      onCancel={close}
+      onCancel={(event) => {
+        event.preventDefault()
+        close()
+      }}
       aria-label={title}
       onClick={(e) => {
         if (e.target === ref.current) close()
@@ -311,7 +323,7 @@ export function Device({
         />
         {!ready && !error && (
           <div className="veil">
-            <LoaderCircle className="spin" />
+            <Loading label="Loading preview…" layout="rows" />
           </div>
         )}
         {error && (

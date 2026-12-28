@@ -30,7 +30,7 @@
 }
 .explanation .summary {
   font-size: 17px;
-  color: #343746;
+  color: var(--ink);
 }
 .productDetails {
   display: grid;
@@ -49,14 +49,14 @@
 .productDetails dd {
   margin: 0;
   line-height: 1.52;
-  color: #50566a;
+  color: var(--subtle);
 }
 .specLine {
   border-top: 1px solid var(--rule);
   font-size: 14px;
 }
 .specLine[open] summary {
-  color: #4b37b7;
+  color: var(--blue);
 }
 .specLine summary::-webkit-details-marker {
   display: none;
@@ -96,7 +96,7 @@
   font-size: 12px;
   font-weight: 560;
   padding: 5px 8px;
-  background: #f1f3f8;
+  background: var(--hover);
   white-space: normal;
   text-align: left;
 }
@@ -134,7 +134,7 @@
   flex: none;
 }
 .reviewNotes .finished {
-  color: #10684a;
+  color: var(--success);
   font-size: 13px;
 }
 .reviewNotes .finished svg {
@@ -145,7 +145,7 @@
   flex-wrap: wrap;
   column-gap: 16px;
   row-gap: 4px;
-  color: #555b71;
+  color: var(--subtle);
   font-size: 13px;
   margin-block: 12px;
 }
@@ -162,7 +162,7 @@
 .finding > svg {
   width: 16px;
   height: 16px;
-  color: #956204;
+  color: var(--warning);
   margin-top: 3px;
 }
 .reviewNotes small {

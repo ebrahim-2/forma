@@ -1,0 +1,350 @@
+@font-face {
+  font-family: DM;
+  src: url(dm.woff2) format("woff2");
+  font-weight: 100 1000;
+  font-display: swap;
+}
+@font-face {
+  font-family: Fraunces;
+  src: url(fraunces.woff2) format("woff2");
+  font-display: swap;
+}
+
+:root {
+  --ink: #1b1b29;
+  --text: #515269;
+  --accent: #513dee;
+  --tint: #eeecff;
+  --line: #dfdfe9;
+  font: 17px/1.55 DM, sans-serif;
+  color: var(--ink);
+  background: #fff;
+  -webkit-font-smoothing: antialiased;
+}
+
+*, *::before, *::after { box-sizing: border-box }
+body, h1, h2, h3, p, figure, fieldset, legend, pre { margin: 0 }
+p { color: var(--text) }
+button { font: inherit; color: inherit; border: 0; cursor: pointer }
+img { display: block; max-width: 100%; height: auto }
+svg { width: 1.15em; height: 1.15em; flex: none; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; vertical-align: middle }
+.symbols, [hidden] { display: none !important }
+a { text-decoration: none; color: inherit }
+a:hover { color: var(--accent) }
+:focus-visible { outline: 3px solid #674afb; outline-offset: 4px }
+.visually-hidden, .skip:not(:focus) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
+.skip:focus { position: absolute; top: 12px; left: 12px; color: white; background: var(--accent); padding: 12px }
+.wrap { width: min(89%, 1360px); margin-inline: auto }
+header, nav, .actions, footer { display: flex; align-items: center }
+header, footer { font-size: .9rem; font-weight: 580 }
+header { min-height: 92px; justify-content: space-between }
+.brand { display: inline-flex; align-items: center; gap: 8px; color: var(--ink); font-weight: 735; font-size: 1.65rem; letter-spacing: -.055em; line-height: 1 }
+nav, footer { gap: clamp(20px, 2.7vw, 48px) }
+nav svg, footer svg, .source svg { width: 1em; height: 1em; transform: translateY(-1px) }
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 14px 22px;
+  background: var(--accent);
+  color: #fff;
+  font-weight: 615;
+  border-radius: 11px;
+  line-height: 1.4;
+  letter-spacing: -.018em;
+}
+.button:hover { background: #3f28d9; color: #fff }
+.dark { background: var(--ink); padding: 11px 18px }
+
+.hero {
+  min-height: min(84vh, 860px);
+  display: grid;
+  grid-template-columns: 40fr 56fr;
+  align-items: center;
+  gap: 4%;
+  padding-block: clamp(38px, 3.6vw, 76px) clamp(72px, 8vw, 140px);
+}
+h1 {
+  font-size: clamp(64px, 6.92vw, 106px);
+  letter-spacing: -.017em;
+  line-height: .99;
+  font-weight: 630;
+  word-spacing: .015em;
+  max-width: 6em;
+  margin-left: -.045em;
+}
+h1 span { position: relative; display: inline-block; isolation: isolate }
+h1 span::before {
+  content: "";
+  position: absolute;
+  inset: .058em -.08em .001em -.035em;
+  z-index: -1;
+  background: #e6e2ff;
+  box-shadow: inset 0 0 0 1.6px #7057ff;
+}
+.pointer { position: absolute; color: var(--accent); right: -.41em; bottom: -.35em; width: .45em; height: .48em }
+.intro > p { font-size: clamp(18px, 1.51vw, 23px); max-width: 22em; letter-spacing: -.017em; margin-block: 34px 29px; line-height: 1.48 }
+.intro .meta { max-width: none; margin-block: 16px 0; font-size: .84rem; letter-spacing: 0 }
+.actions { gap: 15px 26px; flex-wrap: wrap; font-weight: 610; font-size: .95rem; letter-spacing: -.011em }
+
+/* A small, functional design review. The mobile artboards keep their own type and colors. */
+.demo {
+  container-type: inline-size;
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  overflow: hidden;
+  box-shadow: 0 16px 44px -16px #22205225, 0 4px 10px #22205207;
+  font-size: .87rem;
+  background: white;
+}
+figcaption, .review { display: flex; align-items: center }
+figcaption { gap: 8px; color: var(--text); padding: 16px 4cqw; font-size: clamp(13px, 2.32cqw, 16px) }
+figcaption strong { color: var(--ink); font-weight: 690 }
+.slash { margin-inline: 3px; color: #a7a7bb }
+.sample { margin-left: auto; font-size: .9em }
+.canvas {
+  display: flex;
+  justify-content: center;
+  gap: 6.4cqw;
+  background: radial-gradient(#d5d2ee 1px, transparent 1px) center / 16px 16px #f1f0fa;
+  border-block: 1px solid var(--line);
+  padding: 5cqw 0 7cqw;
+}
+.artboard { width: 39.5cqw; position: relative }
+.artboard > p { margin-bottom: 6px; font-size: clamp(12px, 2.1cqw, 15px); font-weight: 585 }
+.screen {
+  --pine: #123e32;
+  background: #fffef5;
+  color: var(--pine);
+  overflow: hidden;
+  border-radius: 2px;
+  box-shadow: 0 5px 16px -3px #27205121, 0 0 0 1px #2023370e;
+}
+.plan { position: relative; padding: 3.2cqw }
+.plan h2 { font: 400 4.4cqw/1.1 Fraunces, Georgia, serif; letter-spacing: -.032em }
+.plan p { color: var(--pine); font-size: clamp(12px, 2.1cqw, 15px); margin-top: 1cqw; display: flex; gap: 5px; align-items: center }
+.plan svg { width: 1.2em; height: 1.2em }
+fieldset { padding: 0; min-inline-size: 0; display: flex; gap: 6px; border: 0; margin-top: 2.35cqw; align-items: center }
+legend { font-size: clamp(12px, 2.1cqw, 15px); padding: 0; margin-bottom: 1cqw; font-weight: 680 }
+label { position: relative; cursor: pointer; display: block }
+label span {
+  display: grid;
+  place-items: center;
+  width: clamp(32px, 6cqw, 42px);
+  aspect-ratio: 1;
+  font-size: clamp(13px, 2.3cqw, 17px);
+  font-weight: 600;
+  border: 1px solid #c8d4c7;
+  border-radius: 50%;
+}
+input { position: absolute; opacity: 0; margin: 0; inset: 0; width: 100%; height: 100%; cursor: pointer }
+input:hover + span { border-color: var(--pine); background: #e4f3e8 }
+input:checked + span { background: var(--pine); color: #fff; border-color: var(--pine) }
+input:focus-visible + span { outline: 3px solid var(--accent); outline-offset: 2px }
+output { margin-left: auto; color: #2f6751; font-size: clamp(12px, 2.1cqw, 15px); font-weight: 635 }
+.unavailable { color: #a23b22 }
+.duration {
+  position: absolute;
+  display: none;
+  left: 2.5cqw;
+  bottom: calc(100% + 2.5cqw);
+  background: #fffef5;
+  border-radius: 6px;
+  align-items: center;
+  gap: 5px;
+  padding: .6em .8em;
+  font-size: clamp(12px, 2.22cqw, 16px);
+}
+.revised .duration { display: flex }
+.pin {
+  display: grid;
+  flex: none;
+  place-items: center;
+  color: white;
+  font-weight: 715;
+  background: var(--accent);
+  border-radius: 50% 50% 50% 12%;
+  width: 32px;
+  height: 32px;
+  box-shadow: 0 0 0 3px #fff, 0 2px 8px #110b4824;
+}
+.artboard .pin { position: absolute; right: -13px; top: 41cqw }
+.review { padding: 3.2cqw 4cqw; gap: 14px }
+.review p, .review strong { font-size: clamp(13px, 2.38cqw, 17px) }
+.review .button { margin-left: auto; min-width: 11.4em; padding: 13px 14px; font-size: clamp(13px, 2.25cqw, 16px) }
+
+.tour { padding-block: clamp(64px, 7vw, 118px); background: #f7f7fb }
+.tour h2, .install h2 { font-size: clamp(42px, 4.6vw, 72px); font-weight: 615; line-height: 1.06; letter-spacing: -.022em }
+.walkthrough { display: grid; grid-template-columns: 29fr 66fr; gap: 5%; margin-top: 48px; align-items: center }
+.views { display: grid; gap: 6px }
+.views a { display: grid; gap: 5px; border-left: 3px solid var(--line); padding: 12px 0 12px 22px }
+.views strong { font-weight: 655; font-size: clamp(19px, 1.5vw, 25px); letter-spacing: -.017em }
+.views span { color: var(--text); font-size: clamp(15px, 1.1vw, 17px) }
+.views a[aria-current], .views a:hover { color: var(--accent); border-color: var(--accent) }
+.screenshot {
+  position: relative;
+  display: block;
+  box-shadow: 0 14px 32px -10px #40346e28, 0 0 0 1px var(--line);
+  border-radius: 14px;
+  overflow: hidden;
+  cursor: zoom-in;
+}
+.screenshot span {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  width: 42px;
+  height: 42px;
+  color: white;
+  background: var(--ink);
+  border-radius: 9px;
+  box-shadow: 0 2px 5px #0002;
+}
+.screenshot:hover span { background: var(--accent) }
+
+.install {
+  padding-block: clamp(68px, 8.7vw, 148px);
+  display: grid;
+  gap: 7%;
+  grid-template-columns: 34fr 59fr;
+}
+.install h3 { font-size: 1.75rem; margin-block: 0 14px; font-weight: 630; line-height: 1.2; letter-spacing: -.015em }
+.install > div { min-width: 0 }
+.install > div > p { max-width: 40em }
+.install > div:first-child p { font-size: 1.07rem; margin-top: 24px; max-width: 19em }
+.install p a { color: #3a2bcb; font-size: 1rem; font-weight: 550; text-decoration: underline; text-underline-offset: 4px }
+.install .source a { text-decoration: none }
+.install p a:hover { text-decoration: underline; color: var(--ink) }
+.notice { margin-block: 20px 26px; border-left: 3px solid #d69219; padding-left: 16px }
+.notice strong { color: var(--ink); font-weight: 665 }
+.install .actions { margin-bottom: 37px }
+details { border-top: 1px solid var(--line); padding: 21px 0 }
+details[open] { padding-bottom: 28px }
+details:last-child { border-bottom: 1px solid var(--line) }
+summary { cursor: pointer; list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 1.2rem; font-weight: 630; letter-spacing: -.012em }
+summary::-webkit-details-marker { display: none }
+summary::after { content: "+"; font-size: 1.3em; font-weight: 450; line-height: 1 }
+details[open] summary::after { content: "−" }
+summary:hover { color: var(--accent) }
+details p { margin-top: 14px }
+code { font-size: .86em; overflow-wrap: anywhere }
+p code { padding: .08em .24em; background: #efeff6; color: var(--ink); border-radius: 4px }
+.terminal { position: relative; color: #eef0ff; margin-top: 18px; border-radius: 13px; background: var(--ink) }
+pre { padding: 22px 115px 22px 22px; line-height: 1.75; white-space: pre-wrap; max-width: 100% }
+.terminal button { position: absolute; right: 12px; top: 12px; display: flex; align-items: center; gap: 6px; background: #373850; padding: 9px 12px; font-size: .83rem; font-weight: 560; border-radius: 7px }
+.terminal button:hover { background: #54546b }
+.terminal button:focus-visible { outline-color: white }
+.clipboard { color: #3d2aa2; font-weight: 560; font-size: .92rem }
+.clipboard:empty { margin: 0 }
+footer { border-top: 1px solid var(--line); padding-block: 34px; flex-wrap: wrap }
+footer .brand { margin-right: auto; font-size: 1.35rem }
+
+@media (prefers-reduced-motion: no-preference) {
+  .button, .views a { transition: color .16s, background-color .16s, border-color .16s }
+  .revised .duration { animation: appear .24s ease-out both }
+  @keyframes appear {
+    from { opacity: .3; transform: translateY(6px) }
+  }
+}
+@media (max-width: 1100px) {
+  .wrap { width: 92% }
+  .hero { gap: 3%; grid-template-columns: 41fr 56fr }
+  .walkthrough { gap: 3%; grid-template-columns: 35fr 62fr }
+  .views a { padding: 12px 0 12px 17px }
+  .actions { gap: 16px }
+  .actions .button { padding-inline: 15px }
+  .intro > p { margin-block: 27px }
+  .install { gap: 4%; grid-template-columns: 33fr 63fr }
+}
+@media (max-width: 900px) {
+  .wrap { width: min(90%, 692px) }
+  .hero, .walkthrough, .install { grid-template-columns: 100% }
+  .hero, .install { gap: 48px }
+  .intro { text-align: center }
+  h1 { font-size: clamp(58px, 9vw, 77px); max-width: 10em; text-wrap: balance; margin-inline: auto }
+  .intro > p { margin-inline: auto; max-width: 26em }
+  .intro .actions { justify-content: center }
+  .walkthrough { gap: 24px; margin-top: 28px }
+  .views { gap: 0 }
+  .views a { padding-block: 13px; gap: 6px }
+  .views span { max-width: 38em }
+  .views a:not([aria-current]) span { display: none }
+  .install > div:first-child p { max-width: 30em; margin-top: 16px }
+}
+@media (max-width: 560px) {
+  header { min-height: 70px }
+  nav, footer { gap: 16px; font-size: .83rem }
+  .brand { gap: 5px; font-size: 1.37rem }
+  .brand img { width: 25px }
+  .docs, .sample { display: none }
+  .dark { padding: 9px 12px }
+  h1 { font-size: clamp(49px, 11.5vw, 64px); max-width: 7em; text-wrap: initial }
+  .intro > p { font-size: 1rem; margin-left: 0 }
+  .actions { font-size: .88rem }
+  .intro .meta { font-size: .79rem }
+  .hero { padding-top: 42px }
+  .intro { text-align: left }
+  .intro h1 { margin-left: 0 }
+  .intro .actions { justify-content: start }
+  .demo { border-radius: 14px }
+  .canvas { gap: 4cqw; padding: 5cqw 0 6cqw }
+  .artboard { width: 44cqw }
+  .plan { padding: 3cqw 2.4cqw }
+  .plan h2 { font-size: 5cqw }
+  .plan p { font-size: 12px }
+  .plan svg { width: 1em; height: 1em }
+  .review { flex-wrap: wrap; padding: 17px; gap: 12px }
+  .review .button { width: 100% }
+  .pin { width: 24px; height: 24px; font-size: 12px; box-shadow: 0 0 0 2px white }
+  .artboard .pin { top: 38cqw; right: -6px }
+  .duration { padding: .4em .6em }
+  fieldset { margin-top: 3.5cqw; gap: 4px }
+  legend { margin-bottom: 5px }
+  .views a { padding-left: 14px }
+  .install > div:first-child p, .install p { font-size: .95rem }
+  .install .actions .button { width: 100% }
+  .install .actions { justify-content: center }
+  summary { font-size: 1.08rem }
+  pre { padding: 62px 16px 20px }
+  footer .brand { width: 100% }
+}
+@media (max-width: 390px) {
+  nav a[href="#tour"] { display: none }
+  .intro .actions { flex-direction: column; align-items: stretch; text-align: center }
+  .intro .meta { text-align: center; text-wrap: balance }
+  .plan p svg { display: none }
+  fieldset { flex-wrap: wrap }
+  label span { width: 30px }
+}
+
+/* The chrome follows the visitor's appearance. Artboards keep the project's own colors. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --ink: #f0f1fa;
+    --text: #bdbfd4;
+    --line: #38384c;
+    --accent: #b1a7ff;
+    background: #15151f;
+  }
+  :focus-visible { outline-color: #c7bbff }
+  .dark, .screenshot span, .terminal { background: #37374c }
+  .button:not(.dark), .pin, .screenshot:hover span { background: #634ce4 }
+  .button:hover, .button:not(.dark):hover { background: #513dee }
+  .brand img, figcaption img { filter: brightness(1.54) }
+  h1 span::before { background: #38315f; box-shadow: inset 0 0 0 1.6px #a59aff }
+  .pointer path { stroke: #15151f }
+  .tour { background: #1a1a28 }
+  .demo { background: #212131 }
+  .canvas { background-color: #28283b; background-image: radial-gradient(#45455d 1px, transparent 1px) }
+  .pin { box-shadow: 0 0 0 2px #fff, 0 2px 8px #090916 }
+  .screen { box-shadow: 0 5px 16px -3px #0808147a, 0 0 0 1px #101019 }
+  .screen input:focus-visible + span { outline-color: #513dee }
+  .install p a, .clipboard { color: var(--accent) }
+  .install p a:hover { color: #eeeaff }
+  p code, .terminal button { background: #262638 }
+  .terminal button:hover { background: #171724 }
+}

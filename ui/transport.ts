@@ -48,7 +48,11 @@ export async function api(url: string, payload?: unknown, etag?: string) {
     body: payload ? JSON.stringify(payload) : undefined,
   })
   if (r.status === 304) return null
-  const data = await r.json()
+  if (r.status === 401) throw Error('Your local session expired. Reopen Forma to continue.')
+  const data = await r.json().catch(() => {
+    if (r.status === 403) throw Error('Permission denied by the local server.')
+    throw Error('The local server returned an unexpected response. Check that Forma is running.')
+  })
   if (!r.ok) throw Error(data.error || 'Could not read the project.')
   return { data, etag: r.headers.get('ETag') || '' }
 }

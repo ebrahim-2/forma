@@ -1,0 +1,123 @@
+.brandDesk {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 272px;
+  gap: 32px;
+  align-items: start;
+}
+.brandProof {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid var(--rule);
+}
+.brandProof section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  grid-template-rows: 90px minmax(215px, 1fr) 72px 46px 28px;
+  gap: 14px;
+  padding: 24px;
+}
+.brandWord,
+.brandGlyphs,
+.brandSwatches,
+.brandFoot,
+.brandFields label span {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.brandWord {
+  font-weight: 650;
+  letter-spacing: -0.025em;
+  justify-content: center;
+}
+.brandWord bdi {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.brandWord img {
+  width: 54px;
+}
+.brandScene {
+  width: 100%;
+  max-height: 340px;
+}
+.brandGlyphs {
+  justify-content: space-between;
+}
+.brandGlyphs img {
+  width: clamp(16px, 1.6vw, 26px);
+}
+.brandSwatches {
+  border-radius: 7px;
+  gap: 0;
+  overflow: hidden;
+  border: 1px solid #85858530;
+}
+.brandSwatches i {
+  height: 36px;
+  flex: 1;
+}
+.brandFoot {
+  justify-content: space-between;
+  margin: 16px 0;
+}
+.brandDesk p,
+.brandFoot,
+.brandFields small {
+  color: var(--soft);
+  font-size: 13px;
+  line-height: 1.65;
+}
+.brandFields,
+.brandFields label,
+.brandPair {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+.brandFields {
+  background: var(--canvas);
+  padding: 18px;
+  border-radius: 14px;
+}
+.brandFields label {
+  font-size: 13px;
+  font-weight: 550;
+  gap: 6px;
+}
+.brandFields input,
+.brandFields select,
+.brandFoot select {
+  width: 100%;
+  min-width: 0;
+  padding: 5px 8px;
+  min-height: 32px;
+  background: var(--field);
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  accent-color: var(--blue);
+  font-size: 13px;
+}
+.brandFoot select {
+  width: auto;
+  margin-left: 6px;
+}
+.brandFields button {
+  font-size: 12px;
+}
+.brandFields input[type='color'] {
+  width: 32px;
+  height: 32px;
+  padding: 2px;
+}
+.brandFields label span {
+  gap: 6px;
+  font-size: 12px;
+}
+.brandPair {
+  grid-template-columns: 1fr 1fr;
+}

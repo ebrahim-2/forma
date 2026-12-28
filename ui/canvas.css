@@ -34,17 +34,12 @@
   flex: 1;
   isolation: isolate;
   min-height: 0;
-  --tree: #565b6c;
-  --hi: #5140db;
-  --hover: #f2f3f7;
-  --paper: #f4f5f8;
-  --softShadow: 0 5px 20px #14152d0b, 0 1px 4px #14152d09;
 }
 .canvasRail,
 .framePanel {
   position: relative;
   z-index: 6;
-  background: #fff;
+  background: var(--surface);
   flex: 0 0 236px;
   min-width: 0;
   display: flex;
@@ -73,7 +68,7 @@
   padding: 5px 7px;
   gap: 9px;
   border-radius: 6px;
-  color: var(--tree);
+  color: var(--subtle);
   font-size: 13px;
   font-weight: 500;
   justify-content: flex-start;
@@ -97,21 +92,21 @@
 }
 .railHeading > button:first-child,
 .railHeading > b {
-  color: #22232f;
+  color: var(--ink);
   letter-spacing: -0.22px;
   gap: 5px;
   font-weight: 670;
 }
 .railHeading > small {
   margin-left: 7px;
-  color: #646879;
+  color: var(--soft);
   font-variant-numeric: tabular-nums;
 }
 .railHeading > div {
   flex: auto;
 }
 .railHeading > button {
-  color: #686c7c;
+  color: var(--soft);
   padding: 6px;
 }
 .railHeading > button:hover {
@@ -136,7 +131,7 @@
   background: var(--hover);
 }
 .pageRow.currentPage {
-  background: #efedff;
+  background: var(--tint);
 }
 .pageRow .pageSelect {
   flex: 1;
@@ -146,18 +141,18 @@
 }
 .pageRow.currentPage .pageSelect {
   font-weight: 630;
-  color: #4c36c3;
+  color: var(--blue);
 }
 .pageRow button:hover {
   background: transparent;
 }
 .pageSelect small {
-  color: #646879;
+  color: var(--soft);
   font-size: 11.5px;
   font-variant-numeric: tabular-nums;
 }
 .pageRow.currentPage small {
-  color: #5949ae;
+  color: var(--blue);
 }
 .pageSelect span,
 .frameTree button span {
@@ -179,7 +174,7 @@
   right: 2px;
   top: 0;
   opacity: 0;
-  background: white;
+  background: var(--surface);
   justify-content: center;
 }
 .pageRow:has(.pageOptions):is(:hover, :focus-within) .pageSelect small {
@@ -194,11 +189,9 @@
 .canvasZoomMenu {
   position: absolute;
   z-index: 12;
-  background: #fff;
+  background: var(--surface-raised);
   border: 1px solid var(--rule);
-  box-shadow:
-    0 6px 30px #171c3517,
-    0 1px 4px #191d3414;
+  box-shadow: var(--shadow);
   border-radius: 11px;
   padding: 5px;
   width: 170px;
@@ -212,7 +205,7 @@
   display: block;
   margin: 4px 8px;
   font-weight: 550;
-  color: #666b7c;
+  color: var(--soft);
 }
 .pageMenu button,
 .canvasZoomMenu button {
@@ -221,15 +214,15 @@
   padding: 6px 10px;
   justify-content: flex-start;
   text-align: left;
-  color: #343845;
+  color: var(--ink);
   font-weight: 500;
 }
 .pageMenu button:hover {
-  background: #f3f4f8;
+  background: var(--hover);
 }
 .pageMenu .removePage,
 .pageFormActions .danger {
-  color: #b1263e;
+  color: var(--danger);
 }
 .railSeparator {
   border-bottom: 1px solid var(--rule);
@@ -239,8 +232,8 @@
   margin: 0 4px 10px;
   gap: 7px;
   border-radius: 7px;
-  border: 1px solid #e2e4eb;
-  background: #fafafc;
+  border: 1px solid var(--field-border);
+  background: var(--canvas);
   padding: 0 8px;
   min-height: 32px;
 }
@@ -248,7 +241,7 @@
   width: 14px;
   height: 14px;
   flex: none;
-  color: #737987;
+  color: var(--soft);
 }
 .frameSearch input {
   border: 0;
@@ -261,12 +254,12 @@
   outline: none;
 }
 .frameSearch:focus-within {
-  border-color: #7362ea;
-  background: white;
+  border-color: var(--focus);
+  background: var(--field);
   box-shadow: 0 0 0 2px #6553f213;
 }
 .frameSearch input::placeholder {
-  color: #727786;
+  color: var(--soft);
 }
 .canvasRail .frameSearch button {
   padding: 0;
@@ -275,7 +268,7 @@
   font:
     500 11px 'DM Sans Variable',
     sans-serif;
-  color: #666b7c;
+  color: var(--soft);
 }
 .frameTree {
   flex: 1;
@@ -293,7 +286,7 @@
 .frameTree .treeHeading {
   font-size: 12.75px;
   font-weight: 625;
-  color: #31323b;
+  color: var(--ink);
   gap: 5px;
   padding-left: 6px;
 }
@@ -306,19 +299,19 @@
 .frameTree .treeEntry svg {
   width: 14px;
   height: 14px;
-  color: #9094a2;
+  color: var(--muted-icon);
 }
 .frameTree .treeEntry[aria-current='true'] {
-  background: #efedff;
-  color: #4433bc;
+  background: var(--tint);
+  color: var(--blue);
   font-weight: 600;
 }
 .frameTree .treeEntry[aria-current='true'] svg {
-  color: #5740d9;
+  color: var(--blue);
 }
 .treeEntry i {
-  color: white;
-  background: var(--hi);
+  color: var(--on-accent);
+  background: var(--accent-bg);
   width: 16px;
   font: 600 11px/16px 'DM Sans Variable';
   border-radius: 50%;
@@ -341,11 +334,11 @@
   -webkit-user-select: none;
   touch-action: none;
   outline: 0;
-  background: var(--paper) radial-gradient(circle, #ccd0dd 0.72px, transparent 0.92px);
+  background: var(--canvas) radial-gradient(circle, var(--grid-dot) 0.72px, transparent 0.92px);
   cursor: default;
 }
 .canvasWindow:focus-visible {
-  outline: 2px solid #9286f2;
+  outline: 2px solid var(--focus);
   outline-offset: -2px;
 }
 .sectionTitle {
@@ -355,7 +348,7 @@
   align-items: center;
   min-height: 28px;
   user-select: none;
-  color: #373945;
+  color: var(--ink);
   white-space: nowrap;
   overflow: hidden;
   z-index: 1;
@@ -374,16 +367,16 @@
 }
 .sectionTitle i {
   height: 1px;
-  background: #d9dce5;
+  background: var(--rule);
   flex: 1;
   margin-inline: 6px;
 }
 .sectionTitle small {
   font-size: 12px;
-  color: #60667a;
+  color: var(--soft);
 }
 .sectionTitle button {
-  color: #646978;
+  color: var(--soft);
   font-size: 12px;
   gap: 5px;
   padding: 4px 6px;
@@ -400,14 +393,14 @@
     0 2px 5px #2020340b,
     0 7px 22px #24273908,
     0 0 0 1px #23293e0c;
-  background: white;
+  background: var(--surface);
   isolation: isolate;
   z-index: 2;
 }
 .artboard.activeBoard,
 .artboard.playingBoard,
 .artboard.movingBoard {
-  outline: 2px solid var(--hi);
+  outline: 2px solid var(--blue);
   z-index: 3;
 }
 .artboard.movingBoard {
@@ -431,7 +424,7 @@
   font:
     560 12px 'DM Sans Variable',
     system-ui;
-  color: #555b6d;
+  color: var(--subtle);
 }
 .frameTitle .frameLabel {
   min-width: 0;
@@ -444,7 +437,7 @@
 .frameLabel span {
   font-variant-numeric: tabular-nums;
   font-size: 11px;
-  color: #686d7c;
+  color: var(--soft);
 }
 .frameLabel bdi {
   overflow: hidden;
@@ -463,13 +456,13 @@
   width: 12px;
 }
 .frameTitle .frameExplore {
-  color: #747988;
+  color: var(--soft);
 }
 .artboard:is(:hover, :focus-within, .activeBoard) :is(.frameLabel svg, .framePlay) {
   opacity: 1;
 }
 .artboard:is(:hover, .activeBoard) .frameTitle button {
-  color: var(--hi);
+  color: var(--blue);
 }
 .frameContent {
   position: absolute;
@@ -489,7 +482,7 @@
   padding: 0;
 }
 .artboard:not(.activeBoard):has(.frameFace:hover) {
-  outline: 1.5px solid #7162de;
+  outline: 1.5px solid var(--focus);
 }
 .canvasWindow.useComment .frameFace {
   cursor: crosshair;
@@ -510,19 +503,19 @@
   position: absolute;
   transform: translate(-4px, -24px);
   border: 2px solid white;
-  background: #5741e5;
+  background: var(--accent-bg);
   box-shadow: 0 1px 6px #19183133;
   width: 26px;
   height: 26px;
   font-size: 12px;
-  color: white;
+  color: var(--on-accent);
   border-radius: 50% 50% 50% 3px;
   padding: 0;
   z-index: 3;
 }
 .artboard .artPin:hover:not(:disabled) {
-  background: #3924bb;
-  color: white;
+  background: var(--accent-hover);
+  color: var(--on-accent);
 }
 .boardDock,
 .canvasZoomBar,
@@ -535,12 +528,12 @@
 .pageDescription {
   z-index: 5;
   position: absolute;
-  background: #fff;
-  box-shadow: var(--softShadow);
+  background: var(--surface-raised);
+  box-shadow: var(--shadow);
   border-radius: 12px;
   display: flex;
   align-items: center;
-  border: 1px solid #dfe1e8;
+  border: 1px solid var(--rule);
   padding: 5px;
 }
 .boardDock {
@@ -549,9 +542,7 @@
   transform: translateX(-50%);
   gap: 3px;
   border-radius: 14px;
-  box-shadow:
-    0 8px 26px #171c3513,
-    0 1px 5px #171c350d;
+  box-shadow: var(--shadow);
 }
 .boardDock button {
   padding: 9px;
@@ -563,8 +554,8 @@
   width: 18px;
 }
 .boardDock > button[aria-pressed='true'] {
-  background: var(--hi);
-  color: white;
+  background: var(--accent-bg);
+  color: var(--on-accent);
 }
 .boardDock > span,
 .canvasZoomBar > span {
@@ -591,8 +582,8 @@
   margin-left: 8px;
 }
 .boardDock .endPreview {
-  background: #eeecff;
-  color: #4532bf;
+  background: var(--tint);
+  color: var(--blue);
 }
 .canvasZoomBar {
   right: 18px;
@@ -606,8 +597,8 @@
   height: 30px;
 }
 .canvasZoomBar > button[aria-pressed='true'] {
-  color: var(--hi);
-  background: #efedff;
+  color: var(--blue);
+  background: var(--tint);
 }
 .canvasZoomBar .zoomPercent {
   font-size: 12px;
@@ -639,6 +630,14 @@
   right: 0;
   padding: 10px;
 }
+.canvasMini rect {
+  fill: var(--track);
+}
+.canvasMini rect[stroke] {
+  fill: var(--blue);
+  fill-opacity: .12;
+  stroke: var(--blue);
+}
 .canvasMini svg {
   cursor: crosshair;
   touch-action: none;
@@ -669,7 +668,7 @@
 }
 .canvasWarning {
   z-index: 15;
-  color: #a21945;
+  color: var(--danger);
 }
 .savingLayout {
   position: absolute;
@@ -687,7 +686,7 @@
   text-align: center;
 }
 .emptyPage > svg {
-  color: var(--hi);
+  color: var(--blue);
   margin: 0 auto 20px;
 }
 .emptyPage p,
@@ -717,7 +716,7 @@
 }
 .canvasNote button {
   padding: 5px;
-  color: var(--hi);
+  color: var(--blue);
 }
 .canvasNote header button {
   margin-left: auto;
@@ -745,12 +744,12 @@
 }
 .framePanel .frameSpec {
   font-size: 12px;
-  color: #656878;
+  color: var(--soft);
   margin: 2px 0 8px;
 }
 .framePanel p {
   font-size: 13px;
-  color: #3f4555;
+  color: var(--subtle);
   line-height: 1.52;
 }
 .framePanel section {
@@ -773,7 +772,7 @@
   display: contents;
 }
 .framePanel dt {
-  color: #656a7e;
+  color: var(--soft);
 }
 .framePanel dd {
   text-align: end;
@@ -782,8 +781,8 @@
 .framePanel code {
   display: block;
   font-size: 11px;
-  color: #555e74;
-  background: #f5f6fa;
+  color: var(--subtle);
+  background: var(--canvas);
   border-radius: 4px;
   padding: 5px 7px;
   margin: 2px 0;
@@ -799,7 +798,7 @@
 .directionAction {
   padding: 6px 0;
   font-size: 12px;
-  color: var(--hi);
+  color: var(--blue);
   white-space: normal;
   text-align: start;
   justify-content: flex-start;
@@ -808,7 +807,7 @@
   width: 100%;
   justify-content: space-between;
   gap: 4px;
-  color: #343946;
+  color: var(--ink);
 }
 .framePanelScroll .directionAction {
   margin: auto;
@@ -827,7 +826,7 @@
   padding: 9px;
   border: 1px solid var(--rule);
   border-radius: 8px;
-  background: white;
+  background: var(--field);
   margin: 5px 0 12px;
   font-size: 13px;
 }
@@ -837,7 +836,7 @@
 .pageAddCount button {
   font-size: 12px;
   padding: 3px;
-  color: var(--hi);
+  color: var(--blue);
 }
 .pagePicker {
   max-height: 225px;
@@ -855,17 +854,17 @@
   font-weight: 540;
 }
 .pagePicker label:hover {
-  background: #f4f5fa;
+  background: var(--hover);
 }
 .pagePicker input {
-  accent-color: #5640dc;
+  accent-color: var(--blue);
 }
 .pagePicker small {
   font-size: 11px;
 }
 .pageExplain {
   margin: 14px 0;
-  color: #686e7b;
+  color: var(--soft);
   font-size: 12px;
 }
 .pageFormActions {
@@ -883,10 +882,10 @@
 }
 .layoutHistory button {
   font-size: 12px;
-  color: #41465a;
+  color: var(--subtle);
 }
 .layoutHistory button:disabled {
-  color: #686c7d;
+  color: var(--soft);
   opacity: 0.62;
 }
 .pagePicker label span,
@@ -920,13 +919,13 @@
   gap: 12px;
 }
 .canvasFind button[aria-current='true'] {
-  background: #eeecff;
-  color: #4836c9;
+  background: var(--tint);
+  color: var(--blue);
 }
 .canvasFind small,
 .pagePicker label small {
   margin-top: 2px;
-  color: #666b7c;
+  color: var(--soft);
   font-weight: 460;
 }
 .canvasFind input {
@@ -953,7 +952,7 @@
   margin-inline: 9px;
 }
 .liveActions button + button {
-  color: var(--hi);
+  color: var(--blue);
 }
 
 .sectionTitle.compactSection {
@@ -971,29 +970,29 @@
   display: block;
   position: absolute;
   inset: auto 0 0;
-  background: #ffffffeb;
-  color: #252938;
+  background: var(--overlay);
+  color: var(--ink);
   font-weight: 600;
   font-size: 10px;
   white-space: nowrap;
   text-overflow: ellipsis;
   overflow: hidden;
   padding: 3px 4px;
-  border-top: 1px solid #e7e9ec;
+  border-top: 1px solid var(--rule);
 }
 .flowLandmark {
   position: absolute;
   overflow: hidden;
   border-radius: 9px;
-  box-shadow: var(--softShadow);
-  background: #fff;
+  box-shadow: var(--shadow);
+  background: var(--surface);
   padding: 10px 12px;
   font-size: 12px;
-  color: var(--tree);
+  color: var(--subtle);
 }
 .flowLandmark :is(bdi, strong) {
   display: block;
-  color: #272939;
+  color: var(--ink);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1008,7 +1007,7 @@
   display: block;
   font-size: 11px;
   font-style: normal;
-  color: #a72c49;
+  color: var(--danger);
 }
 .flowLandmark button {
   position: absolute;
@@ -1017,14 +1016,14 @@
   cursor: zoom-in;
 }
 .flowLandmark:is(:hover, :focus-within) {
-  outline: 2px solid var(--hi);
+  outline: 2px solid var(--blue);
 }
 .flowRange,
 .flowSamples {
   display: flex;
   gap: 5px;
   margin-top: 7px;
-  color: #636679;
+  color: var(--soft);
   font-size: 11px;
 }
 .flowRange {
@@ -1042,7 +1041,7 @@
 }
 .flowSamples > div {
   overflow: hidden;
-  border: 1px solid #e1e3eb;
+  border: 1px solid var(--rule);
 }
 .flowSamples > div > div {
   transform-origin: 0 0;

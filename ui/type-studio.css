@@ -1,0 +1,196 @@
+.typeStudio {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(304px, 30%, 340px);
+  gap: 32px;
+  align-items: start;
+}
+.typeSpecimen,
+.typeInspector {
+  display: grid;
+  min-width: 0;
+  gap: 15px;
+}
+.typeInspector {
+  padding-left: 24px;
+  border-left: 1px solid var(--rule);
+  gap: 17px;
+}
+.typeStudio .typeTop,
+.typeStudio .typeMeta,
+.typeStudio .typeAxis > span,
+.typeStudio .typeNumbers,
+.typeStudio .typeDestination > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.typeSegment {
+  display: flex;
+  background: var(--hover);
+  padding: 4px;
+  border-radius: 10px;
+  flex: 1;
+}
+.typeStudio .typeSegment button {
+  flex: 1;
+  color: var(--soft);
+  border-radius: 7px;
+  font-size: 13px;
+  padding-inline: 7px;
+}
+.typeStudio .typeSegment button[aria-pressed='true'] {
+  background: var(--surface-raised);
+  color: var(--ink);
+  box-shadow: 0 1px 4px #2624431e;
+}
+.typeStudio .typeTop > button {
+  min-width: 86px;
+  height: 38px;
+}
+.typeStudio .typeSheet {
+  --sheet: #fbfaf7;
+  --paperText: #27242a;
+  --sub: #6e6663;
+  --rule: #e6e3de;
+  border: 1px solid var(--rule);
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--sheet);
+  color: var(--paperText);
+}
+.typeStudio .typeSheet[data-dark='true'] {
+  --sheet: #22222b;
+  --paperText: #fffaf4;
+  --sub: #bdbccc;
+  --rule: #42424a;
+}
+.typeStudio button.typeRow {
+  align-items: stretch;
+  width: 100%;
+  padding: 14px 22px 16px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  color: inherit;
+  margin: 0;
+  border-radius: 0;
+  border-inline-start: 3px solid transparent;
+  white-space: normal;
+  text-align: start;
+}
+.typeStudio .typeRow:not(:first-child) {
+  border-top: 1px solid var(--rule);
+}
+.typeStudio .typeRow[aria-pressed='true'] {
+  border-inline-start-color: #7765fa;
+}
+.typeStudio .typeRow:hover:not(:disabled) {
+  background: #8674ff0b;
+  color: var(--paperText);
+}
+.typeStudio .typeRow:focus-visible {
+  outline-offset: -4px;
+}
+.typeStudio .typeMeta {
+  color: var(--sub);
+  font:
+    12px/1.4 'DM Sans Variable',
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.typeStudio .typeWords {
+  font-synthesis: none;
+  display: flex;
+  gap: 10px 18px;
+  flex-wrap: wrap;
+  align-items: baseline;
+}
+.typeStudio .typeWords bdi {
+  flex: 1 1 40%;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.typeStudio .typeWords bdi[dir='rtl'] {
+  text-align: right;
+  order: 1;
+}
+.typeStudio .typeWords bdi[dir='auto'] {
+  text-align: start;
+  order: 1;
+}
+.typeStudio .typeRow:first-child .typeWords {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2px;
+}
+.typeStudio .typeField,
+.typeStudio .typeAxis,
+.typeStudio .typeNumbers {
+  display: grid;
+  gap: 7px;
+  color: var(--subtle);
+  font-size: 12px;
+  font-weight: 630;
+}
+.typeStudio .typeField input,
+.typeStudio .typeNumbers select {
+  border: 1px solid var(--field-border);
+  min-height: 36px;
+  padding: 6px 10px;
+  font:
+    14px/1.5 'DM Sans Variable',
+    system-ui,
+    sans-serif;
+  background: var(--field);
+  border-radius: 7px;
+  color: var(--ink);
+  min-width: 0;
+}
+.typeStudio .typeField input[aria-invalid='true'] {
+  border-color: var(--danger);
+}
+.typeStudio .typeAxis input {
+  margin: 0;
+  accent-color: var(--blue);
+  width: 100%;
+  cursor: pointer;
+}
+.typeStudio .typeAxis output {
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+.typeStudio small {
+  color: var(--soft);
+  font-size: 12px;
+  line-height: 1.6;
+}
+.typeStudio .typeMapping,
+.typeStudio .typeLoading {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--success);
+  overflow-wrap: anywhere;
+}
+.typeStudio .typeLoading {
+  min-height: 333px;
+  justify-content: center;
+  color: var(--soft);
+}
+.typeStudio small[data-warning='true'],
+.typeStudio [role='alert'] {
+  color: var(--danger);
+}
+.typeStudio .typeDestination {
+  padding-top: 12px;
+  border-top: 1px solid var(--rule);
+}
+.typeStudio .typeDestination button {
+  font-size: 12px;
+  color: var(--soft);
+}
+.typeStudio .typeDestination button svg {
+  width: 14px;
+  height: 14px;
+}

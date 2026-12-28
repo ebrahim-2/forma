@@ -1,9 +1,16 @@
+import { LiveType, useLiveFaces } from './live-type'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
+  FlaskConical,
+  Image as ImageIcon,
+  SwatchBook,
+  Film,
+  CaseSensitive,
   ArrowUpRight,
   ArrowRight,
   Boxes,
   Library,
+  PenTool,
   Files,
   FileCode2,
   LayoutTemplate,
@@ -17,21 +24,25 @@ import {
   Sun,
   Moon,
   Languages,
-  PanelTop,
   ChevronRight,
 } from 'lucide-react'
+import { SystemVector } from './system-vector'
 import { SystemSample, type StyleSample } from './system-sample'
 import { SystemLibraries, SystemAssets } from './SystemLibraries'
 import { SystemComponents } from './SystemComponents'
+import { DesignLab } from './DesignLab'
+import { ArtStudio } from './ArtStudio'
+import { BrandStudio } from './BrandStudio'
+import { MotionStudio } from './MotionStudio'
+import { TypeStudio } from './TypeStudio'
+import { IconStudio } from './IconStudio'
 import {
   Controls,
   Colors,
-  Crop,
   Typography,
   Layout,
   Tokens,
   TokenExport,
-  useSpecimen,
   type Reference,
 } from './SystemFoundations'
 import { color, contrast, summarize } from './system-values'
@@ -39,12 +50,19 @@ import { Picture, label, when, type Pick, type Snapshot } from './shared'
 import type { Direction } from '../src/types'
 import './system.css'
 
-type Props = { s: Snapshot; refresh?: () => void; present: (arg: Pick) => void; focus: (key: string) => void }
-const groups = [
+type Props = {
+  jump?: { section: Section }
+  s: Snapshot
+  refresh?: () => void
+  present: (arg: Pick) => void
+  focus: (key: string) => void
+}
+export const groups = [
   {
     name: '',
     entries: [
       ['Overview', LayoutTemplate],
+      ['Design lab', FlaskConical],
       ['Tokens', FileCode2],
       ['Libraries', Library],
     ],
@@ -59,6 +77,16 @@ const groups = [
     ],
   },
   {
+    name: 'Creative tools',
+    entries: [
+      ['Brand studio', SwatchBook],
+      ['Illustration studio', ImageIcon],
+      ['Icon studio', PenTool],
+      ['Type studio', CaseSensitive],
+      ['Motion studio', Film],
+    ],
+  },
+  {
     name: 'Library',
     entries: [
       ['Components', Boxes],
@@ -69,7 +97,7 @@ const groups = [
     ],
   },
 ] as const
-type Section = (typeof groups)[number]['entries'][number][0]
+export type Section = (typeof groups)[number]['entries'][number][0]
 type Go = (section: Section) => void
 
 function amount(n: number, singular: string, plural = singular + 's') {
@@ -144,15 +172,7 @@ function Overview({ r, go, focus }: { r: Reference; go: Go; focus: Props['focus'
         <section>
           {links('Typography')}
           <div className="specTypeOverview" dir="auto">
-            {data.text.length ? (
-              r.image ? (
-                <Crop el={data.text[0].item} refData={r} maxWidth={340} maxHeight={53} />
-              ) : (
-                data.text[0].item.label
-              )
-            ) : (
-              '—'
-            )}
+            {data.text.length ? <LiveType item={data.text[0].item} faces={r.faces} /> : '—'}
           </div>
           <small>
             {families.join(' · ') || 'No type sample'}　{amount(data.text.length, 'style')}
@@ -176,11 +196,15 @@ function Overview({ r, go, focus }: { r: Reference; go: Go; focus: Props['focus'
         <section>
           {links('Icons & controls')}
           <div className="specControlOverview">
-            {(data.icons.length ? data.icons : data.controls)
-              .slice(0, data.icons.length ? 6 : 2)
+            {data.icons
+              .filter((el) => el.vector)
+              .slice(0, 7)
               .map((el, i) => (
-                <Crop key={i} el={el} refData={r} maxWidth={data.icons.length ? 36 : 145} maxHeight={42} />
+                <SystemVector key={i} el={el} size={24} />
               ))}
+            {!data.icons.some((el) => el.vector) && (
+              <small>{data.controls.length ? 'Inspect controls' : 'No icons on this screen'}</small>
+            )}
           </div>
           <small>
             {amount(data.icons.length, 'icon')} · {amount(data.controls.length, 'interactive control')}
@@ -345,7 +369,10 @@ function Review({ r, focus, go }: { r: Reference; focus: Props['focus']; go: Go 
 export function System(props: Props) {
   const { s, focus, present } = props
   const p = s.project
-  const [section, select] = useState<Section>('Overview')
+  const [section, select] = useState<Section>(props.jump?.section ?? 'Overview')
+  useEffect(() => {
+    if (props.jump) select(props.jump.section)
+  }, [props.jump])
   const [id, choose] = useState(s.selected || p.directions[0].id)
   const direction = p.directions.find((d) => d.id === id) ?? p.directions[0]
   const frames = useMemo(
@@ -365,6 +392,7 @@ export function System(props: Props) {
   const [theme, setTheme] = useState<'light' | 'dark'>('light')
   const [locale, setLocale] = useState('en')
   const [exporting, show] = useState(false)
+  const [pickingFont, pickFont] = useState(false)
   // Skip starting a prototype during a quick tab switch.
   const [ready, allow] = useState(false)
   useEffect(() => {
@@ -375,8 +403,10 @@ export function System(props: Props) {
   const stamp = [s.revision, s.previewVersion, frameKey, theme, locale].join(':')
   const active = sample?.id === stamp ? sample.value : undefined
   const data = useMemo(() => summarize(direction, active?.elements ?? []), [direction, active])
-  const image = useSpecimen(s, frameKey, theme, locale)
-  const r = { s, direction, frameKey, locale, theme, data, present, image }
+  const faces = useLiveFaces(active)
+  const r = { s, direction, frameKey, locale, theme, data, present, faces, refresh: props.refresh }
+  const studioProps = { s, direction, frameKey, refresh: props.refresh }
+  const studioKey = [p.id, s.revision, direction.id].join('/')
   const measure = ['Overview', 'Color', 'Typography', 'Spacing & shape', 'Icons & controls'].includes(section)
   const body = useRef<HTMLDivElement>(null)
   useEffect(() => {
@@ -428,10 +458,21 @@ export function System(props: Props) {
         <div>
           <header className="specHeading">
             <h1>{section}</h1>
+            {section === 'Type studio' && (
+              <button
+                className="border"
+                onClick={() => {
+                  select('Typography')
+                  pickFont(true)
+                }}
+              >
+                <Type />
+                Google Fonts
+              </button>
+            )}
             {measure && (
               <div className="row">
                 <label>
-                  <PanelTop />
                   <select
                     aria-label="Inspect artboard"
                     dir="auto"
@@ -479,7 +520,11 @@ export function System(props: Props) {
             />
           )}
           {measure && (
-            <div className="specSource" role="status" data-measured={active ? 'true' : undefined}>
+            <div
+              className={'specSource' + (active === undefined ? ' measuring' : '')}
+              role="status"
+              data-measured={active ? 'true' : undefined}
+            >
               {active
                 ? 'Sampled ' +
                   amount(active.elements.length, 'visible element') +
@@ -499,10 +544,26 @@ export function System(props: Props) {
           {section === 'Overview' && <Overview r={r} go={select} focus={focus} />}
           {section === 'Tokens' && <Tokens {...r} />}
           {section === 'Color' && <Colors {...r} />}
-          {section === 'Typography' && <Typography {...r} />}
+          {section === 'Typography' && (
+            <Typography key={studioKey} {...r} picking={pickingFont} pick={pickFont} />
+          )}
           {section === 'Spacing & shape' && <Layout {...r} />}
           {section === 'Icons & controls' && <Controls {...r} />}
           {section === 'Components' && <SystemComponents {...props} direction={direction} />}
+          {section === 'Brand studio' && <BrandStudio key={studioKey} {...studioProps} />}
+          {section === 'Illustration studio' && <ArtStudio key={studioKey} {...studioProps} />}
+          {section === 'Design lab' && <DesignLab key={studioKey} {...studioProps} focus={focus} />}
+          {section === 'Type studio' && <TypeStudio key={studioKey} {...studioProps} />}
+          {section === 'Motion studio' && <MotionStudio key={studioKey} {...studioProps} />}
+          {section === 'Icon studio' && (
+            <IconStudio
+              key={p.id + '/' + direction.id}
+              s={s}
+              direction={direction}
+              frameKey={frameKey}
+              refresh={props.refresh}
+            />
+          )}
           {section === 'Libraries' && <SystemLibraries {...props} direction={direction} />}
           {section === 'Assets' && <SystemAssets {...props} />}
           {section === 'Patterns' && <Patterns {...{ s, direction, focus }} />}

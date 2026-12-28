@@ -1,11 +1,14 @@
+import { ManualCopy } from './Feedback'
+import { GoogleFontPicker, useFontTrial, TrialBar, Substitution } from './GoogleFonts'
+import { LiveType, type LiveFaces } from './live-type'
 import { useEffect, useState } from 'react'
-import { ArrowUpRight, Check, Copy, ArrowLeftRight, ChevronRight } from 'lucide-react'
+import { ArrowUpRight, Check, Copy, Type, ArrowLeftRight, ChevronRight } from 'lucide-react'
 import type { Snapshot, Pick } from './shared'
 import type { Direction } from '../src/types'
 import type { ElementSample } from './system-sample'
 import { color, contrast, cssTokens, type Values } from './system-values'
-import { Layer, params } from './shared'
-import { picture } from './transport'
+import { Layer } from './shared'
+import { SystemVector, vectorMarkup } from './system-vector'
 
 export type Reference = {
   s: Snapshot
@@ -15,45 +18,8 @@ export type Reference = {
   theme: 'light' | 'dark'
   data: Values
   present: (point: Pick) => void
-  image?: string
-}
-
-export function useSpecimen(s: Snapshot, key: string, theme: string, locale: string) {
-  const { width, height } = s.project.directions.find(
-    (d) => d.id === s.project.screens.find((screen) => screen.id === key.split('/')[0])?.direction,
-  )!
-  const shot = s.report?.cases.find(
-    (item) =>
-      item.screenshot &&
-      item.key === key &&
-      (item.target.theme || 'light') === theme &&
-      (item.target.locale || 'en') === locale &&
-      (item.target.width ?? width) === width &&
-      (item.target.height ?? height) === height &&
-      (item.target.fontScale ?? 1) === 1,
-  )
-  const src = shot?.screenshot
-    ? 'png' + params(s.project.id, s.revision) + '&file=' + encodeURIComponent(shot.screenshot)
-    : ''
-  const [image, set] = useState<{ src: string; url: string }>()
-  useEffect(() => {
-    if (!src) return
-    let active = true,
-      url = ''
-    picture(src)
-      .then((blob) => {
-        if (active) {
-          url = URL.createObjectURL(blob)
-          set({ src, url })
-        }
-      })
-      .catch(() => {})
-    return () => {
-      active = false
-      if (url) URL.revokeObjectURL(url)
-    }
-  }, [src])
-  return image?.src === src ? image.url : undefined
+  faces?: LiveFaces
+  refresh?: () => void
 }
 
 function CopyValue({ text, title }: { text: string; title: string }) {
@@ -62,7 +28,7 @@ function CopyValue({ text, title }: { text: string; title: string }) {
     set('ready')
   }, [text])
   return status === 'manual' ? (
-    <textarea aria-label={title} readOnly value={text} onFocus={(e) => e.target.select()} />
+    <ManualCopy title={title} value={text} />
   ) : (
     <button
       className="border"
@@ -265,41 +231,6 @@ export function Colors({ direction, data, s }: Reference) {
   )
 }
 
-export function Crop({
-  el,
-  refData,
-  maxWidth = 260,
-  maxHeight = 48,
-}: {
-  el: ElementSample
-  refData: Reference
-  maxWidth?: number
-  maxHeight?: number
-}) {
-  const { direction: d, image } = refData
-  const margin = el.tag === 'svg' || el.interactive ? 0 : 3
-  const x = Math.max(el.x - margin, 0),
-    y = Math.max(el.y - margin, 0)
-  const w = Math.min(el.width + margin * 2, d.width - x),
-    h = Math.min(el.height + margin * 2, d.height - y)
-  if (!image || w < 2 || h < 2 || el.x < 0 || el.y < 0)
-    return (
-      <span className="specFallback" dir="auto">
-        {el.label || el.id || el.role || el.tag}
-      </span>
-    )
-  const scale = Math.min(1, maxWidth / w, maxHeight / h)
-  return (
-    <span className="specCrop" style={{ width: w * scale, height: h * scale }}>
-      <img
-        alt={el.label || el.id || el.tag}
-        src={image}
-        style={{ width: d.width * scale, height: d.height * scale, left: -x * scale, top: -y * scale }}
-      />
-    </span>
-  )
-}
-
 function explore(r: Reference, el: ElementSample) {
   const {
     present,
@@ -324,8 +255,11 @@ function explore(r: Reference, el: ElementSample) {
     },
   })
 }
-export function Typography(r: Reference) {
+export function Typography(r: Reference & { picking: boolean; pick: (v: boolean) => void }) {
+  const trial = useFontTrial(r)
+  const chosen = trial.shown
   const [family, set] = useState('')
+  const [custom, write] = useState('')
   const families = [...new Set(r.data.text.map(({ item }) => item.font))]
   const filtered = family && families.includes(family) ? family : ''
   return (
@@ -338,16 +272,43 @@ export function Typography(r: Reference) {
             </button>
           ))}
       </div>
-      <p>
-        {r.image
-          ? 'Examples are cropped from the checked screen.'
-          : 'Examples show the content in the viewer font.'}{' '}
-        Select an example to locate the text.
-      </p>
+      <div className="specTry">
+        <input
+          aria-label="Try text in project fonts"
+          dir="auto"
+          placeholder="Try your own text in every style"
+          maxLength={200}
+          value={custom}
+          onChange={(e) => write(e.target.value)}
+        />
+        {custom && (
+          <button className="border" onClick={() => write('')}>
+            Reset sample
+          </button>
+        )}
+        <button className="border" onClick={() => r.pick(true)}>
+          <Type />
+          Google Fonts
+        </button>
+      </div>
+      <TrialBar r={r} trial={trial} />
+      {r.picking && (
+        <GoogleFontPicker
+          r={r}
+          current={trial.choice}
+          custom={custom}
+          close={() => r.pick(false)}
+          save={(choice, text) => {
+            trial.save(choice)
+            if (text !== undefined) write(text)
+            r.pick(false)
+          }}
+        />
+      )}
       <table className="specTable">
         <thead>
           <tr>
-            <th>Example</th>
+            <th>{chosen ? 'Preview' : 'Example'}</th>
             <th>Family</th>
             <th>Weight</th>
             <th>Size</th>
@@ -361,16 +322,33 @@ export function Typography(r: Reference) {
             .map(({ item, count }, i) => (
               <tr key={i}>
                 <td>
-                  <button
-                    className="specPreview"
-                    aria-label={'Locate ' + (item.label || item.font)}
-                    onClick={() => explore(r, item)}
-                  >
-                    <Crop el={item} refData={r} />
-                    <ArrowUpRight />
-                  </button>
+                  <div className="specTypeset">
+                    <LiveType item={item} custom={custom} faces={r.faces} preview={chosen?.info} />
+                    <button
+                      aria-label={'Locate ' + item.specimen}
+                      title="Locate text on screen"
+                      onClick={() => explore(r, item)}
+                    >
+                      <ArrowUpRight />
+                    </button>
+                  </div>
                 </td>
-                <td>{item.font}</td>
+                <td>
+                  {chosen?.family ?? item.font}
+                  <small style={{ display: 'block' }}>
+                    {chosen
+                      ? 'From ' + item.font
+                      : (r.faces?.get(item.font)?.status ?? (r.faces ? 'Fallback' : 'Loading'))}
+                  </small>
+                  {chosen && (
+                    <Substitution
+                      proof={chosen}
+                      text={custom || item.specimen}
+                      weight={item.weight}
+                      style={item.style}
+                    />
+                  )}
+                </td>
                 <td>{item.weight}</td>
                 <td>{item.size}px</td>
                 <td>{item.line}</td>
@@ -429,28 +407,124 @@ export function Layout({ data, direction }: Reference) {
     </>
   )
 }
+// The inspector renders the symbol itself. Source colours are offered separately
+// because a white glyph used on a dark canvas would disappear in a light panel.
+function sourceBackdrop(el: ElementSample) {
+  const ink = el.vector && color(el.vector.ink)
+  return ink && contrast(ink, '#ffffff') < 3 ? '#252936' : '#ffffff'
+}
+function IconTile({
+  r,
+  el,
+  index,
+  original,
+  size,
+}: {
+  r: Reference
+  el: ElementSample
+  index: number
+  original: boolean
+  size: number
+}) {
+  const title = el.iconName || el.label || el.id || 'Icon ' + (index + 1)
+  const svg = el.vector && vectorMarkup(el)
+  return (
+    <div className="specIcon">
+      <button
+        className="vectorSample"
+        title={'Locate ' + title}
+        aria-label={'Locate ' + title}
+        onClick={() => explore(r, el)}
+      >
+        <span
+          className="vectorStage"
+          style={{ background: original || !el.vector?.monochrome ? sourceBackdrop(el) : undefined }}
+        >
+          {svg ? (
+            <SystemVector
+              el={el}
+              size={size || Math.min(64, Math.max(el.width, el.height))}
+              original={original}
+            />
+          ) : (
+            <small>Preview unavailable</small>
+          )}
+        </span>
+        <bdi>{title}</bdi>
+        <small>
+          {Math.round(el.width)} × {Math.round(el.height)}
+        </small>
+      </button>
+      {svg ? <CopyValue text={svg} title="Copy SVG" /> : <small>Unsupported SVG</small>}
+    </div>
+  )
+}
+
+function ControlSample({ r, el }: { r: Reference; el: ElementSample }) {
+  const text = el.specimen || el.controlText || (!el.vector ? el.label : '')
+  return (
+    <span className="specControlParts">
+      {el.vector && <SystemVector el={el} size={Math.min(36, Math.max(el.vector.width, el.vector.height))} />}
+      {text ? (
+        <bdi
+          style={{
+            fontFamily: r.faces?.get(el.font)?.name,
+            fontSize: Math.min(21, el.size) || 14,
+            fontWeight: el.weight,
+            fontStyle: el.style,
+            letterSpacing: el.spacing,
+            fontSynthesis: 'none',
+          }}
+        >
+          {text}
+        </bdi>
+      ) : (
+        !el.vector && <small>{el.role || el.tag}</small>
+      )}
+    </span>
+  )
+}
+
 export function Controls(r: Reference) {
   const { icons, controls } = r.data
+  const [original, setOriginal] = useState(false)
+  const [size, resize] = useState(0)
   return (
     <>
-      <h2>Icons · {icons.length}</h2>
-      <div className="specIcons">
-        {icons.map((el, i) => (
-          <button key={i} title={el.id || el.label || 'Locate icon'} onClick={() => explore(r, el)}>
-            <Crop el={el} refData={r} maxWidth={50} maxHeight={38} />
-            <small>
-              {Math.round(el.width)} × {Math.round(el.height)}
-            </small>
-          </button>
-        ))}
+      <div className="specIconHeading">
+        <h2>Icons · {icons.length}</h2>
+        {icons.length > 0 && (
+          <>
+            <label>
+              Preview size{' '}
+              <select value={size} onChange={(e) => resize(Number(e.target.value))}>
+                <option value={0}>Original</option>
+                {[16, 24, 32, 48, 64].map((s) => (
+                  <option value={s} key={s}>
+                    {s} px
+                  </option>
+                ))}
+              </select>
+            </label>
+            <button className="border" aria-pressed={original} onClick={() => setOriginal(!original)}>
+              {original && <Check />}Original colors
+            </button>
+          </>
+        )}
       </div>
-      {!icons.length && <p>No inline SVG icons measured on this screen.</p>}
+      {icons.length > 0 ? (
+        <div className="specIcons">
+          {icons.map((el, i) => (
+            <IconTile key={i} el={el} r={r} index={i} size={size} original={original} />
+          ))}
+        </div>
+      ) : (
+        <p>No SVG icons measured on this screen.</p>
+      )}
       <h2>Controls · {controls.length}</h2>
       {controls.map((el, i) => (
         <button key={i} className="specControl" onClick={() => explore(r, el)}>
-          <span>
-            <Crop el={el} refData={r} maxWidth={210} />
-          </span>
+          <ControlSample r={r} el={el} />
           <b dir="auto">
             {el.component || el.id || el.label || el.tag}
             <small>

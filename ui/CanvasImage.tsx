@@ -230,7 +230,7 @@ function Saved({ path, small, ...props }: CanvasImageProps & { path: string; sma
   useLayoutEffect(() => subscribe(path, small, { priority, show: set }), [path, small, priority])
   if (url === null) return <Unchecked {...props} />
   return (
-    <div className="canvasImage" data-preview="saved">
+    <div className={url ? 'canvasImage' : 'canvasImage shimmer'} data-preview="saved">
       {url && (
         <img src={url} alt={props.name} draggable={false} data-canvas-ready="" onError={() => set(null)} />
       )}

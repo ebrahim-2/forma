@@ -1,5 +1,7 @@
 # Make a brand kit
 
+To pick from Hugeicons Free, Lucide or Tabler, draw your own icon or share a set with Codex, open **System → Icon studio**. The [icon guide](icons.md) covers standalone SVGs and project integration.
+
 Generate from an exact project revision. With no direction, Forma uses the selected direction, then the recommendation, then the first. Both operations run locally and leave the revision unchanged. Use a fresh directory for each export. MCP exposes `forma_brand-kit` and `forma_assets` within the workspace.
 
 ```sh

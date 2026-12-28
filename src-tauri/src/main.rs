@@ -174,6 +174,10 @@ fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
         });
     #[cfg(feature = "acceptance")]
     let window = window
+        // Never restore the user's camera or save fixture state to their WebKit store.
+        .incognito(true)
+        // WebKit suspends animation frames when another window covers the probe.
+        .always_on_top(true)
         .initialization_script(include_str!("../../scripts/canvas-probe.js"))
         .initialization_script(include_str!("../../scripts/desktop-probe.js"));
     window.build()?;

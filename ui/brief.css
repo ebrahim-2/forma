@@ -55,7 +55,7 @@
   -webkit-box-orient: vertical;
   overflow: hidden;
   margin: 3px 0 5px;
-  color: #444a59;
+  color: var(--subtle);
 }
 .briefForm {
   display: grid;
@@ -92,8 +92,8 @@
 .briefForm input:not([type='checkbox']),
 .briefForm select,
 .briefForm textarea {
-  border: 1px solid var(--rule);
-  background: white;
+  border: 1px solid var(--field-border);
+  background: var(--field);
   border-radius: 8px;
   padding: 9px 11px;
   font-weight: 400;
@@ -122,8 +122,40 @@
 
 .briefForm .briefRoute {
   margin-top: -6px;
-  color: #555a69;
+  color: var(--soft);
 }
 .briefForm .briefConstraints {
   min-height: 64px;
+}
+
+.briefEmpty {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: 8px;
+  padding-block: 18px;
+}
+.briefEmpty > svg {
+  margin-bottom: 4px;
+  color: var(--soft);
+}
+.briefEmpty p {
+  max-width: 33ch;
+}
+.briefForm .briefCopyError {
+  color: var(--warning);
+  background: var(--warning-bg);
+  border-radius: 8px;
+  padding: 10px;
+  font-size: 13px;
+}
+.briefSetup {
+  font-size: 13px;
+  color: var(--subtle);
+  border-top: 1px solid var(--rule);
+  padding-top: 12px;
+}
+.briefSetup p {
+  font-size: 13px;
+  margin-bottom: 0;
 }

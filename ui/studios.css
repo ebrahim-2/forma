@@ -1,0 +1,34 @@
+.studioExport {
+  display: grid;
+  gap: 9px;
+  min-width: 0;
+}
+.studioActions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.studioActions button {
+  display: flex;
+  gap: 7px;
+  justify-content: center;
+  font-size: 13px;
+  min-height: 36px;
+  padding: 7px 12px;
+  white-space: nowrap;
+}
+.studioActions button svg {
+  width: 15px;
+  height: 15px;
+}
+.studioExport small {
+  color: var(--soft);
+  font-size: 12px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+.studioExport small[role='alert'] {
+  color: var(--danger);
+}

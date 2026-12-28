@@ -1,4 +1,6 @@
 // Rebuild the bundled dependency index after a lockfile or sample asset change.
+import { families } from '../src/icon-catalog.ts'
+import { iconCredit } from '../src/icon-packs.ts'
 import { execFileSync } from 'node:child_process'
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { join, dirname } from 'node:path'
@@ -51,7 +53,28 @@ for (const pkg of [
   )
   collect(pkg, dir)
 }
-for (const pkg of ['wayfare', 'roster', 'service', 'field-notes', 'motion'])
+for (const family of families) {
+  const { source, license, notice } = iconCredit(family)
+  inventory.push(source + '    ' + license)
+  const projects = licenses.get(notice) ?? new Set<string>()
+  projects.add(source)
+  licenses.set(notice, projects)
+}
+for (const [face, name] of [
+  ['sans', 'Noto Sans Arabic'],
+  ['kufi', 'Noto Kufi Arabic'],
+]) {
+  const license = text(join(root, 'fonts', face + '-OFL.txt'))
+  inventory.push(
+    name +
+      '    OFL-1.1    https://github.com/google/fonts/tree/main/ofl/' +
+      name.toLowerCase().replaceAll(' ', ''),
+  )
+  const list = licenses.get(license) ?? new Set<string>()
+  list.add(name)
+  licenses.set(license, list)
+}
+for (const pkg of ['wayfare', 'roster', 'service', 'field-notes', 'motion', 'relay', 'meridian'])
   collect(pkg, join(root, 'examples', pkg), /CREDITS.md$|-OFL.txt$/)
 const texts = Array.from(licenses, ([body, names]) => [Array.from(names).join(', '), body].join('\n\n'))
 const result = [

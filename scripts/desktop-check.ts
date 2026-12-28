@@ -33,7 +33,7 @@ try {
     { cwd: base, stdio: 'inherit' },
   )
   const resources = resolve(bin, '../../Resources/seed')
-  for (const id of ['wayfare', 'roster', 'service', 'field-notes', 'paper-post']) {
+  for (const id of ['wayfare', 'roster', 'service', 'field-notes', 'paper-post', 'relay', 'meridian']) {
     assert(existsSync(join(resources, 'projects', id, 'records.sqlite')), 'Bundle is missing ' + id)
   }
   cpSync(resources, storeDir, { recursive: true })

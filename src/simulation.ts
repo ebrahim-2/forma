@@ -23,6 +23,7 @@ const stepSchema = z.union([
   z.strictObject({ click: selector }),
   z.strictObject({ fill: selector, value: literal }),
   z.strictObject({ select: selector, value: literal }),
+  z.strictObject({ select: selector, index: z.number().int().min(0).max(9999) }),
   z.strictObject({
     press: z.enum([
       'Enter',
@@ -44,6 +45,7 @@ const stepSchema = z.union([
   z.strictObject({ assert: selector, excludes: literal.trim().min(1) }),
   z.strictObject({ assert: selector, value: literal }),
   z.strictObject({ assert: selector, checked: z.boolean() }),
+  z.strictObject({ assert: selector, aria: z.enum(['pressed', 'checked', 'selected']), active: z.boolean() }),
   z.strictObject({ assert: selector, enabled: z.boolean() }),
   z.strictObject({ assert: selector, focused: z.boolean() }),
   z.strictObject({ assert: selector, number }),
@@ -153,6 +155,7 @@ async function read(item: Locator, mode: 'value' | 'text' | 'number') {
 
 type Check = Extract<Step, { assert: string }>
 async function matches(item: Locator, check: Check, refs: Captures) {
+  if ('aria' in check) return (await item.getAttribute('aria-' + check.aria)) === String(check.active)
   if ('checked' in check) return (await item.isChecked()) === check.checked
   if ('enabled' in check) return (await item.isEnabled()) === check.enabled
   if ('focused' in check)
@@ -207,6 +210,13 @@ async function perform(page: Page, step: Step, refs: Captures, target: Required<
   if ('select' in step || 'fill' in step) {
     if (await item.evaluate((el) => el.matches('input[type=password i],input[type=file i]')))
       throw new Failure('sensitive-field', 'Use a synthetic, non-sensitive field.')
+    if ('index' in step) {
+      await item.selectOption({ index: step.index })
+      await page.evaluate(() => new Promise<void>((resolve) => requestAnimationFrame(() => resolve())))
+      if ((await item.evaluate((el) => (el as HTMLSelectElement).selectedIndex)) !== step.index)
+        throw new Failure('selection', 'The chosen option was not retained.')
+      return
+    }
     if ('fill' in step) await item.fill(step.value)
     else await item.selectOption({ value: step.value })
     // A controlled field can silently replace the typed value on re-render.
