@@ -71,6 +71,7 @@ jobs:
           node --import tsx scripts/release-fixtures.mjs > "$RUNNER_TEMP/fixture-hashes"
           grep -E '^(BRIEF|FDL_)' scripts/release.py | diff - "$RUNNER_TEMP/fixture-hashes"
           npm run desktop:seed
+          python3 -B -c 'from scripts.release import Path, seed_check; seed_check(Path(".desktop-build/seed").resolve())'
           npm run desktop:ui
           cargo test --manifest-path src-tauri/Cargo.toml --locked --release
       - name: Build and verify tag archives twice

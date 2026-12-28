@@ -124,6 +124,22 @@ def verify_history(folder, rows):
         require(h.hexdigest() == row['checksum'], 'Sample history and database disagree')
 
 
+def consistency_check(data):
+    """Match the compact peer audit saved by the sample's verification step."""
+    counters = {'measured', 'compared', 'unpaired', 'total'}
+    require(isinstance(data, dict) and set(data) == counters | {'typography', 'complete', 'findings'}
+            and all(type(data[k]) is int and data[k] >= 0 for k in counters)
+            and isinstance(data['complete'], bool), 'Unexpected Sera peer audit')
+    typography = data['typography']
+    require(isinstance(typography, dict) and set(typography) == {'checked', 'unsupported', 'limited'}
+            and all(type(typography[k]) is int and typography[k] >= 0 for k in ('checked', 'unsupported'))
+            and isinstance(typography['limited'], bool), 'Unexpected Sera typography audit')
+    findings = data['findings']
+    require(isinstance(findings, list) and len(findings) <= 8 and all(
+        isinstance(f, dict) and set(f) == {'key', 'code', 'detail', 'repair'}
+        and all(isinstance(v, str) for v in f.values()) for f in findings), 'Unexpected Sera audit finding')
+
+
 def review_check(rows, events, qa):
     workflow = ROOT / 'evaluation/workflow'
     planning = read(workflow / 'sera.json')
@@ -144,10 +160,11 @@ def review_check(rows, events, qa):
                     'Unexpected sample choice or data')
     require([e['data'] for e in entries[:3]] == planning, 'Unexpected Sera planning notes')
     check = entries[3]['data']
-    require(set(check) == {'kind', 'summary', 'ok', 'at', 'cases', 'audited', 'counts', 'issues'}
+    require(set(check) == {'kind', 'summary', 'ok', 'at', 'cases', 'audited', 'counts', 'issues', 'consistency'}
             and len(check['issues']) <= 30 and all(set(issue) <= {'code', 'key', 'detail', 'repair'}
                                                 for issue in check['issues']),
             'Unexpected Sera verification fields')
+    consistency_check(check['consistency'])
     require(check['kind'] == 'verification' and check['ok'] and check['at'] == qa['at']
             and check['cases'] == len(qa['cases']) and check['audited'] > 0 and check['counts']['error'] == 0,
             'Missing or stale Sera verification')
