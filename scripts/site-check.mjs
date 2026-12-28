@@ -107,7 +107,19 @@ async function checkTour(pg) {
   assert.equal(await play.getAttribute('aria-pressed'), 'false')
   await pg.clock.fastForward(5000)
   assert.equal(await active.getAttribute('href'), 'notes.webp')
+  // Hold a real transition mid-frame so this also checks preference changes on slow runners.
+  const animations = await views.first().evaluate((link) => {
+    link.click()
+    const effects = document.querySelector('.screenshot img').getAnimations()
+    for (const effect of effects) effect.pause()
+    return effects.length
+  })
+  assert.equal(animations, 1)
   await pg.emulateMedia({ reducedMotion: 'reduce' })
+  await pg.waitForFunction(() => !document.querySelector('.screenshot img').getAnimations().length, null, {
+    timeout: 2000,
+    polling: 25,
+  })
 }
 
 async function checkQueries(pg) {

@@ -32,6 +32,7 @@ function followSystem() {
 }
 followSystem()
 darkMode.addEventListener('change', followSystem)
+let themeTransition
 theme.hidden = false
 theme.addEventListener('click', () => {
   darkMode.removeEventListener('change', followSystem)
@@ -39,7 +40,7 @@ theme.addEventListener('click', () => {
   if (!motion.matches || !document.startViewTransition) return setTheme(dark)
   const { x, y, width, height } = theme.getBoundingClientRect()
   root.style.setProperty('--origin', x + width / 2 + 'px ' + (y + height / 2) + 'px')
-  document.startViewTransition(() => setTheme(dark))
+  themeTransition = document.startViewTransition(() => setTheme(dark))
 })
 
 // A small amount of depth follows the visitor. No continuous render loop.
@@ -61,17 +62,30 @@ opening.addEventListener('pointermove', (event) => {
   move((2 * event.clientX) / innerWidth - 1, (2 * event.clientY) / innerHeight - 1)
 })
 opening.addEventListener('pointerleave', () => move(0, 0))
-motion.addEventListener('change', () => move(0, 0))
+// CSS responds to the system preference directly. Stop in-flight Web Animations too.
+const reveals = new Map()
+motion.addEventListener('change', () => {
+  move(0, 0)
+  if (motion.matches) return
+  themeTransition?.skipTransition()
+  for (const animation of reveals.values()) animation.cancel()
+  reveals.clear()
+})
 
 function reveal(el) {
-  if (motion.matches)
-    el.animate(
-      [
-        { opacity: 0.35, transform: 'translateY(5px)' },
-        { opacity: 1, transform: 'none' },
-      ],
-      { duration: 280, easing: 'ease-out' },
-    )
+  if (!motion.matches) return
+  reveals.get(el)?.cancel()
+  const animation = el.animate(
+    [
+      { opacity: 0.35, transform: 'translateY(5px)' },
+      { opacity: 1, transform: 'none' },
+    ],
+    { duration: 280, easing: 'ease-out' },
+  )
+  reveals.set(el, animation)
+  animation.onfinish = () => {
+    if (reveals.get(el) === animation) reveals.delete(el)
+  }
 }
 
 const screenshot = find('.screenshot')
